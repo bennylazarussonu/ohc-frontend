@@ -42,6 +42,8 @@ export function PharmacyRequestQueue({ resource, desk, copy, page, search, buyer
       };
       return states[invoice?.status || 'missing'] || ['Order awarded · check order', 'warning'];
     }
+    if (row.workspace?.approval_status === 'approved') return ['Approved \u00b7 awaiting PO confirmation', 'success'];
+    if (row.workspace?.approval_status === 'awaiting_order_confirmation') return ['Awaiting OHC order confirmation', 'neutral'];
     if (row.workspace?.quotation?.expired) return ['Expired · revise offer', 'warning'];
     return ['Awaiting OHC decision', 'neutral'];
   };
@@ -54,7 +56,7 @@ export function PharmacyRequestQueue({ resource, desk, copy, page, search, buyer
       const label = invoiceState === 'rejected' ? 'Replace invoice' : invoiceState === 'missing' ? 'Upload invoice' : 'View order & invoice';
       return <a className={`button queue-next-action button-${needsInvoice ? 'primary' : 'secondary'}`} href={orderLink(row, order, needsInvoice ? 'invoice' : null)}>{needsInvoice ? <FileUp size={14} aria-hidden="true" /> : <FileText size={14} aria-hidden="true" />}{label}<ArrowRight size={14} aria-hidden="true" /></a>;
     }
-    const revise = award === 'pending' && row.status === 'sent';
+    const revise = award === 'pending' && row.status === 'sent' && !row.workspace?.approval_status;
     const expired = Boolean(row.workspace?.quotation?.expired);
     return <div className="queue-row-actions">
       <a className={`button queue-next-action button-${expired ? 'primary' : 'secondary'}`} href={link(row, { task: 'preview', panel: 'quotation' })}><FileText size={14} aria-hidden="true" />View quotation<ArrowRight size={14} aria-hidden="true" /></a>

@@ -1,0 +1,125 @@
+{
+  "date": "2026-12-07",
+  "dummy_browser_checks": {
+    "checks": [
+      {
+        "width": 1440,
+        "tab": "approval",
+        "visible": true
+      },
+      {
+        "width": 1440,
+        "tab": "orders",
+        "visible": true
+      },
+      {
+        "width": 1440,
+        "tab": "indent",
+        "visible": true
+      },
+      {
+        "width": 1440,
+        "errorPreserved": true,
+        "confirmed": true
+      },
+      {
+        "width": 1440,
+        "status": "approved",
+        "confirm": false,
+        "stale": false,
+        "actionHidden": true
+      },
+      {
+        "width": 1440,
+        "status": "pending",
+        "confirm": true,
+        "stale": false,
+        "actionHidden": true
+      },
+      {
+        "width": 1440,
+        "status": "approved",
+        "confirm": true,
+        "stale": true,
+        "actionHidden": true
+      },
+      {
+        "width": 1440,
+        "approveThenConfirmVisible": true
+      },
+      {
+        "width": 1440,
+        "pharmacyApproval": "approved"
+      },
+      {
+        "width": 1440,
+        "pharmacyApproval": "awaiting_order_confirmation"
+      },
+      {
+        "width": 1440,
+        "pharmacyApproval": null
+      },
+      {
+        "width": 390,
+        "tab": "approval",
+        "visible": true
+      },
+      {
+        "width": 390,
+        "tab": "orders",
+        "visible": true
+      },
+      {
+        "width": 390,
+        "tab": "indent",
+        "visible": true
+      },
+      {
+        "width": 390,
+        "errorPreserved": true,
+        "confirmed": true
+      },
+      {
+        "width": 390,
+        "status": "approved",
+        "confirm": false,
+        "stale": false,
+        "actionHidden": true
+      },
+      {
+        "width": 390,
+        "status": "pending",
+        "confirm": true,
+        "stale": false,
+        "actionHidden": true
+      },
+      {
+        "width": 390,
+        "status": "approved",
+        "confirm": true,
+        "stale": true,
+        "actionHidden": true
+      },
+      {
+        "width": 390,
+        "approveThenConfirmVisible": true
+      },
+      {
+        "width": 390,
+        "pharmacyApproval": "approved"
+      },
+      {
+        "width": 390,
+        "pharmacyApproval": "awaiting_order_confirmation"
+      },
+      {
+        "width": 390,
+        "pharmacyApproval": null
+      }
+    ],
+    "errors": [],
+    "passed": true
+  },
+  "supplier_approval_cases": 6,
+  "real_orders_created_during_testing": 0
+}

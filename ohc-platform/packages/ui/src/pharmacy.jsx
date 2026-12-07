@@ -311,6 +311,18 @@ export function IndentDetails({ api, id, internal, tab = 'indent', active = true
   const completed = data.status === 'ordered' && data.orders.length > 0 && data.orders.every(order => order.supplier_invoice?.status === 'received' && order.supplier_invoice.received_at);
 
   const saved = () => { setEditor(null); resource.reload(); };
+  const canConfirmOrders = internal && data.status === 'sent' && data.ioc?.status === 'approved' && !data.ioc.stale && !!(data.approval_access?.confirm ?? data.approval_access?.manage);
+  const confirmApprovedOrders = async () => {
+    if (busy || !canConfirmOrders) return;
+    setBusy(true); setError('');
+    try {
+      await api.post(`/pharmacy/indents/${id}/confirm`, { version: data.version, allocations: data.ioc.allocations });
+      window.dispatchEvent(new Event('procurement-approval-changed'));
+      const url = new URL(location.href); url.searchParams.set('tab', 'orders');
+      url.searchParams.delete('task'); resource.reload(); navigate(`?${url.searchParams}`);
+    } catch (failure) { setError(failure.message); } finally { setBusy(false); }
+  };
+
 
   const action = (() => {
     if (completed) return { title: 'Order completed', copy: internal ? 'All supplier invoices are verified and all ordered items have been received into dispensary stock.' : 'OHC has verified your invoice and received all ordered items.', completed: true };
@@ -319,7 +331,7 @@ export function IndentDetails({ api, id, internal, tab = 'indent', active = true
     if (canRequest && data.status === 'draft') return { title: 'Ready to request prices?', copy: 'Send this saved request to approved pharmacies when the quantities are final.', label: 'Send for quotations', run: async () => { setBusy(true); setError(''); try { await api.post(`/pharmacy/indents/${id}/send`, { version: data.version }); resource.reload(); } catch (failure) { setError(failure.message); } finally { setBusy(false); } } };
     if (internal && data.status === 'sent' && data.quotes.length > 0) {
       const ioc = data.ioc;
-      if (ioc && !ioc.stale && ioc.status === 'approved') return { title: 'IOC approved — ready to order', copy: 'This exact split is approved. Staff can now confirm the supplier orders.', label: canManage ? 'Review approved orders' : 'View approved IOC', run: () => setEditor({ type: 'ioc' }) };
+      if (ioc && !ioc.stale && ioc.status === 'approved') return { title: 'IOC approved — ready to order', copy: 'This exact split is approved. Staff can now confirm the supplier orders.', label: canConfirmOrders ? 'Confirm approved orders' : 'View approved IOC', permission: canConfirmOrders ? 'orders:confirm' : undefined, run: canConfirmOrders ? confirmApprovedOrders : () => setEditor({ type: 'ioc' }) };
       if (ioc && !ioc.stale && ioc.status === 'pending') return { title: 'Awaiting approval', copy: 'The Doctor’s recommendation is saved. Review the IOC to approve it or return it with a note.', label: data.approval_access?.approve ? 'Review IOC' : 'View IOC', run: () => setEditor({ type: 'ioc' }) };
       return { title: ioc ? iocStatus(ioc) : 'Quotations are ready to compare', copy: data.approval_access?.recommend ? 'Review the item-wise L1/L2/L3 comparison, then send your recommendation for IOC approval.' : 'The Doctor recommends the supplier split; an authorised Doctor or Project Manager approves it before an order is placed.', label: 'Compare quotations', run: () => setEditor({ type: 'compare', snapshot: data }) };
     }
@@ -345,7 +357,7 @@ export function IndentDetails({ api, id, internal, tab = 'indent', active = true
 
   const recordHref = recordTab => { const params = new URLSearchParams(location.search); params.set('tab', recordTab); params.delete('task'); params.delete('order'); return `?${params}`; };
   return <><Notice>{error}</Notice><IndentWorkspace api={api} data={data} tab={tab} href={recordHref} backHref={indentUrl(null)} backLabel={backLabel} pageAction={pageAction} busy={busy} refresh={resource.reload} summary={<IndentContext data={data} />} action={action}
-    onPreview={quote => setEditor({ type: 'quotation-preview', quote })} onCompare={() => setEditor({ type: 'compare', snapshot: data })} onIOC={() => setEditor({ type: 'ioc' })}
+    onPreview={quote => setEditor({ type: 'quotation-preview', quote })} onCompare={() => setEditor({ type: 'compare', snapshot: data })} onIOC={() => setEditor({ type: 'ioc' })} onConfirmOrders={canConfirmOrders ? confirmApprovedOrders : null}
     onWithdraw={canRequest && ['draft', 'sent'].includes(data.status) ? () => setEditor({ type: 'withdraw', snapshot: data }) : null}
     activity={data.activity?.length ? <WorkflowActivity entries={data.activity} /> : null} history={<IndentRevisionHistory indent={data} onViewQuote={(quote, revision) => setEditor({ type: 'history-quote', quote, revision })} />}
     orders={<section className="surface-panel" style={{ minWidth: 0, maxWidth: '100%' }}><h2>Confirmed supplier orders</h2><p className="section-note">Each order contains only that supplier’s allocated quantities. The supplier uploads its original invoice; OHC verifies it before receipt.</p>{data.orders.map(order => <div className="pharmacy-confirmed-order" key={order.id}><div className="pharmacy-line-heading"><h3>{order.code} · {order.supplier_name}</h3><strong>{rupees(order.total)}</strong></div>{!['verified', 'partially_received', 'received'].includes(order.supplier_invoice?.status) && <ul>{order.lines.map(line => <li key={line.id}>{line.name}{line.brand ? ` · ${line.brand}` : ''}: <strong>{line.quantity} {line.unit}</strong><span className="cell-subtitle">{packageText(line.unit, line)}</span></li>)}</ul>}<GoodsReceiptSummary order={order} /><small>Goods {rupees(order.net)} · tax {rupees(order.tax)} · delivery {rupees(order.delivery_charge)} · {order.delivery_days} days</small><small className="cell-subtitle">Confirmed by {order.confirmed_by?.name || 'Unknown'} · {dateTime(order.confirmed_at)}</small><div className="pharmacy-detail-actions"><OrderPrintButton order={order} /><StatusBadge tone={order.supplier_invoice?.status === 'verified' || order.supplier_invoice?.status === 'received' ? 'success' : order.supplier_invoice?.status === 'rejected' ? 'warning' : 'neutral'}>{order.supplier_invoice ? ({ uploaded: 'Invoice awaiting verification', verified: 'Invoice verified — receipt needed', rejected: 'Invoice rejected', partially_received: 'Partially received', received: 'Received by OHC' })[order.supplier_invoice.status] : 'Invoice needed'}</StatusBadge>{(!internal || order.supplier_invoice) && <Button permission={order.supplier_invoice ? "" : "invoices:upload"} variant="secondary" onClick={() => setEditor({ type: 'supplier-invoice', order })}>{order.supplier_invoice ? 'View invoice' : 'Upload invoice'}</Button>}{canReceive && ['verified', 'partially_received'].includes(order.supplier_invoice?.status) && new Decimal(order.supplier_invoice.total).eq(order.total) && <Button permission="stock:receive" onClick={() => setEditor({ type: 'receipt', order })}>{order.supplier_invoice?.status === 'partially_received' ? 'Receive remaining items' : 'Record receipt'}</Button>}</div></div>)}</section>} />

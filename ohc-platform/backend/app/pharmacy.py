@@ -793,7 +793,13 @@ class Pharmacy:
             result = {"id": str(order["_id"]), "code": order["code"], "total": str(order["total"].to_decimal()), "invoice": None}
             if invoice:
                 result["invoice"] = {"status": invoice["status"]}
-        return {"quotation": quotation, "order": result}
+        approval_status = None
+        if row["status"] == "sent":
+            ioc = self.approvals.latest(row["_id"])
+            if ioc and ioc["status"] == "approved" and not self.approvals.stale(ioc, row):
+                selected = any(str(a["supplier_id"]) == str(supplier_id) and a["quantity"] > 0 for a in ioc["allocations"])
+                approval_status = "approved" if selected else "awaiting_order_confirmation"
+        return {"quotation": quotation, "order": result, "approval_status": approval_status}
 
     def listing(self, principal, page, search, attention=False, status="all", buyer_id=None, created_from=None, created_to=None, desk="all"):
         org = self.guard(principal)
