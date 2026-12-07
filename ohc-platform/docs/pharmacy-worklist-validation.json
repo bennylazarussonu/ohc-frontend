@@ -1,0 +1,78 @@
+{
+  "date": "2026-12-07",
+  "published_browser_checks": {
+    "checks": [
+      {
+        "width": 1440,
+        "state": "missing"
+      },
+      {
+        "width": 1440,
+        "state": "rejected"
+      },
+      {
+        "width": 1440,
+        "state": "uploaded"
+      },
+      {
+        "width": 1440,
+        "state": "partially_received"
+      },
+      {
+        "width": 1440,
+        "state": "received"
+      },
+      {
+        "width": 1440,
+        "state": "not_awarded"
+      },
+      {
+        "width": 390,
+        "state": "missing"
+      },
+      {
+        "width": 390,
+        "state": "rejected"
+      },
+      {
+        "width": 390,
+        "state": "uploaded"
+      },
+      {
+        "width": 390,
+        "state": "partially_received"
+      },
+      {
+        "width": 390,
+        "state": "received"
+      },
+      {
+        "width": 390,
+        "state": "not_awarded"
+      }
+    ],
+    "errors": [],
+    "passed": true
+  },
+  "live_read_only_supplier_checks": {
+    "passed": true,
+    "suppliers": [
+      {
+        "supplier_checked": true,
+        "rows": 14,
+        "awarded_rows": 6
+      },
+      {
+        "supplier_checked": true,
+        "rows": 8,
+        "awarded_rows": 5
+      },
+      {
+        "supplier_checked": true,
+        "rows": 8,
+        "awarded_rows": 0
+      }
+    ],
+    "read_only": true
+  }
+}
