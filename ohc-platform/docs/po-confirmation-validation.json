@@ -121,5 +121,8 @@
     "passed": true
   },
   "supplier_approval_cases": 6,
-  "real_orders_created_during_testing": 0
+  "real_orders_created_during_testing": 0,
+  "published_site_checks_passed": true,
+  "unchanged_data_collections": 61,
+  "unaffected_services": 32
 }
