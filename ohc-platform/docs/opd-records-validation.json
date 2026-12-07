@@ -39,7 +39,8 @@
     ],
     "errors": [],
     "unexpectedWrites": [],
-    "passed": true
+    "passed": true,
+    "tested_target": "published OHC application; dummy API fixtures"
   },
   "read_only_api": {
     "passed": true,
@@ -48,7 +49,8 @@
     "finished": 5,
     "for_consultation": 2,
     "company_isolation": true,
-    "old_search_default_preserved": true
+    "old_search_default_preserved": true,
+    "tested_target": "deployed schema and route; actual approved membership"
   },
   "authorized_account_access": {
     "account": "DEMO Project Manager",
@@ -70,5 +72,10 @@
     "sign_in_again": true
   },
   "build_passed": true,
-  "lint_passed": true
+  "lint_passed": true,
+  "deployment": {
+    "passed": true,
+    "unchanged_collections": 61,
+    "unaffected_containers": 32
+  }
 }
