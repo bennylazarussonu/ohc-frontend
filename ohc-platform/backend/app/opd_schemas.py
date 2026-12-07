@@ -145,6 +145,7 @@ class OPDUpdate(ClinicalFields):
 
 
 class OPDSearch(Input):
+    status: Literal["all", "Finished", "For Consultation"] = "Finished"
     search: str = Field(default="", max_length=250)
     date_from: date | None = None
     date_to: date | None = None

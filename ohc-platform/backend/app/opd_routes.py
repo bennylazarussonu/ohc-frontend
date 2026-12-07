@@ -35,7 +35,7 @@ def mount_opd(app, settings):
     def search(data: OPDSearch, p=Depends(principal), svc=Depends(service)):
         if p["membership"]["role"] == "EMPLOYEE" and not (is_configured(p['membership']) and allows(p, 'opd:reports')):
             raise HTTPException(403, "OPD reports are available to Admin and Doctor")
-        return svc.opd.list(p, data)
+        return svc.opd.list(p, data, status=None if data.status == "all" else data.status)
 
     @router.post("/consultation/search", dependencies=[Depends(csrf)])
     def consultation_search(data: OPDSearch, p=Depends(principal), svc=Depends(service)):

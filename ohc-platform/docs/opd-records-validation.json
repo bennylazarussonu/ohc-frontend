@@ -1,0 +1,74 @@
+{
+  "date": "2026-12-07",
+  "browser": {
+    "checks": [
+      {
+        "width": 1440,
+        "defaultRecords": true,
+        "allStatuses": true,
+        "prescriptionOpened": true,
+        "readOnlyConsultationQueue": true,
+        "newOPD": true
+      },
+      {
+        "width": 1440,
+        "createNextToRefresh": true,
+        "indentDialogOpened": true
+      },
+      {
+        "width": 1440,
+        "ungrantedAccessPreserved": true
+      },
+      {
+        "width": 390,
+        "defaultRecords": true,
+        "allStatuses": true,
+        "prescriptionOpened": true,
+        "readOnlyConsultationQueue": true,
+        "newOPD": true
+      },
+      {
+        "width": 390,
+        "createNextToRefresh": true,
+        "indentDialogOpened": true
+      },
+      {
+        "width": 390,
+        "ungrantedAccessPreserved": true
+      }
+    ],
+    "errors": [],
+    "unexpectedWrites": [],
+    "passed": true
+  },
+  "read_only_api": {
+    "passed": true,
+    "read_only": true,
+    "all_records": 7,
+    "finished": 5,
+    "for_consultation": 2,
+    "company_isolation": true,
+    "old_search_default_preserved": true
+  },
+  "authorized_account_access": {
+    "account": "DEMO Project Manager",
+    "enabled": [
+      "opd:reports",
+      "procurement:request"
+    ],
+    "added": [
+      "opd:reports",
+      "procurement:request"
+    ],
+    "removed": [],
+    "applied": true,
+    "audit_method": "owner-authorized maintenance; no administrator impersonation",
+    "protected_collections_unchanged": 59,
+    "other_accounts_unchanged": true,
+    "passwords_unchanged": true,
+    "existing_opd_records": 7,
+    "sign_in_again": true
+  },
+  "build_passed": true,
+  "lint_passed": true
+}

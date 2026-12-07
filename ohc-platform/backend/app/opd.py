@@ -431,7 +431,7 @@ class OPD:
 
     def export(self, principal, data):
         records = list(
-            self.db.opd.find(self.filters(principal, data, "Finished"))
+            self.db.opd.find(self.filters(principal, data, None if data.status == "all" else data.status))
             .sort([("created_at", -1), ("_id", -1)])
             .limit(10001)
         )
