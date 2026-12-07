@@ -11,13 +11,13 @@ import { FABPage } from '../fab.jsx';
 import { navigate } from '../navigation.js';
 import { sectionAllowed, toolAllowed, canUseProcurement, dispensaryHref, parseDispensaryRoute } from './navigation.js';
 import './density.css';
-import { ApprovalsPage, useApprovals } from './approvals.jsx';
+import { useApprovals } from './approvals.jsx';
 import { StockCounting } from './stock-counting.jsx';
 
 const Procurement = lazy(() => import('../pharmacy.jsx').then(module => ({ default: module.PharmacyPage })));
 const sections = [
   ['today', 'Today', HeartPulse], ['dispense', 'Dispense', Pill], ['stock', 'Stock', Boxes],
-  ['indents', 'Indents', ClipboardList], ['approvals', 'Approvals', ShieldCheck], ['orders', 'Orders & receipts', FileCheck2],
+  ['indents', 'Procurement', ClipboardList],
   ['first-aid-boxes', 'First Aid Boxes', Package], ['reports', 'Reports', ChartNoAxesCombined],
 ];
 const descriptions = { today: 'Review pending decisions, incoming supplies and stock attention.', dispense: 'Supply medicines, complete prescriptions and record returns.', stock: 'Check available batches, verify stock and manage existing receipts.', indents: 'Request supplies and review pharmacy responses.', approvals: 'Review pending purchase amounts and approve or return recommendations.', orders: 'Track approved orders, supplier invoices and goods received.', 'first-aid-boxes': 'Manage first aid stock, consumption and replenishment.', reports: 'Review balances and dispensing history.' };
@@ -39,19 +39,19 @@ export function DispensaryWorkspace({ api, session, active, search }) {
   const [visited, setVisited] = useState({ [route.section]: true });
   if (!visited[route.section]) setVisited(previous => ({ ...previous, [route.section]: true }));
   const [procurementSearch, setProcurementSearch] = useState(routeSearch);
-  const procurementOpen = ['indents', 'orders'].includes(route.section) && route.allowed;
+  const procurementOpen = ['indents', 'approvals', 'orders'].includes(route.section) && route.allowed;
   if (procurementOpen && procurementSearch !== routeSearch) setProcurementSearch(routeSearch);
   const approvalResource = useApprovals(api, JSON.stringify([session.user.id, session.organisation.id, session.permissions, routeSearch]), active && canUseProcurement(session), route.section === 'approvals' ? route.page : 1);
   const label = sections.find(([id]) => id === route.section)?.[1];
-  const items = sections.filter(([id]) => sectionAllowed(session, id) && (!['indents', 'approvals', 'orders'].includes(id) || canUseProcurement(session))).map(([id, label, Icon]) => ({ id, label, count: id === 'approvals' && !approvalResource.loading && !approvalResource.error ? approvalResource.data?.total ?? undefined : undefined, amount: id === 'approvals' && !approvalResource.loading && !approvalResource.error && approvalResource.data?.total ? new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(Number(approvalResource.data?.total_amount || 0)) : undefined, icon: <Icon size={18} strokeWidth={1.7} aria-hidden="true" />, href: dispensaryHref({ section: id }) }));
+  const items = sections.filter(([id]) => sectionAllowed(session, id) && (!['indents', 'approvals', 'orders'].includes(id) || canUseProcurement(session))).map(([id, label, Icon]) => ({ id, label, count: id === 'indents' && !approvalResource.loading && !approvalResource.error ? approvalResource.data?.total ?? undefined : undefined, amount: id === 'indents' && !approvalResource.loading && !approvalResource.error && approvalResource.data?.total ? new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(Number(approvalResource.data?.total_amount || 0)) : undefined, icon: <Icon size={18} strokeWidth={1.7} aria-hidden="true" />, href: dispensaryHref({ section: id }) }));
   const [catalogueVisited, setCatalogueVisited] = useState(route.tool === 'catalogue');
   if (route.tool === 'catalogue' && !catalogueVisited) setCatalogueVisited(true);
   const [countsVisited, setCountsVisited] = useState(route.tool === 'reconcile');
   if (route.tool === 'reconcile' && !countsVisited) setCountsVisited(true);
   const recordOpen = procurementOpen && route.indentId;
   return <div className="dispensary-workspace workspace-page-frame workspace-page-wide" data-section={route.section}>
-    {!recordOpen && <><SectionNavigation label="Dispensary sections" items={items} currentId={route.section} />
-      {(route.section !== 'indents' || !route.allowed) && <div className="dispensary-section-heading"><PageHeader title={label} description={['first-aid-boxes','approvals'].includes(route.section)?undefined:descriptions[route.section]} icon={items.find(item => item.id === route.section)?.icon} />
+    {!recordOpen && <><SectionNavigation label="Dispensary sections" items={items} currentId={['approvals','orders'].includes(route.section) ? 'indents' : route.section} />
+      {(!['indents','approvals','orders'].includes(route.section) || !route.allowed) && <div className="dispensary-section-heading"><PageHeader title={label} description={['first-aid-boxes','approvals'].includes(route.section)?undefined:descriptions[route.section]} icon={items.find(item => item.id === route.section)?.icon} />
         {route.section !== 'stock' && toolOptions[route.section] && <SelectField label={`${label === 'Reports' ? 'Report' : label} view`} value={route.tool} onChange={event => navigate(dispensaryHref({ section: route.section, tool: event.target.value }))}>{toolOptions[route.section].filter(([value]) => toolAllowed(session, value)).map(([value, text]) => <option key={value} value={value}>{text}</option>)}</SelectField>}
       </div>}
       {route.section === 'stock' && <div className="stock-task-navigation">
@@ -64,13 +64,12 @@ export function DispensaryWorkspace({ api, session, active, search }) {
       </div>}
     </>}
     {!route.allowed && <p role="alert">{session.access?.configured ? 'This section is not available for your account.' : 'Procurement is not available for this account.'}</p>}
-    {route.section === 'approvals' && route.allowed && <ApprovalsPage resource={approvalResource} page={route.page} />}
     {visited.today && <div hidden={route.section !== 'today'}><TodayPage api={api} session={session} active={active && route.section === 'today'} queue={route.queue} page={route.page} /></div>}
     {route.allowed && ['dispense', 'stock', 'reports'].some(key => visited[key]) && <div hidden={!['dispense', 'stock', 'reports'].includes(route.section) || ['expiry', 'catalogue', 'reconcile'].includes(route.tool)}><DispensaryPage api={api} session={session} active={active && ['dispense', 'stock', 'reports'].includes(route.section) && !['expiry', 'catalogue', 'reconcile'].includes(route.tool)} workspaceSection={route.section} workspaceTool={route.tool} initialRecordId={route.recordId} /></div>}
     {countsVisited && <div hidden={!route.allowed || route.section !== 'stock' || route.tool !== 'reconcile'}><StockCounting api={api} session={session} active={active && route.allowed && route.section === 'stock' && route.tool === 'reconcile'} initialTab={route.countTab} /></div>}
     {catalogueVisited && route.allowed && <div hidden={route.section !== 'stock' || route.tool !== 'catalogue'}><MedicinesPage api={api} session={session} embedded /></div>}
     {route.allowed && route.section === 'stock' && route.tool === 'expiry' && <ExpiryAlerts api={api} embedded />}
     {visited['first-aid-boxes'] && sectionAllowed(session, 'first-aid-boxes') && <div hidden={route.section !== 'first-aid-boxes'}><FABPage api={api} embedded initialZoneId={route.section === 'first-aid-boxes' ? route.zoneId : null} /></div>}
-    {canUseProcurement(session) && (visited.indents || visited.orders) && <div hidden={!procurementOpen}><Suspense fallback={<Loading />}><Procurement api={api} session={session} routeSearch={procurementSearch} active={active && procurementOpen} embedded /></Suspense></div>}
+    {canUseProcurement(session) && (visited.indents || visited.orders || visited.approvals) && <div hidden={!procurementOpen}><Suspense fallback={<Loading />}><Procurement api={api} session={session} routeSearch={procurementSearch} active={active && procurementOpen} embedded /></Suspense></div>}
   </div>;
 }

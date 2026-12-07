@@ -28,9 +28,10 @@ export function parseDispensaryRoute(search, session) {
   if (['verify', 'excess'].includes(tool)) tool = 'reconcile';
   return { section, tool, countTab, indentId, queue: todayQueues.includes(params.get('queue')) ? params.get('queue') : null, page: Math.max(1, Number.isInteger(Number(params.get('page'))) ? Number(params.get('page')) : 1), recordId: /^[a-f0-9]{24}$/.test(params.get('record') || '') ? params.get('record') : null, zoneId: /^[a-f0-9]{24}$/.test(params.get('zone') || '') ? params.get('zone') : null, tab: tabs.includes(params.get('tab')) ? params.get('tab') : 'indent', allowed: !['indents', 'approvals', 'orders'].includes(section) || canUseProcurement(session), returnLocation: dispensaryHref({ section }) };
 }
-export function dispensaryHref({ section = 'today', tool, indentId, tab, search, page, created_from, created_to, attention, queue, task, orderId, recordId, zoneId, from, backQueue, backPage } = {}) {
+export function dispensaryHref({ section = 'today', tool, indentId, tab, search, page, created_from, created_to, attention, queue, task, orderId, recordId, zoneId, from, backQueue, backPage, worklist } = {}) {
   if (!dispensarySections.includes(section)) section = 'today';
   const params = new URLSearchParams({ view: 'dispensary', section });
+  if (['indents','orders','approvals'].includes(section) && /^[a-z_]{1,40}$/.test(worklist || '')) params.set('worklist', worklist);
   if (tools[section]?.includes(tool)) params.set('tool', tool);
   if (['indents', 'orders'].includes(section)) {
     if (/^[a-zA-Z0-9_-]{1,100}$/.test(indentId || '')) params.set('indent', indentId);
@@ -46,7 +47,7 @@ export function dispensaryHref({ section = 'today', tool, indentId, tab, search,
     if (Number.isInteger(Number(page)) && Number(page) > 1) params.set('page', String(page));
   }
   if (['indents', 'orders'].includes(section)) {
-    if (['compare', 'ioc', 'invoice'].includes(task)) params.set('task', task);
+    if (['compare', 'ioc', 'invoice', 'receipt'].includes(task)) params.set('task', task);
     if (/^[a-f0-9]{24}$/.test(orderId || '')) params.set('order', orderId);
     if (from === 'approvals') { params.set('from', 'approvals'); if (Number.isInteger(Number(backPage)) && Number(backPage) > 1) params.set('back_page', String(backPage)); }
     if (from === 'today') { params.set('from', 'today'); if (todayQueues.includes(backQueue)) params.set('back_queue', backQueue); if (Number.isInteger(Number(backPage)) && Number(backPage) > 1) params.set('back_page', String(backPage)); }

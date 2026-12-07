@@ -31,12 +31,12 @@ export function Navigation({ audience, permissions = [], modules = ['ohc'], curr
   const standalone = audience === 'organisation' && isStandalonePharmacy({ organisation: { modules, pharmacy_mode: pharmacyMode } });
   if (standalone) {
     const icon = { 'pharmacy-overview': Home, 'pharmacy-indents': ClipboardList, 'pharmacy-quotations': FileText, 'pharmacy-orders': Building2, 'pharmacy-invoices': FileText };
-    const workflow = ['pharmacy-indents', 'pharmacy-quotations', 'pharmacy-orders', 'pharmacy-invoices'];
+    const workflow = ['pharmacy-indents'];
     const entries = ['pharmacy-overview', ...((permissions.includes('procurement:manage') || permissions.includes('procurement:read')) ? workflow : [])].filter(key => canOpenView({ access }, key));
     const requested = new URLSearchParams(location.search).get('view');
     const legacyDesk = new URLSearchParams(location.search).get('desk');
     const currentKey = current === 'pharmacy' ? (new URLSearchParams(location.search).has('indent') ? 'pharmacy-indents' : 'pharmacy-overview') : current === 'pharmacy-requests' ? `pharmacy-${legacyDesk === 'quotations' ? 'quotations' : legacyDesk === 'orders' ? 'orders' : legacyDesk === 'invoices' ? 'invoices' : 'indents'}` : requested || current;
-    return <><nav className="primary-navigation pharmacy-primary-navigation" aria-label="Main navigation">{entries.map(key => <NavLink key={key} item={[key, pharmacyViews[key], icon[key]]} current={currentKey} onNavigate={onNavigate} />)}{moduleNav.filter(([key]) => key !== 'pharmacy' && modules.includes(key)).map(item => <NavLink key={item[0]} item={item} current={current} onNavigate={onNavigate} />)}</nav><SettingsEntry onNavigate={onNavigate} /></>;
+    return <><nav className="primary-navigation pharmacy-primary-navigation" aria-label="Main navigation">{entries.map(key => <NavLink key={key} item={[key, pharmacyViews[key], icon[key]]} current={['pharmacy-quotations','pharmacy-orders','pharmacy-invoices'].includes(currentKey) ? 'pharmacy-indents' : currentKey} onNavigate={onNavigate} />)}{moduleNav.filter(([key]) => key !== 'pharmacy' && modules.includes(key)).map(item => <NavLink key={item[0]} item={item} current={current} onNavigate={onNavigate} />)}</nav><SettingsEntry onNavigate={onNavigate} /></>;
   }
   const items = (audience === 'platform' ? platformNav : orgNav).filter(() =>
     audience === 'platform' || modules.includes('ohc')).filter(([key]) => audience === 'platform' || canOpenView({ access }, key));

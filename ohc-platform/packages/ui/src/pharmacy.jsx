@@ -1,4 +1,5 @@
-import { DeliveryDesk } from './dispensary-workspace/deliveries.jsx';
+import './pharmacy-density.css';
+import { ProcurementWorklist } from './procurement-worklist.jsx';
 import { IndentItemPicker } from './indent-item-picker.jsx';
 import { useEffect, useId, useState } from 'react';
 import { canAccess } from './access.js';
@@ -18,7 +19,6 @@ import { FormDialog } from './components/ui/form-dialog.jsx';
 import { GoodsReceiptDialog as ReceiptDialog, GoodsReceiptSummary } from './pharmacy-goods-receipt.jsx';
 import { QuotationPrintDialog } from './pharmacy-quotation-print.jsx';
 import { QuoteDialog } from './pharmacy-quote-editor.jsx';
-import { PharmacyRequestQueue } from './pharmacy-request-queue.jsx';
 import { PharmacyRequestDetails } from './pharmacy-request-details.jsx';
 import { SupplierInvoiceDialog } from './pharmacy-supplier-invoice.jsx';
 import { OrderPrintButton } from './procurement-print.jsx';
@@ -26,7 +26,7 @@ export { QuoteDialog } from './pharmacy-quote-editor.jsx';
 import { IndentRevisionHistory } from './indent-tracking.jsx';
 import { ComparativeTable, ComparisonExport, IOCDialog, iocStatus } from './procurement-comparison.jsx';
 
-import { goToPage, pageFromUrl, useResource } from './hooks.js';
+import { useResource } from './hooks.js';
 
 import { navigate } from './navigation.js';
 
@@ -288,14 +288,16 @@ export function IndentDetails({ api, id, internal, tab = 'indent', active = true
     const canQuote = requestedTask === 'quote' && !internal && resource.data.status === 'sent';
     const canInvoice = requestedTask === 'invoice' && resource.data.status === 'ordered';
     const canCompare = requestedTask === 'compare' && internal && resource.data.status === 'sent' && resource.data.quotes.length > 0;
+    const canReceipt = requestedTask === 'receipt' && internal && resource.data.status === 'ordered' && !!(resource.data.approval_access?.receive ?? resource.data.approval_access?.manage);
     const canIOC = requestedTask === 'ioc' && internal && !!resource.data.ioc;
     const canPreview = requestedTask === 'preview' && !internal && resource.data.quotes.length > 0;
-    if (!canQuote && !canInvoice && !canPreview && !canCompare && !canIOC) return;
+    if (!canQuote && !canInvoice && !canPreview && !canCompare && !canIOC && !canReceipt) return;
     const url = new URL(location.href), orderId = url.searchParams.get('order');
     const order = orderId ? resource.data.orders.find(row => row.id === orderId) : resource.data.orders.find(row => !row.supplier_invoice || row.supplier_invoice.status === 'rejected') || resource.data.orders[0];
     url.searchParams.delete('task'); window.history.replaceState({}, '', `${url.pathname}?${url.searchParams}`);
-    if (canInvoice && !order) return;
-    const queued = window.setTimeout(() => setEditor(canCompare ? { type: 'compare', snapshot: resource.data } : canIOC ? { type: 'ioc' } : canQuote ? { type: 'quote', snapshot: resource.data } : canPreview ? { type: 'quotation-preview', quote: resource.data.quotes[0] } : { type: 'supplier-invoice', order }), 0);
+    if ((canInvoice || canReceipt) && !order) return;
+    if (canReceipt && (!['verified','partially_received'].includes(order.supplier_invoice?.status) || !new Decimal(order.supplier_invoice.total).eq(order.total))) return;
+    const queued = window.setTimeout(() => setEditor(canCompare ? { type: 'compare', snapshot: resource.data } : canIOC ? { type: 'ioc' } : canQuote ? { type: 'quote', snapshot: resource.data } : canPreview ? { type: 'quotation-preview', quote: resource.data.quotes[0] } : canReceipt ? { type: 'receipt', order } : { type: 'supplier-invoice', order }), 0);
     return () => window.clearTimeout(queued);
   }, [active, editor, internal, requestedTask, resource.data]);
 
@@ -304,7 +306,6 @@ export function IndentDetails({ api, id, internal, tab = 'indent', active = true
   if (resource.error) return <><a className="back-link" href={indentUrl(null)}><ArrowLeft size={16} />{backLabel}</a><Notice>{resource.error}</Notice><Button onClick={resource.reload}>Try again</Button></>;
 
   const data = resource.data;
-  const canManage = internal && !!data.approval_access?.manage;
   const canReceive = internal && !!(data.approval_access?.receive ?? data.approval_access?.manage);
   const canVerifyInvoice = internal && !!(data.approval_access?.verify_invoice ?? data.approval_access?.manage);
   const canRequest = internal && !!(data.approval_access?.request ?? data.approval_access?.manage);
@@ -381,94 +382,15 @@ function SupplyDeskOverview({ api }) {
 }
 
 function ProcurementPage({ api, mode, section = 'indents', canRequest = true, routeSearch = location.search, active = true, embedded = false, recordId, recordTab }) {
-
-  const params = new URLSearchParams(routeSearch); const id = embedded ? recordId : params.get('indent');
-
-  const requestedPage = Number(params.get('page')); const page = embedded ? Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1 : pageFromUrl(); const search = params.get('search') || '';
-  const buyerId = params.get('buyer_id') || '';
-  const createdFrom = params.get('created_from') || ''; const createdTo = params.get('created_to') || '';
-
-  const desk = params.get('desk') || section || 'indents';
-  const filters = new URLSearchParams({ page: String(page), search, desk });
-  if (buyerId) filters.set('buyer_id', buyerId);
-  if (createdFrom) filters.set('created_from', createdFrom);
-  if (createdTo) filters.set('created_to', createdTo);
-  if (params.get('attention') === '1') filters.set('attention', 'true');
-  const resource = useResource(api, `/pharmacy/indents?${filters}`);
-
-  const reload = resource.reload;
-
-  const [creating, setCreating] = useState(false);
-
-  useEffect(() => {
-
-    if (!active || id || creating) return;
-
-    const refresh = () => { if (document.visibilityState !== 'hidden') reload(); };
-
-    const timer = setInterval(refresh, 30000); window.addEventListener('focus', refresh);
-
-    return () => { clearInterval(timer); window.removeEventListener('focus', refresh); };
-
-  }, [active, id, creating, reload]);
-
-  const internal = mode === 'internal';
-
-  const currentTab = recordTab || params.get('tab') || 'indent';
-  const [records, setRecords] = useState({});
+  const params = new URLSearchParams(routeSearch), id = embedded ? recordId : params.get('indent');
+  const internal = mode === 'internal', currentTab = recordTab || params.get('tab') || 'indent';
+  const [creating, setCreating] = useState(false), [records, setRecords] = useState({});
   if (internal && id && records[id] !== currentTab) setRecords(previous => ({ ...previous, [id]: currentTab }));
   if (!internal && id) return <IndentDetails api={api} id={id} internal={false} active={active} />;
-
-  const allRows = resource.data?.items || [];
-  const visibleRows = allRows;
-  const copy = {
-    indents: internal ? ['Indents', 'Create requests and revise them before confirming supplier orders.'] : ['Indents', 'New and revised OHC requests that need your quotation.'],
-    quotations: internal ? ['Quotations', 'Review current supplier quotations and their cover letters.'] : ['Quotations', 'Your sent quotations and any requests requiring a revision.'],
-    orders: ['Orders', 'Confirmed supply orders.'],
-    invoices: ['Invoice documents', 'Original supplier invoices and their OHC verification status.'],
-  }[desk] || ['Supply desk', 'Follow each OHC request from indent to verified invoice.'];
-  const stateCopy = row => {
-    if (row.invoice_status === 'partially_received') return 'Partially received - balance pending';
-    if (internal && row.ioc_status) return row.ioc_status;
-    if (internal && desk === 'indents') return row.status === 'draft' ? 'Draft — not sent' : row.status === 'cancelled' ? 'Withdrawn' : row.status === 'ordered' ? 'Orders confirmed' : `${row.quote_count} of ${row.supplier_count} quotations received`;
-    if (desk === 'indents') return row.request_revision > 1 ? `Revision ${row.request_revision} · quotation needed` : 'Quotation needed';
-    if (desk === 'quotations') return internal ? `${row.quote_count} quotation${row.quote_count === 1 ? '' : 's'} ready` : `Quotation sent · revision ${row.request_revision}`;
-    if (desk === 'orders') return row.invoice_status ? `Invoice ${row.invoice_status}` : 'Invoice needed';
-    return row.invoice_status ? ({ uploaded: 'Awaiting OHC verification', verified: 'Verified by OHC', rejected: 'Rejected — replacement needed', received: 'Received by OHC' })[row.invoice_status] : 'Invoice document needed';
-  };
-  const actionCopy = row => {
-    if (internal && row.ioc_status) return 'Open indent';
-    if (internal && desk === 'indents') return row.status === 'draft' ? 'Continue draft' : row.quote_count > 0 && row.status === 'sent' ? 'Review quotations' : 'Open indent';
-    if (desk === 'indents') return internal ? 'Open indent' : row.request_revision > 1 ? 'Create revised quote' : 'Create quotation';
-    if (desk === 'quotations') return internal ? 'Review quotations' : 'View quotation';
-    if (desk === 'orders') return 'Open order';
-    return row.invoice_status ? 'View invoice' : internal ? 'Awaiting upload' : 'Upload invoice';
-  };
-  const taskFor = row => !internal && desk === 'indents' ? 'quote' : !internal && desk === 'invoices' && (!row.invoice_status || row.invoice_status === 'rejected') ? 'invoice' : null;
-  const compact = internal && desk === 'indents';
-  const columns = [
-    { id: 'code', header: desk === 'orders' ? 'Order source' : 'Indent', cell: row => compact ? <strong>{row.code}</strong> : <div className="pharmacy-request-identity"><strong>{row.code}</strong><span className="cell-subtitle">{row.buyer_name}</span><span className="pharmacy-request-site">{row.buyer_site || 'Site not recorded'}</span></div> },
-    ...(compact ? [{ id: 'company', header: 'OHC / site', cell: row => <><span>{row.buyer_name}</span><span className="cell-subtitle">{row.buyer_site || 'Site not recorded'}</span></> }] : []),
-    { id: 'items', header: 'Items', cell: row => <>{row.item_count}<span className="cell-subtitle">Revision {row.request_revision || 1}</span></> },
-    { id: 'received', header: 'Received', cell: row => <div className="pharmacy-request-received"><time dateTime={row.created_at}>{dateTime(row.created_at)}</time>{Date.now() - new Date(row.created_at).getTime() < 72 * 60 * 60 * 1000 && <StatusBadge tone="warning">New</StatusBadge>}</div> },
-    { id: 'stage', header: desk === 'invoices' ? 'Document status' : 'Current step', cell: row => <StatusBadge tone={['rejected', 'partially_received'].includes(row.invoice_status) ? 'warning' : row.status === 'ordered' || row.quote_count ? 'success' : 'neutral'}>{stateCopy(row)}</StatusBadge> },
-    { id: 'action', header: 'Action', cell: row => <a className="button button-secondary" href={indentUrl(row.id, taskFor(row))}>{actionCopy(row)}</a> },
-  ].map(column => ({ ...column, ...(compact ? { className: `indent-register-${column.id}` } : {}) }));
-  const attention = allRows.filter(row => row.status === 'sent' && (internal ? row.quote_count > 0 : row.quote_count === 0)).length || 0;
-  if (!internal) return <PharmacyRequestQueue resource={resource} desk={desk} copy={copy} page={page} search={search} buyerId={buyerId} createdFrom={createdFrom} createdTo={createdTo} attentionOnly={params.get('attention') === '1'} actionCopy={actionCopy} stateCopy={stateCopy} rowHref={row => indentUrl(row.id, taskFor(row))} />;
-
-
-  return <>{Object.entries(records).map(([record, tab]) => <div key={record} hidden={id !== record}><IndentDetails api={api} id={record} internal tab={tab} active={active && id === record} /></div>)}<div hidden={!!id} className={compact ? 'ohc-indents-register' : undefined}>{compact ? <PageHeader className="indent-register-header" title="Indents" icon={<ClipboardList size={22} aria-hidden="true" />} actions={canRequest && <Button onClick={() => setCreating(true)}><Plus size={17} aria-hidden="true" />New indent</Button>} /> : !embedded ? <PageTitle title={copy[0]} description={`${copy[1]} Latest requests appear first.`} action={internal && canRequest && desk === 'indents' && <Button onClick={() => setCreating(true)}><Plus size={17} />New indent</Button>} /> : canRequest && desk === 'indents' && <div className="dispensary-list-actions"><Button onClick={() => setCreating(true)}><Plus size={17} />New indent</Button></div>}
-    {!internal && params.get('attention') === '1' && <p className="section-note">Showing requests needing a quotation. <a href="?view=pharmacy-indents">View all indents</a></p>}{attention > 0 && <p className="pharmacy-inbox" role="status">{attention} {internal ? 'indents have quotations ready to review.' : 'indents are awaiting your quotation.'}</p>}
-    <DataTable title={compact ? undefined : copy[0]} tableClassName={compact ? 'ohc-indent-table' : undefined} caption="Supply desk records" columns={columns} rows={visibleRows} rowKey={row => row.id} loading={resource.loading} error={resource.error} onRetry={resource.reload} emptyTitle={`No ${copy[0].toLowerCase()} right now`} emptyDescription={desk === 'indents' ? internal ? 'Create a new indent when items are needed.' : 'New or revised OHC requests will appear here.' : copy[1]} toolbar={<form method="get" className="pharmacy-request-filters"><input type="hidden" name="view" value={embedded ? 'dispensary' : internal ? 'pharmacy' : `pharmacy-${desk}`} />{embedded && <input type="hidden" name="section" value={section} />}<input type="hidden" name="desk" value={desk} />{params.get('attention') === '1' && <input type="hidden" name="attention" value="1" />}<Field label="Find request" name="search" type="search" defaultValue={search} placeholder="Indent number or OHC" />{!internal && <Field label="OHC / site" name="buyer_id" defaultValue={buyerId}><option value="">All connected OHCs</option>{(resource.data?.buyer_options || []).map(buyer => <option key={buyer.id} value={buyer.id}>{buyer.name} — {buyer.site || 'Site not recorded'}</option>)}</Field>}<Field label="From" name="created_from" type="date" defaultValue={createdFrom} /><Field label="To" name="created_to" type="date" defaultValue={createdTo} /><Button type="submit" variant="secondary">Apply</Button></form>} pagination={{ page, total: resource.data?.total || 0, pageSize: 20, onPage: goToPage }} />
-
-    {creating && <NewIndentDialog api={api} onClose={() => setCreating(false)} onSaved={result => { setCreating(false); navigate(indentUrl(result.id)); }} />}
-
-  </div></>;
-
+  return <>{internal && Object.entries(records).map(([record, tab]) => <div key={record} hidden={id !== record}><IndentDetails api={api} id={record} internal tab={tab} active={active && id === record} /></div>)}<div hidden={!!id}><ProcurementWorklist key={routeSearch} api={api} internal={internal} routeSearch={routeSearch} section={section} active={active && !id} onCreate={internal && canRequest ? () => setCreating(true) : undefined}/></div>
+    {creating && <NewIndentDialog api={api} onClose={() => setCreating(false)} onSaved={result => {setCreating(false);navigate(indentUrl(result.id));}}/>}
+  </>;
 }
-
-
 
 export function PharmacyPage({ api, session, section, routeSearch, active = true, embedded = false }) {
   if (!session.permissions.some(permission => ['procurement:read', 'procurement:manage', 'procurement:request', 'procurement:recommend', 'procurement:approve'].includes(permission))) return <><PageTitle title="Pharmacy" description="Routine procurement is handled by designated staff." /><p className="section-note">Your administrator can give Employee accounts procurement access.</p></>;
@@ -481,7 +403,7 @@ export function PharmacyPage({ api, session, section, routeSearch, active = true
     return <SupplyDeskOverview api={api} />;
   }
   const workspaceRoute = embedded ? parseDispensaryRoute(routeSearch, session) : null;
-  if (session.organisation.pharmacy_mode === 'internal' && (workspaceRoute?.section || section) === 'orders' && !workspaceRoute?.indentId && !new URLSearchParams(routeSearch || location.search).get('indent')) return <DeliveryDesk api={api} active={active} />;
+
   return <ProcurementPage api={api} mode={session.organisation.pharmacy_mode} section={workspaceRoute?.section || section} recordId={workspaceRoute?.indentId} recordTab={workspaceRoute?.tab} routeSearch={routeSearch} active={active} embedded={embedded} canRequest={canAccess(session, 'procurement:request', session.permissions.some(permission => ['procurement:request', 'procurement:manage'].includes(permission)))} />;
 
 }

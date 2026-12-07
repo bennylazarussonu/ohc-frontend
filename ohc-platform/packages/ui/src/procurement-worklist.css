@@ -1,0 +1,40 @@
+.procurement-worklist .ohc-page-header { margin-bottom:10px; }
+.procurement-worklist .data-table-panel { padding:12px; }
+.procurement-worklist .data-table-heading h2 { display:none; }
+.procurement-worklist .data-table-heading { margin-bottom:8px;min-height:0; }
+.procurement-worklist .ohc-table { min-width:1030px; }
+.procurement-worklist .ohc-table-cell { padding:8px 10px;border-right:1px solid var(--color-rule);vertical-align:middle; }
+.procurement-worklist .ohc-table-header { border-right:1px solid var(--color-rule); }
+.worklist-cell { display:grid;gap:3px;min-width:0; }
+.worklist-cell small { color:var(--color-muted);font-size:11px; }
+.worklist-actions { display:flex;align-items:center;gap:6px;flex-wrap:wrap; }
+.worklist-actions .button { min-height:36px;padding:6px 10px;font-size:12px;white-space:normal;text-align:left; }
+.worklist-documents { position:relative;font-size:12px; }
+.worklist-documents summary { display:flex;gap:4px;align-items:center;color:var(--color-primary);cursor:pointer;padding:8px; }
+.worklist-documents[open] > div { display:grid;padding:5px;border:1px solid var(--color-rule);border-radius:6px;min-width:140px;background:var(--color-surface,#fff); }
+.worklist-documents a { padding:6px; }
+.worklist-filters { display:flex;align-items:end;flex-wrap:wrap;gap:10px; }
+.worklist-filters > .field:first-child { flex:1 1 250px; }
+.worklist-filters > .field { flex:1 1 230px;min-width:0; }
+.worklist-filters form { display:flex;align-items:end;gap:8px;flex:1 1 400px; }
+.worklist-filters form .field { flex:1;min-width:125px; }
+@media(max-width:700px){
+ .procurement-worklist .ohc-page-header { flex-wrap:wrap;gap:8px; }
+ .procurement-worklist .ohc-table { min-width:0;table-layout:fixed; }
+ .procurement-worklist .ohc-table thead { display:none; }
+ .procurement-worklist .ohc-table,.procurement-worklist .ohc-table tbody,.procurement-worklist .ohc-table tr { display:block;width:100%; }
+ .procurement-worklist .ohc-table tr { padding:8px 0;border-bottom:1px solid var(--color-rule); }
+ .procurement-worklist .ohc-table td { display:grid;grid-template-columns:95px minmax(0,1fr);gap:8px;width:auto;padding:6px 10px;border:0;overflow-wrap:anywhere; }
+ .procurement-worklist .ohc-table td::before { content:attr(data-label);font-size:11px;color:var(--color-muted); }
+ .procurement-worklist .data-table-scroll-hint { display:none; }
+ .procurement-worklist .status { white-space:normal;overflow-wrap:anywhere; }
+ .worklist-filters { display:grid;grid-template-columns:minmax(0,1fr); }
+ .worklist-filters form { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+ .worklist-filters form .field { min-width:0; }
+ .worklist-filters form button { grid-column:1/-1; }
+ .worklist-actions { align-items:start; }
+}
+
+.worklist-date-filters summary { cursor:pointer;padding:10px;color:var(--color-primary);font-size:13px; }
+.worklist-date-filters[open] { flex:1 1 400px; }
+.worklist-date-filters form { padding-top:8px; }

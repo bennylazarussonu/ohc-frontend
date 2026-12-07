@@ -1,11 +1,11 @@
 export const pharmacyViews = {
   'pharmacy-overview': 'Overview',
-  'pharmacy-indents': 'Indents',
-  'pharmacy-quotations': 'Quotations',
-  'pharmacy-orders': 'Orders',
-  'pharmacy-invoices': 'Invoice documents',
-  // Kept for existing bookmarks. New navigation uses the four clear workflow queues above.
-  'pharmacy-requests': 'Indents',
+  'pharmacy-indents': 'Supply desk',
+  'pharmacy-quotations': 'Supply desk',
+  'pharmacy-orders': 'Supply desk',
+  'pharmacy-invoices': 'Supply desk',
+  // Kept for existing bookmarks. New navigation uses one supply desk with a view selector.
+  'pharmacy-requests': 'Supply desk',
   'pharmacy-settings': 'Settings',
 };
 

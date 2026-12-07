@@ -243,6 +243,14 @@ def mount_pharmacy(app, settings):
     ):
         return svc.pharmacy.catalogue(p, search, kind)
 
+    @router.get("/worklist")
+    def worklist(page: int = Query(1, ge=1, le=100000), view: str = Query("all", max_length=40),
+                 search: str = Query("", max_length=120), buyer_id: str | None = Query(None, max_length=24),
+                 created_from: date | None = None, created_to: date | None = None,
+                 p=Depends(principal), svc=Depends(service)):
+        from .pharmacy_worklist import ProcurementWorklist
+        return ProcurementWorklist(svc.pharmacy).listing(p, page, view, search, buyer_id, created_from, created_to)
+
     @router.get("/indents")
     def listing(
         page: int = Query(1, ge=1, le=100000),
