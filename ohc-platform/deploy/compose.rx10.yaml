@@ -1,0 +1,97 @@
+name: ohc-rx10
+
+# Production deployment for an existing Nginx gateway at rx10.app.
+# All app services are isolated in this Compose project and exposed only on
+# loopback; Nginx owns the public routes in deploy/nginx-rx10.locations.conf.
+services:
+  mongo-key:
+    image: mongo:8.0
+    user: root
+    entrypoint: ["bash", "-ec"]
+    command:
+      - 'umask 077; if [ ! -s /keys/mongo.key ]; then openssl rand -base64 756 > /keys/mongo.key; fi; chown 999:999 /keys/mongo.key; chmod 400 /keys/mongo.key'
+    volumes:
+      - mongo-key:/keys
+    restart: "no"
+
+  mongo:
+    image: mongo:8.0
+    command: ["mongod", "--replSet", "ohc-rx10-rs", "--bind_ip_all", "--keyFile", "/keys/mongo.key"]
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ohc_root
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?Set MONGO_ROOT_PASSWORD}
+      MONGO_APP_PASSWORD: ${MONGO_APP_PASSWORD:?Set MONGO_APP_PASSWORD}
+    depends_on:
+      mongo-key:
+        condition: service_completed_successfully
+    volumes:
+      - mongo-data:/data/db
+      - mongo-key:/keys:ro
+      - ./mongo/create-app-user.js:/docker-entrypoint-initdb.d/create-app-user.js:ro
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          mongosh --quiet -u ohc_root -p "$$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin --eval
+          'if (db.hello().isWritablePrimary && db.hello().setName) { quit(0); }
+          try { rs.status(); } catch (e) { rs.initiate({_id:"ohc-rx10-rs",members:[{_id:0,host:"mongo:27017"}]}); }
+          quit(1);'
+      interval: 5s
+      timeout: 10s
+      retries: 30
+      start_period: 20s
+    restart: unless-stopped
+
+  api:
+    build: ../backend
+    environment:
+      MONGODB_URI: mongodb://ohc_app:${MONGO_APP_PASSWORD:?Set MONGO_APP_PASSWORD}@mongo:27017/ohc_platform?replicaSet=ohc-rx10-rs&authSource=ohc_platform
+      MONGODB_DATABASE: ohc_platform
+      ORGANISATION_ORIGIN: https://rx10.app
+      PLATFORM_ORIGIN: https://rx10.app
+      COOKIE_SECURE: "true"
+      MEDICINE_EXPIRY_ENABLED: ${MEDICINE_EXPIRY_ENABLED:-true}
+      MEDICINE_EXPIRY_HOUR: ${MEDICINE_EXPIRY_HOUR:-2}
+      MEDICINE_EXPIRY_MINUTE: ${MEDICINE_EXPIRY_MINUTE:-0}
+    ports:
+      - "127.0.0.1:18175:8000"
+    depends_on:
+      mongo:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health/ready')"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+    restart: unless-stopped
+
+  web-org:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.web
+    image: ohc-rx10-web:latest
+    command: ["caddy", "run", "--config", "/etc/caddy/Caddyfile.rx10", "--adapter", "caddyfile"]
+    environment:
+      WEB_ROOT: /srv/organisation
+    ports:
+      - "127.0.0.1:18173:80"
+    restart: unless-stopped
+
+  web-admin:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.web
+    image: ohc-rx10-web:latest
+    command: ["caddy", "run", "--config", "/etc/caddy/Caddyfile.rx10", "--adapter", "caddyfile"]
+    environment:
+      WEB_ROOT: /srv/superadmin
+    ports:
+      - "127.0.0.1:18174:80"
+    depends_on:
+      web-org:
+        condition: service_started
+    restart: unless-stopped
+
+volumes:
+  mongo-key:
+  mongo-data:

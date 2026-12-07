@@ -1,0 +1,48 @@
+.fab-inspection-dialog { width:min(760px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 32px);margin:16px auto auto;padding:16px 20px; }
+.fab-inspection-dialog.fab-inspection-wide { width:min(1120px,calc(100vw - 32px)); }
+.fab-inspection-dialog .record-dialog-heading { margin-bottom:12px; }
+.fab-inspection-dialog h2 { font-size:20px; }
+.fab-inspection-dialog > p { font-size:13px;line-height:20px;margin:8px 0; }
+.fab-inspection-dialog fieldset { margin:0;padding:0;border:0;min-width:0; }
+.fab-inspection-schedule-fields { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px; }
+.fab-inspection-dialog .field { margin:0;min-width:0;gap:4px; }
+.fab-inspection-dialog .field :is(input,select) { min-height:40px;height:40px;font-size:14px;padding:8px 10px; }
+.fab-inspection-dialog .field textarea { min-height:64px;font-size:14px;padding:8px 10px; }
+.fab-inspection-dialog .field label { font-size:12px; }
+.fab-inspection-items { margin:12px 0;border:1px solid #DCE2E9;border-radius:6px;overflow:hidden; }
+.fab-inspection-item { display:grid;grid-template-columns:minmax(160px,1fr) minmax(100px,160px) minmax(180px,260px);align-items:end;gap:12px;padding:10px 12px;border-bottom:1px solid #DCE2E9; }
+.fab-inspection-item:last-child { border:0; }
+.fab-inspection-item strong { font-size:14px;overflow-wrap:anywhere; }
+.fab-inspection-item small { display:block;font-size:12px;color:#596879;line-height:18px;overflow-wrap:anywhere; }
+.fab-inspection-item > div:first-child { align-self:center; }
+.fab-inspection-condition { display:grid;grid-template-columns:1fr 2fr;gap:12px;align-items:start; }
+.fab-inspection-shortcuts { display:flex;align-items:center;flex-wrap:wrap;gap:8px; }
+.fab-inspection-shortcuts :is(.button,span) { font-size:12px; }
+.fab-inspection-shortcuts span { color:#596879; }
+.fab-inspection-confirm { display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:20px;margin:12px 0; }
+.fab-inspection-confirm input { width:20px;height:20px;min-height:20px;flex:none;margin:0; }
+.fab-inspection-dialog .worker-actions { position:sticky;bottom:-16px;background:white;padding:12px 0;margin-top:12px;border-top:1px solid #DCE2E9;z-index:1;gap:8px;flex-wrap:wrap; }
+.fab-inspection-review-heading { display:flex;gap:8px 16px;align-items:center;flex-wrap:wrap;font-size:13px; }
+.fab-inspection-review-items > section { display:grid;grid-template-columns:minmax(150px,1fr) 2fr;gap:12px;padding:10px 0;border-bottom:1px solid #DCE2E9;font-size:13px; }
+.fab-inspection-review-items dl { display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0; }
+.fab-inspection-review-items dt { color:#596879;font-size:12px; }
+.fab-inspection-review-items dd { margin:4px 0 0;overflow-wrap:anywhere; }
+.fab-inspection-note { white-space:pre-wrap;font-size:13px; }
+.fab-inspection-pending { display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:12px;border:1px solid #DCE2E9;border-radius:6px;background:#E8EFF9;font-size:13px; }
+.fab-inspection-history > div { display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid #DCE2E9;font-size:13px; }
+.fab-inspection-history > div > span:first-child { flex:1;min-width:150px; }
+.fab-inspection-history .button { min-height:32px;padding:4px 8px;font-size:12px; }
+.fab-inspection-recovery { font-size:13px; }
+@media(max-width:700px) {
+ .fab-inspection-dialog,.fab-inspection-dialog.fab-inspection-wide { width:calc(100vw - 16px);max-height:calc(100dvh - 16px);margin:8px auto auto;padding:12px; }
+ .fab-inspection-schedule-fields,.fab-inspection-condition { grid-template-columns:1fr; }
+ .fab-inspection-item { grid-template-columns:repeat(2,minmax(0,1fr));gap:8px; }
+ .fab-inspection-item > div:first-child { grid-column:1/-1; }
+ .fab-inspection-dialog .field :is(input,select) { min-height:44px;height:44px;font-size:16px; }
+ .fab-inspection-dialog .field textarea { font-size:16px; }
+ .fab-inspection-dialog .worker-actions { bottom:-12px; }
+ .fab-inspection-dialog .button,.fab-inspection-history .button,.fab-inspection-pending .button { min-height:44px; }
+ .fab-inspection-dialog .worker-actions > .button { flex:1; }
+ .fab-inspection-review-items > section { grid-template-columns:1fr; }
+ .fab-inspection-review-items dl { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}

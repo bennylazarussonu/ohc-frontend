@@ -1,0 +1,130 @@
+.clinical-module-workspace { min-width:0; }
+.clinical-module-header { display:flex;align-items:center;justify-content:flex-start;gap:20px;min-height:48px;margin:0 0 12px;border-bottom:1px solid var(--color-rule); }
+.clinical-module-header h1 { display:flex;align-items:center;gap:8px;flex:none;font-size:20px;line-height:1.2;margin:0;white-space:nowrap; }
+.clinical-module-header .opd-section-tabs { flex:0 1 auto;margin:0;border:0; }
+.clinical-module-header .opd-section-tabs .button { min-height:48px;padding-block:10px; }
+.clinical-module-workspace .surface-panel { padding:20px; }
+.clinical-module-workspace .panel-heading { margin-bottom:16px; }
+.clinical-module-workspace .panel-heading h2 { font-size:17px; }
+.clinical-module-workspace .worker-fieldset { margin-block:12px; }
+.clinical-module-workspace .clinical-worker-summary { padding:14px; }
+.clinical-module-workspace .clinical-worker-title h3 { font-size:17px;margin:0; }
+.clinical-module-workspace .clinical-identity-details { margin-bottom:16px; }
+.clinical-module-workspace .field,.compact-screening-dialog .field { min-width:0;margin:0; }
+.clinical-module-workspace .field label,.compact-screening-dialog .field label { font-size:13px;line-height:1.5; }
+.clinical-module-workspace .field input,.clinical-module-workspace .field select,.clinical-module-workspace .field textarea,.compact-screening-dialog input,.compact-screening-dialog select { min-width:0;width:100%;font-size:14px;min-height:42px;padding:9px 11px; }
+.clinical-module-workspace textarea { min-height:76px;line-height:1.6; }
+.clinical-module-workspace .section-note { display:block;font-size:12px;line-height:1.6;margin:8px 0 14px; }
+.fcacc-assessment-layout { display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start; }
+.fcacc-assessment-block { min-width:0;border:1px solid var(--color-rule);border-radius:9px;background:var(--color-cotton);padding:16px; }
+.fcacc-assessment-block h3 { display:flex;align-items:center;gap:7px;font-size:15px;margin:0 0 14px; }
+.fcacc-certificate-fields { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:16px; }
+.fcacc-certificate-fields .capture-wording,.fcacc-certificate-fields > .field:last-child { grid-column:1/-1; }
+.fcacc-measurement-fields { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px; }
+.clinical-module-workspace .fcacc-actions { justify-content:flex-start;gap:8px;flex-wrap:wrap;margin:16px 0; }
+.clinical-module-workspace .fcacc-actions .clinical-choice { display:flex;align-items:center;gap:7px;font-size:14px; }
+.clinical-module-workspace .fcacc-actions input[type=radio] { width:18px;min-height:18px; }
+.clinical-module-workspace .clinical-form-footer,.compact-screening-dialog .clinical-form-footer { display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:14px;margin-top:16px;border-top:1px solid var(--color-rule); }
+.clinical-module-workspace .clinical-form-footer > span { font-size:12px;color:var(--color-muted); }
+.clinical-module-workspace .clinical-form-footer .button,.clinical-module-workspace .fcacc-actions .button { min-height:40px;font-size:13px;padding:9px 12px; }
+.clinical-module-workspace .clinical-review-check { display:flex;gap:8px;align-items:flex-start;margin:14px 0;font-size:13px; }
+.clinical-module-workspace .clinical-review-check input { width:18px;min-height:18px;flex:none; }
+.clinical-record-filters { display:grid;grid-template-columns:minmax(180px,1fr) repeat(2,minmax(140px,.5fr)) auto;gap:12px;align-items:end;margin-bottom:16px; }
+.clinical-record-filters .button { font-size:13px;min-height:42px; }
+.clinical-record-search { margin-bottom:16px; }
+.compact-clinical-table { width:100%;min-width:650px; }
+.compact-clinical-table th { font-size:12px;padding:12px; }
+.compact-clinical-table td { font-size:13px;padding:12px;vertical-align:middle;overflow-wrap:anywhere; }
+.compact-clinical-table td small { display:block;margin-top:4px;font-size:12px;color:var(--color-muted); }
+.compact-clinical-table .worker-row-actions { flex-wrap:wrap; }
+.compact-clinical-table .button { min-height:38px;padding:8px 12px;font-size:13px;white-space:normal; }
+.record-dialog.compact-screening-dialog { width:min(800px,calc(100vw - 24px));max-width:none;padding:22px; }
+.compact-screening-dialog .clinical-worker-title h3 { font-size:17px; }
+.compact-screening-dialog .form-grid { grid-template-columns:repeat(2,minmax(0,1fr));gap:16px; }
+.clinical-module-workspace .capture-wording .section-note { margin-bottom:0; }
+.renewal-assessment-layout { display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start; }
+.renewal-notes-fields { display:grid;gap:16px; }
+.renewal-test-fields { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px; }
+.clinical-module-workspace .compact-renewal-history { font-size:13px;margin:8px 0 16px;max-width:420px; }
+.clinical-module-workspace .compact-renewal-history summary { cursor:pointer;color:var(--color-muted); }
+.clinical-module-workspace .compact-renewal-history .form-grid { margin-top:10px; }
+.clinical-module-workspace .clinical-progress { margin:12px 0;padding:8px 0;gap:10px 18px; }
+.clinical-module-workspace .clinical-eligibility { font-size:13px;flex-wrap:wrap; }
+.clinical-module-workspace .worker-details { font-size:14px;gap:14px 20px; }
+.clinical-module-workspace .clinical-record-table { min-width:700px; }
+.clinical-module-workspace .clinical-record-table th { font-size:12px;padding:10px 12px; }
+.clinical-module-workspace .clinical-record-table td { font-size:13px;padding:12px;overflow-wrap:anywhere;vertical-align:middle; }
+.clinical-module-workspace .clinical-record-table .cell-subtitle { display:block;font-size:12px;color:var(--color-muted);line-height:1.5;margin-top:4px; }
+.clinical-module-workspace .clinical-list-filters { gap:12px; }
+.clinical-module-workspace .clinical-station-actions .button { min-height:36px; }
+.clinical-module-workspace .clinical-next-actions .button { min-height:40px;font-size:13px; }
+.preemp-registration-details { margin:16px 0;border:1px solid var(--color-rule);border-radius:9px;padding:14px; }
+.preemp-registration-details > summary { cursor:pointer;font-size:14px;font-weight:500; }
+.preemp-registration-details[open] > summary { margin-bottom:16px; }
+.clinical-module-workspace .clinical-worker-fields .form-grid { grid-template-columns:repeat(3,minmax(0,1fr));gap:16px; }
+.clinical-module-workspace .clinical-worker-fields .capture-body-field { min-width:0; }
+.clinical-module-workspace .clinical-entry-note { margin:0 0 16px; }
+.clinical-medical-workspace .clinical-identity-details { padding:0;margin:8px 0 12px; }
+.clinical-medical-workspace .clinical-identity-details > summary { padding:9px 12px;font-size:12px;min-height:36px; }
+.clinical-medical-workspace .clinical-identity-details > dl { padding:0 12px 12px; }
+.clinical-medical-workspace .clinical-progress { padding:6px 0;margin:8px 0;gap:8px 14px;font-size:12px; }
+.clinical-medical-workspace .clinical-progress li > span { width:22px;height:22px; }
+.clinical-medical-workspace .clinical-eligibility { font-size:12px;margin:8px 0; }
+.preemp-vital-grid { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px; }
+.preemp-optional-vitals { margin-top:16px; }
+.clinical-module-workspace.clinical-exam-dialog { width:min(1120px,calc(100vw - 24px));max-width:none; }
+.clinical-module-workspace .capture-vision-group { margin:0 0 16px;padding:12px;border:1px solid var(--color-rule);border-radius:9px; }
+.clinical-module-workspace .capture-vision-group h3 { margin:0 0 10px;font-size:15px; }
+.clinical-module-workspace .capture-vision-fields .form-grid { grid-template-columns:repeat(2,minmax(0,1fr));gap:14px; }
+.clinical-module-workspace .clinical-reference { font-size:13px;padding:12px;margin:14px 0; }
+.clinical-module-workspace .clinical-reference > summary { cursor:pointer; }
+.clinical-module-workspace .preemployment-findings .form-grid { grid-template-columns:repeat(2,minmax(0,1fr));gap:14px; }
+.clinical-module-workspace .clinical-worker-fields .capture-vision-fields { min-width:0; }
+@media(max-width:1000px) {
+  .renewal-assessment-layout { grid-template-columns:minmax(0,1fr); }
+  .preemp-vital-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+@media(max-width:1000px) {
+  .fcacc-assessment-layout { grid-template-columns:minmax(0,1fr); }
+  .clinical-record-filters { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:700px) {
+  .clinical-module-header { display:block;min-height:0;margin-bottom:10px; }
+  .clinical-module-header h1 { font-size:19px;margin:0 0 4px; }
+  .clinical-module-header .opd-section-tabs { flex-wrap:nowrap;overflow-x:auto; }
+  .clinical-module-header .opd-section-tabs .button { flex:none; }
+  .clinical-module-workspace .surface-panel { padding:14px; }
+  .clinical-module-workspace .clinical-worker-summary { padding:12px; }
+  .clinical-module-workspace .clinical-worker-summary-actions { flex-wrap:wrap;width:100%;justify-content:flex-start; }
+  .fcacc-assessment-block { padding:14px; }
+  .fcacc-measurement-fields { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .fcacc-certificate-fields { grid-template-columns:minmax(0,1fr); }
+  .clinical-module-workspace input,.clinical-module-workspace select,.clinical-module-workspace textarea,.compact-screening-dialog input,.compact-screening-dialog select { font-size:16px; }
+  .clinical-record-filters { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .clinical-record-filters > .field:first-child { grid-column:1/-1; }
+  .compact-clinical-table { min-width:0;width:100%; }
+  .compact-clinical-table thead { position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%); }
+  .compact-clinical-table tbody,.compact-clinical-table tr,.compact-clinical-table td { display:block; }
+  .compact-clinical-table tr { padding:10px 0;border-bottom:1px solid var(--color-rule); }
+  .compact-clinical-table td { padding:6px 12px;border:0; }
+  .compact-clinical-table td[data-label]::before { content:attr(data-label);display:block;font-size:12px;color:var(--color-muted);margin-bottom:3px; }
+  .compact-clinical-table td:first-child { position:static;background:transparent; }
+  .compact-clinical-table .worker-row-actions { justify-content:flex-start; }
+  .record-dialog.compact-screening-dialog { padding:16px; }
+  .compact-screening-dialog .form-grid { grid-template-columns:minmax(0,1fr); }
+  .clinical-module-workspace .clinical-form-footer > .button { width:100%; }
+  .clinical-module-workspace .clinical-context-actions { justify-content:flex-start; }
+  .clinical-module-workspace .clinical-worker-fields .form-grid { grid-template-columns:minmax(0,1fr); }
+  .preemp-vital-grid { grid-template-columns:repeat(2,minmax(0,1fr));gap:12px; }
+  .clinical-module-workspace .clinical-record-table { min-width:0;width:100%; }
+  .clinical-module-workspace .clinical-record-table thead { position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%); }
+  .clinical-module-workspace .clinical-record-table tbody,.clinical-module-workspace .clinical-record-table tr,.clinical-module-workspace .clinical-record-table td { display:block; }
+  .clinical-module-workspace .clinical-record-table tr { padding:12px;border-bottom:1px solid var(--color-rule); }
+  .clinical-module-workspace .clinical-record-table td { padding:5px 0;border:0; }
+  .clinical-module-workspace .clinical-record-table td:first-child { position:static;background:transparent; }
+  .clinical-module-workspace .clinical-record-table .worker-row-actions { flex-wrap:wrap; }
+  .clinical-module-workspace .worker-details { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .clinical-module-workspace .preemployment-findings .form-grid { grid-template-columns:minmax(0,1fr); }
+  .clinical-module-workspace .clinical-list-filters { display:grid;grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .clinical-module-workspace .clinical-list-filters > .field:first-child { grid-column:1/-1; }
+}

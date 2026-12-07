@@ -1,0 +1,17 @@
+{
+    admin off
+    auto_https off
+}
+
+:80 {
+    root * {$WEB_ROOT}
+    encode zstd gzip
+
+    @entry path / /index.html
+    header @entry Cache-Control "no-cache"
+
+    @assets path /assets/*
+    header @assets Cache-Control "public, max-age=604800, immutable"
+
+    file_server
+}

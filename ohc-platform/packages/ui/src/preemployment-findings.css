@@ -1,0 +1,13 @@
+.preemployment-findings { min-width: 0; }
+.exam-wording-toolbar, .exam-wording-toolbar-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.exam-wording-toolbar { justify-content: space-between; margin-bottom: 16px; }
+.exam-wording-toolbar .section-note { margin: 4px 0 0; }
+.exam-wording-field { min-width: 0; }
+.exam-wording-field textarea { resize: vertical; }
+.exam-wording-field-actions { display: flex; align-items: center; gap: 10px; min-height: 32px; margin-top: 3px; }
+.exam-wording-field .exam-wording-single { min-height: 32px; padding: 4px 0; font-size: 12px; }
+.exam-wording-field .exam-wording-clear { width: 32px; min-width: 32px; min-height: 32px; padding: 4px; color: var(--muted, #77718f); }
+.exam-wording-field .exam-wording-clear:hover { color: var(--coral, #ff655c); }
+@media (max-width: 680px) {
+  .exam-wording-field-actions { gap: 8px; }
+}

@@ -1,0 +1,53 @@
+.invoice-capture { min-width:0; margin-top:12px; border:1px solid #DCE2E9; border-radius:6px; padding:12px; background:#fff; }
+.invoice-capture-heading,.invoice-capture-row>header,.invoice-capture-manual { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 12px; }
+.invoice-capture-heading h3 { margin:0; font-size:16px; }
+.invoice-capture-heading p,.invoice-capture-manual>span { margin:4px 0 0; color:#596879; font-size:12px; line-height:1.5; }
+.invoice-capture-heading>div { flex:1 1 240px; }
+.invoice-capture-fields { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); align-items:end; gap:10px 12px; margin:10px 0; }
+.invoice-capture-header-fields { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.invoice-capture .field { min-width:0; margin:0; }
+.invoice-capture .field label { font-size:12px; }
+.invoice-capture input,.invoice-capture select { width:100%; min-width:0; min-height:40px; font-variant-numeric:tabular-nums; }
+.invoice-capture-reference { padding:8px 0; font-size:12px; color:#596879; border-block:1px solid #DCE2E9; }
+.invoice-capture-manual { padding:10px 0; }
+.invoice-capture .button { min-height:40px; white-space:normal; }
+.invoice-capture-row { border-top:1px solid #DCE2E9; padding:12px 0; min-width:0; }
+.invoice-capture-row>header { margin-bottom:8px; }
+.invoice-row-summary { margin:4px 0; font-size:12px; color:#172534; font-variant-numeric:tabular-nums; line-height:1.5; }
+.invoice-row-pricing>summary { min-height:36px; display:flex; align-items:center; color:#1554C0; cursor:pointer; font-size:12px; }
+.invoice-row-pricing>summary::before { content:'+'; margin-right:8px; }
+.invoice-row-pricing[open]>summary::before { content:'−'; }
+.supplier-invoice-workspace .invoice-context>div { display:block; }
+.supplier-invoice-workspace .invoice-context>div>span { margin-right:8px; }
+.supplier-invoice-workspace .invoice-context>div>small { display:none; }
+.supplier-invoice-workspace .invoice-order-check { padding:8px 12px; }
+.supplier-invoice-workspace .invoice-order-check>div { padding:0; border:0; }
+.supplier-invoice-workspace .invoice-order-check p { margin-top:6px; }
+.invoice-capture-row>header strong { flex:1; min-width:0; overflow-wrap:anywhere; font-size:14px; }
+.invoice-capture-note,.invoice-capture-status,.invoice-capture-error { margin:8px 0; font-size:12px; line-height:1.5; }
+.invoice-capture-note { color:#596879; }
+.invoice-capture-error { color:#8A560C; }
+.invoice-capture-match { padding:10px; margin-top:12px; background:#E6F3ED; color:#176648; font-size:12px; line-height:1.5; border-radius:4px; }
+.invoice-capture-match.has-differences { background:#FFF2DB; color:#8A560C; }
+.invoice-capture-match ul { margin:6px 0 0; padding-left:18px; }
+.invoice-original-details { margin-top:12px; }
+.invoice-original-details>summary { min-height:44px; display:flex; align-items:center; color:#1554C0; cursor:pointer; font-size:13px; }
+.invoice-original-details>summary::before { content:'+'; margin-right:8px; }
+.invoice-original-details[open]>summary::before { content:'−'; }
+.receipt-reviewed-context { margin:8px 0 12px; padding:10px 12px; background:#E8EFF9; font-size:12px; line-height:1.5; border-radius:4px; }
+.receipt-reviewed-context strong { display:block; }
+.receipt-batch-header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; }
+.receipt-batch-header>div { min-width:0; flex:1; }
+.receipt-batch-header h3 { overflow-wrap:anywhere; }
+.receipt-batch-select { display:flex; align-items:center; gap:8px; min-height:44px; font-size:13px; }
+.receipt-batch-select input { width:18px; height:18px; }
+.goods-receipt-dialog .pharmacy-receipt-item > .receipt-batch-header { grid-column:1/4; grid-row:1/3; }
+@media(max-width:760px) {
+ .record-dialog.goods-receipt-dialog .pharmacy-receipt-item > .receipt-batch-header { grid-column:1/-1; grid-row:auto; display:block; }
+ .record-dialog.goods-receipt-dialog .pharmacy-receipt-item > .field { grid-column:1/-1; grid-row:auto; }
+ .record-dialog.goods-receipt-dialog .receipt-batch-header h3 { margin:0; }
+ .record-dialog.goods-receipt-dialog .receipt-batch-select { margin-top:4px; }
+}
+@media(max-width:760px) { .invoice-capture-fields { grid-template-columns:repeat(2,minmax(0,1fr)); } .invoice-capture { padding:10px; } .invoice-capture-manual>.button { width:100%; } }
+@media(max-width:359px) { .invoice-capture-fields { grid-template-columns:minmax(0,1fr); } }
+@media(min-width:360px) and (max-width:760px) { .invoice-capture-header-fields>.field:first-child,.invoice-capture-header-fields>.field:last-child { grid-column:1/-1; } }

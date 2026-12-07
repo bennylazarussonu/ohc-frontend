@@ -1,0 +1,43 @@
+.fab-excess-requests { padding:16px; margin-bottom:16px; }
+.fab-excess-heading,.fab-excess-tools,.fab-excess-list article>header { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.fab-excess-heading h2 { margin:0; font-size:18px; }
+.fab-excess-heading p,.fab-excess-list small,.fab-excess-list header span { color:#596879; font-size:12px; line-height:1.5; }
+.fab-excess-heading p { margin:4px 0; }
+.fab-excess-tools { align-items:end; }
+.fab-excess-tools .field { margin:0; min-width:140px; }
+.fab-excess-tools .button,.fab-excess-requests .form-actions .button { min-height:40px; }
+.fab-excess-list article { border-top:1px solid #DCE2E9; padding-top:12px; margin-top:12px; min-width:0; }
+.fab-excess-list header>div { min-width:0; flex:1 1 200px; }
+.fab-excess-list header strong,.fab-excess-list header span { display:block; overflow-wrap:anywhere; }
+.fab-excess-list article p { margin:8px 0; font-size:14px; overflow-wrap:anywhere; }
+.fab-excess-balances { display:flex; flex-wrap:wrap; gap:8px 20px; padding:10px 0; font-size:13px; font-variant-numeric:tabular-nums; }
+.fab-excess-balances strong { margin-left:4px; }
+.fab-excess-dialog { width:min(620px,calc(100vw - 24px)); }
+.fab-excess-dialog p,.fab-excess-dialog>strong { overflow-wrap:anywhere; }
+.fab-excess-dialog .field textarea { min-height:80px; }
+.fab-excess-dialog .form-actions { margin-top:12px; }
+.fab-excess-request-note { margin:8px 0; padding:10px 12px; background:#E8EFF9; color:#172534; border-radius:4px; font-size:13px; line-height:1.5; }
+@media(max-width:600px) {
+ .fab-excess-requests { padding:12px; }
+ .fab-excess-tools { display:grid; grid-template-columns:minmax(0,1fr) auto; width:100%; }
+ .fab-excess-tools .field { min-width:0; }
+ .fab-excess-tools .button,.fab-excess-requests .form-actions .button { min-height:44px; }
+ .fab-excess-dialog .form-actions { display:flex; flex-wrap:wrap; gap:8px; }
+ .fab-excess-dialog .form-actions .button { flex:1 1 120px; min-height:44px; white-space:normal; }
+}
+@media(max-width:760px) {
+ .dispensary-workspace .table-scroll .fab-batch-table { display:block; width:100%; min-width:0; table-layout:fixed; }
+ .fab-batch-table thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+ .fab-batch-table tbody { display:block; }
+ .fab-batch-table tbody tr { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; border-bottom:1px solid #DCE2E9; padding:8px 0; }
+ .dispensary-workspace .table-scroll .fab-batch-table td { display:block; position:static; width:auto; min-width:0; height:auto; padding:6px; border:0; background:transparent; box-shadow:none; z-index:auto; white-space:normal; overflow-wrap:anywhere; }
+ .fab-batch-table td::before { display:block; font-size:12px; line-height:1.5; color:#596879; margin-bottom:4px; }
+ .fab-batch-table td:nth-child(1)::before { content:'Batch'; }
+ .fab-batch-table td:nth-child(2)::before { content:'Source'; }
+ .fab-batch-table td:nth-child(3)::before { content:'Brand'; }
+ .fab-batch-table td:nth-child(4)::before { content:'Quantity'; }
+ .fab-batch-table td:nth-child(5)::before { content:'Expiry'; }
+ .fab-batch-table td:nth-child(6)::before { content:'Cost per unit'; }
+ .fab-batch-table td:last-child { grid-column:1/-1; }
+ .fab-batch-table td .button { width:100%; min-height:44px; white-space:normal; }
+}

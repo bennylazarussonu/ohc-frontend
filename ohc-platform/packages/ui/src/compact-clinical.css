@@ -1,0 +1,204 @@
+/* Compact clinical workspace. Scope protects all other modules and print layouts. */
+.compact-clinical-header{display:flex;align-items:center;gap:20px;min-width:0;border-bottom:1px solid var(--color-rule);margin:0 0 14px;min-height:56px}
+.compact-clinical-header h1{display:flex;align-items:center;gap:8px;margin:0;font-size:20px;line-height:1.3;font-weight:500;letter-spacing:-.4px;white-space:nowrap}
+.compact-clinical-header h1>svg{flex:none;color:var(--color-muted)}
+.compact-clinical-header .opd-section-tabs{margin:0;border:0;align-self:stretch;gap:2px;min-width:0;flex:1}
+.compact-clinical-header .opd-section-tabs>.button{border-radius:0;background:transparent;padding:11px 12px;min-height:46px;font-size:13px;white-space:nowrap;border:0;border-bottom:2px solid transparent;box-shadow:none}
+.compact-clinical-header .opd-section-tabs>.button[aria-pressed=true]{background:transparent;border-bottom-color:var(--color-accent)}
+.clinical-density-workspace .surface-panel{padding:14px;border-radius:12px;margin-bottom:12px;min-width:0}
+.clinical-density-workspace .panel-heading{margin-bottom:10px}
+.clinical-density-workspace .panel-heading h2{font-size:15px;margin:0}
+.clinical-density-workspace .opd-entry-panel>.panel-heading,.clinical-density-workspace .compact-renewal-entry>.panel-heading{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.clinical-density-workspace .opd-entry-panel:has(.clinical-worker-context),.clinical-density-workspace .compact-renewal-entry:has(.clinical-worker-context){padding:0;background:transparent;border:0;box-shadow:none}
+.clinical-density-workspace .clinical-worker-context{margin-bottom:10px;position:relative;min-width:0}
+.clinical-density-workspace .clinical-worker-summary{padding:10px 12px;gap:12px;border-radius:9px;min-height:64px}
+.clinical-density-workspace .clinical-worker-title{gap:9px;min-width:0}
+.clinical-density-workspace .clinical-worker-title h3{margin:0;font-size:15px;line-height:1.4}
+.clinical-density-workspace .clinical-worker-meta{font-size:11px;gap:6px 12px}
+.clinical-density-workspace .clinical-worker-summary-actions{gap:7px}
+.clinical-density-workspace .clinical-context-actions{gap:5px}
+.clinical-density-workspace .clinical-context-actions .button{font-size:11px;min-height:34px;padding:6px 9px;gap:5px}
+.clinical-density-workspace .clinical-state{font-size:11px;padding:4px 8px}
+.clinical-density-workspace .clinical-identity-details{border:0;border-bottom:1px solid var(--color-rule);border-radius:0;padding:0;background:transparent;font-size:11px;margin:0 0 8px}
+.clinical-density-workspace .clinical-identity-details>summary{padding:5px 10px;min-height:27px;font-size:11px}
+.clinical-density-workspace .clinical-identity-details>dl{margin:0;padding:8px 12px 12px}
+.clinical-density-workspace .section-note,.clinical-density-workspace .clinical-picker-hint{font-size:12px;line-height:1.5;margin:7px 0}
+.clinical-density-workspace .clinical-picker-hint:not([open]){max-width:95ch}
+.clinical-density-workspace .clinical-worker-picker{gap:10px}
+.clinical-density-workspace .worker-fieldset{margin:0;padding:0;min-width:0}
+.clinical-density-workspace .field{min-width:0;margin-bottom:0;gap:4px}
+.clinical-density-workspace .field>label{font-size:12px;margin-bottom:4px;line-height:1.4}
+.clinical-density-workspace .field input,.clinical-density-workspace .field select,.clinical-density-workspace .field textarea{min-height:38px;padding:7px 9px;font-size:14px;border-radius:6px;min-width:0}
+.clinical-density-workspace .field textarea{min-height:66px;resize:vertical}
+.clinical-density-workspace .field>small{font-size:11px;line-height:1.4}
+.clinical-density-workspace .form-grid{gap:10px 12px;margin:0 0 10px}
+.clinical-density-workspace .ohc-form-layout{padding:12px;margin:0;min-width:0;border:1px solid var(--color-rule);border-radius:9px;background:var(--color-cotton)}
+.clinical-density-workspace .ohc-form-layout>legend{font-size:14px;font-weight:500;padding:0 5px;line-height:1.4}
+.clinical-density-workspace .opd-case-layout{display:block}
+.clinical-density-workspace .opd-history-column{margin-top:10px;min-width:0}
+.clinical-density-workspace .opd-history-column .opd-recent-history{margin:0;padding:10px 12px;font-size:12px;background:var(--color-cotton);border:1px solid var(--color-rule);border-radius:8px}
+.clinical-density-workspace .opd-encounter-toolbar{margin:0 0 8px;padding:0 2px;min-height:28px}
+.clinical-density-workspace .opd-doctor-identity{font-size:12px;gap:7px;flex-wrap:wrap}
+.clinical-density-workspace .opd-doctor-identity>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.clinical-density-workspace .opd-doctor-identity small{font-size:11px}
+.clinical-density-workspace .compact-opd-columns{display:block}
+.clinical-density-workspace .compact-opd-clinical{display:grid;gap:11px;min-width:0}
+.clinical-density-workspace .opd-notes-grid{display:block}
+.clinical-density-workspace .opd-template-field.is-compact textarea{min-height:48px;resize:vertical}
+.clinical-density-workspace .opd-examination-notes{padding:8px 10px;margin:0;border:1px solid var(--color-rule);border-radius:8px;background:var(--color-cotton)}
+.clinical-density-workspace .opd-examination-notes>summary{cursor:pointer;font-size:12px;color:var(--color-muted)}
+.clinical-density-workspace .opd-examination-notes[open]>summary{margin-bottom:8px;color:var(--color-ink)}
+.clinical-density-workspace .opd-examination-notes textarea{min-height:54px}
+.clinical-density-workspace .opd-current-readings{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px 14px}
+.clinical-density-workspace .opd-bmi>span{font-size:12px}
+.clinical-density-workspace .opd-bmi output{font-size:19px}
+.clinical-density-workspace .opd-bmi small{font-size:10px;max-width:22ch}
+.clinical-density-workspace .opd-reading-source,.clinical-density-workspace .opd-reading-reference{font-size:11px;line-height:1.5}
+.clinical-density-workspace .opd-advice{padding:10px 12px;margin:0;border:1px solid var(--color-rule);border-radius:8px;background:var(--color-cotton)}
+.clinical-density-workspace .opd-advice>summary{font-size:12px}
+.clinical-density-workspace .opd-advice-grid{gap:10px;margin-top:10px}
+.clinical-density-workspace .opd-action-bar,.clinical-density-workspace .clinical-form-footer{background:var(--color-cotton);border:1px solid var(--color-rule);padding:10px 12px;margin:12px 0 0;border-radius:9px;gap:10px}
+.clinical-density-workspace .opd-action-bar .button,.clinical-density-workspace .clinical-form-footer .button{min-height:38px;font-size:13px;padding:8px 14px}
+.clinical-density-workspace .opd-draft-state,.clinical-density-workspace .clinical-form-footer>span{font-size:12px}
+.clinical-density-workspace .opd-draft-state small{font-size:11px}
+.clinical-density-workspace .compact-opd-prescription{min-width:0;background:var(--color-cotton);border:1px solid var(--color-rule);border-radius:9px;padding:12px}
+.clinical-density-workspace .rx-prescription{padding:0}
+.clinical-density-workspace .rx-prescription-heading{margin-bottom:8px;gap:7px}
+.clinical-density-workspace .rx-prescription-heading h3{font-size:15px;margin:0}
+.clinical-density-workspace .rx-prescription-heading p,.clinical-density-workspace .rx-prescription-note{font-size:11px;line-height:1.4}
+.clinical-density-workspace .rx-prescription-line{padding:10px 0;gap:7px;grid-template-columns:minmax(100px,1.4fr) minmax(70px,.9fr) minmax(100px,1.2fr) 48px 62px 28px}
+.clinical-density-workspace .rx-prescription .rx-line-medicine{padding-right:32px;grid-column:1/-1;grid-row:1}
+.clinical-density-workspace .rx-prescription .rx-remove-line{grid-row:1;grid-column:6;min-height:32px;min-width:28px}
+.clinical-density-workspace .rx-prescription .rx-prescription-line .field>input,.clinical-density-workspace .rx-prescription .rx-prescription-line .field>select,.clinical-density-workspace .rx-dose-cell>select{font-size:13px;min-height:36px;padding:6px 7px}
+.clinical-density-workspace .rx-dose-cell{grid-template-columns:minmax(30px,.55fr) minmax(72px,1.45fr);align-items:end;gap:4px}
+.clinical-density-workspace .rx-prescription .rx-line-tools button{font-size:11px;min-height:30px}
+.clinical-density-workspace .rx-prescription .rx-stock-note,.clinical-density-workspace .rx-prescription .rx-line-tools small{font-size:11px}
+.clinical-density-workspace .rx-prescription .rx-search-control input{font-size:14px}
+.clinical-density-workspace .rx-prescription-shortcuts{margin:6px 0 7px;gap:6px}
+.clinical-density-workspace .rx-prescription-empty{padding:7px 0;margin:0;font-size:12px}
+.clinical-density-workspace .rx-prescription-note{padding-top:7px;margin-top:7px}
+.clinical-density-workspace .rx-prescription-columns{display:none}
+.clinical-density-workspace.clinical-density-workspace input:not([type=checkbox]):not([type=radio]),.clinical-density-workspace.clinical-density-workspace select,.clinical-density-workspace.clinical-density-workspace textarea{font-size:14px}
+.clinical-density-workspace .rx-prescription input[type=number]{appearance:textfield;-moz-appearance:textfield}
+.clinical-density-workspace .rx-prescription input::-webkit-inner-spin-button,.clinical-density-workspace .rx-prescription input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.clinical-density-workspace .compact-renewal-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:14px;padding:12px;border:1px solid var(--color-rule);background:var(--color-cotton);border-radius:9px}
+.clinical-density-workspace .compact-renewal-layout>.clinical-findings:first-child{grid-column:1;grid-row:1;display:block;margin:0 0 12px}
+.clinical-density-workspace .compact-renewal-layout>.clinical-measurements{grid-column:1;grid-row:2;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;align-self:start}
+.clinical-density-workspace .compact-renewal-layout>.clinical-findings:nth-child(3){grid-column:2;grid-row:1/3;display:grid;grid-template-columns:1fr 1fr;align-content:start;margin:0;gap:10px}
+.clinical-density-workspace .compact-renewal-layout>.clinical-findings:nth-child(3)>.field:last-child{grid-column:1/-1}
+.clinical-density-workspace .compact-renewal-layout>.worker-actions{grid-column:2;grid-row:3;align-self:start;margin:10px 0 0;gap:7px}
+.clinical-density-workspace .compact-renewal-layout>.worker-actions .button{min-height:35px;font-size:12px;padding:7px 10px}
+.clinical-density-workspace .compact-renewal-history .form-grid{margin:0}
+.clinical-density-workspace .compact-renewal-history{margin:0 0 10px;max-width:320px}
+.clinical-density-workspace .compact-renewal-history>summary{font-size:12px;color:var(--color-muted);cursor:pointer;min-height:27px;padding:4px 0}
+.clinical-density-workspace .compact-renewal-history[open]>.form-grid{margin-top:7px}
+.clinical-density-workspace .compact-renewal-history .field>small{font-size:11px}
+.clinical-density-workspace .clinical-progress{margin:8px 0;gap:14px;font-size:11px}
+.clinical-density-workspace .clinical-progress li{gap:6px}
+.clinical-density-workspace .clinical-progress li>span{width:21px;height:21px;font-size:11px}
+.clinical-density-workspace .clinical-eligibility{display:flex;align-items:center;gap:8px;font-size:12px;margin:0 0 10px;padding:0;border:0;background:transparent}
+.clinical-density-workspace .clinical-reference{padding:9px 12px;margin:10px 0;background:var(--color-cotton);border:1px solid var(--color-rule);border-radius:8px;font-size:12px}
+.clinical-density-workspace .clinical-reference summary{font-size:12px}
+.clinical-density-workspace .data-table-heading{padding:11px 14px;gap:10px}
+.clinical-density-workspace .data-table-heading h2{font-size:15px}
+.clinical-density-workspace .data-table-meta{font-size:11px}
+.clinical-density-workspace .data-table-toolbar{padding:10px 14px}
+.clinical-density-workspace .ohc-filter-bar{gap:8px 12px;align-items:end}
+.clinical-density-workspace .ohc-filter-bar>.field{margin:0}
+.clinical-density-workspace .ohc-filter-bar .field:first-child{min-width:220px;flex:1}
+.clinical-density-workspace .ohc-filter-bar .button{min-height:37px;font-size:12px;padding:7px 11px}
+.clinical-density-workspace .clinical-record-table th{padding:9px 12px;font-size:12px}
+.clinical-density-workspace .clinical-record-table td{padding:10px 12px;font-size:13px;vertical-align:middle}
+.clinical-density-workspace .clinical-record-table .cell-subtitle{font-size:11px;line-height:1.45;margin-top:3px}
+.clinical-density-workspace .clinical-record-table .button{min-height:32px;padding:6px 8px;font-size:11px;white-space:normal}
+.clinical-density-workspace .worker-row-actions{gap:4px}
+.clinical-density-workspace .data-table-pagination{padding:9px 12px;font-size:12px}
+.clinical-density-workspace .data-table-pagination .button{font-size:12px;min-height:32px;padding:6px 10px}
+.clinical-density-workspace .compact-shortcut-toggle{margin:0 0 9px;font-size:12px;min-height:32px;padding:5px 9px}
+.clinical-density-workspace .ohc-consultation-shortcut-toolbar{padding:0 0 9px;margin:0 0 9px;gap:7px}
+.clinical-density-workspace .ohc-consultation-chip-row{gap:5px}
+.clinical-density-workspace .ohc-consultation-chip-row>.button,.clinical-density-workspace .ohc-consultation-group-row>.button{min-height:30px;font-size:11px;padding:5px 8px}
+.clinical-density-workspace .ohc-consultation-quick-section{padding:10px;margin-bottom:10px}
+.clinical-density-workspace .ohc-consultation-complaint,.clinical-density-workspace .ohc-consultation-assessment{min-width:0;margin-bottom:10px}
+.clinical-density-workspace .opd-template-field textarea{min-height:66px}
+@media(min-width:1200px){
+ .clinical-density-workspace .rx-prescription-line{grid-template-columns:minmax(110px,1.3fr) minmax(70px,.85fr) minmax(105px,1.3fr) 48px 62px 28px}
+}
+@media(max-width:1199px){
+ .compact-clinical-header{gap:10px;flex-wrap:wrap}
+ .compact-clinical-header h1{font-size:19px}
+ .compact-clinical-header .opd-section-tabs>.button{padding-inline:9px;font-size:12px}
+ .clinical-density-workspace .compact-opd-columns{display:block}
+ .clinical-density-workspace .opd-current-readings{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px 14px;width:100%}
+}
+@media(max-width:700px){
+ .compact-clinical-header{display:block;margin-bottom:10px;padding-top:0}
+ .compact-clinical-header h1{font-size:19px;margin-bottom:4px}
+ .compact-clinical-header .opd-section-tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:0}
+ .compact-clinical-header .opd-section-tabs>.button{flex:none;font-size:12px;min-height:44px;padding:9px 11px}
+ .clinical-density-workspace .clinical-worker-summary{padding:9px 10px;display:block}
+ .clinical-density-workspace .clinical-worker-title h3{font-size:15px;overflow-wrap:anywhere}
+ .clinical-density-workspace .clinical-worker-meta{font-size:11px}
+ .clinical-density-workspace .clinical-worker-summary-actions{margin-top:8px;justify-content:flex-start;gap:7px}
+ .clinical-density-workspace .clinical-context-actions{flex-wrap:wrap;width:auto}
+ .clinical-density-workspace .clinical-context-actions .button{min-height:40px;font-size:11px;padding:7px}
+ .clinical-density-workspace .clinical-context-actions .button svg{width:14px}
+ .clinical-density-workspace .surface-panel{padding:11px}
+ .clinical-density-workspace .field input,.clinical-density-workspace .field select,.clinical-density-workspace .field textarea{font-size:16px;min-height:42px;padding:8px;border-radius:6px}
+ .clinical-density-workspace .form-grid,.clinical-density-workspace .opd-current-readings{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .clinical-density-workspace .compact-renewal-layout{display:block;padding:11px}
+ .clinical-density-workspace .compact-renewal-layout>.clinical-measurements{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:12px}
+ .clinical-density-workspace .compact-renewal-layout>.clinical-findings:nth-child(3){grid-template-columns:1fr 1fr}
+ .clinical-density-workspace .clinical-eligibility{align-items:flex-start;flex-wrap:wrap;font-size:11px}
+ .clinical-density-workspace .clinical-progress{gap:8px;flex-wrap:wrap;font-size:10px}
+ .clinical-density-workspace .clinical-progress li{gap:4px}
+ .clinical-density-workspace .clinical-form-footer,.clinical-density-workspace .opd-action-bar{bottom:6px;gap:9px;padding:9px 10px;flex-wrap:wrap}
+ .clinical-density-workspace .opd-action-bar .button,.clinical-density-workspace .clinical-form-footer .button{min-height:44px;font-size:12px;padding:9px 12px}
+ .clinical-density-workspace .opd-draft-state small{display:none}
+ .clinical-density-workspace .clinical-form-footer>span{font-size:11px;flex:1;min-width:120px}
+ .clinical-density-workspace .data-table-toolbar{padding:10px}
+ .clinical-density-workspace .ohc-filter-bar{display:flex;flex-wrap:wrap;gap:9px}
+ .clinical-density-workspace .ohc-filter-bar>.field{flex:1;min-width:115px}
+ .clinical-density-workspace .ohc-filter-bar>.field:first-child{flex-basis:100%;min-width:0}
+ .clinical-density-workspace .clinical-record-table{min-width:760px}
+ .clinical-density-workspace .data-table-pagination{flex-wrap:wrap;font-size:11px;gap:8px}
+ .clinical-density-workspace .rx-prescription-line{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .clinical-density-workspace .rx-prescription .rx-remove-line{grid-column:2;min-width:42px;min-height:42px}
+ .clinical-density-workspace .rx-prescription .rx-prescription-line .field>input,.clinical-density-workspace .rx-prescription .rx-prescription-line .field>select,.clinical-density-workspace .rx-dose-cell>select,.clinical-density-workspace .rx-prescription .rx-search-control input{font-size:16px;min-height:42px}
+ .clinical-density-workspace .rx-dose-cell{grid-template-columns:minmax(35px,.65fr) minmax(85px,1.35fr)}
+ .clinical-density-workspace .rx-prescription .rx-line-tools button{min-height:40px;font-size:12px}
+ .clinical-density-workspace .rx-prescription .rx-stock-note{font-size:12px}
+ .clinical-density-workspace.clinical-density-workspace input:not([type=checkbox]):not([type=radio]),.clinical-density-workspace.clinical-density-workspace select,.clinical-density-workspace.clinical-density-workspace textarea{font-size:16px}
+ .clinical-density-workspace .clinical-record-table{min-width:0;width:100%;table-layout:fixed}
+ .clinical-density-workspace .clinical-record-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .clinical-density-workspace .clinical-record-table tbody{display:block}
+ .clinical-density-workspace .clinical-record-table tbody tr:not(:has(.data-table-state)){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 10px;padding:12px;border-bottom:1px solid var(--color-rule)}
+ .clinical-density-workspace .clinical-record-table tbody td{padding:0;border:0;min-width:0;font-size:12px;overflow-wrap:anywhere}
+ .clinical-density-workspace .clinical-record-table .clinical-cell-worker{grid-column:1;grid-row:1}
+ .clinical-density-workspace .clinical-record-table .clinical-cell-status,.clinical-density-workspace .clinical-record-table .clinical-cell-validity{grid-column:2;grid-row:1;text-align:right;align-self:start}
+ .clinical-density-workspace .clinical-record-table .clinical-cell-date{grid-column:1;grid-row:2;font-size:11px;color:var(--color-muted)}
+ .clinical-density-workspace .clinical-record-table .clinical-cell-doctor{grid-column:2;grid-row:2;font-size:11px;text-align:right}
+ .clinical-density-workspace .clinical-record-table .clinical-cell-complaint,.clinical-density-workspace .clinical-record-table .clinical-cell-findings{grid-column:1/-1;grid-row:3}
+ .clinical-density-workspace .clinical-record-table .clinical-cell-handler{grid-column:1/-1;grid-row:4;font-size:11px;color:var(--color-muted)}
+ .clinical-density-workspace .clinical-record-table .clinical-cell-handler::before{content:'Recorded by ';font-size:11px}
+ .clinical-density-workspace .clinical-record-table .clinical-cell-action{grid-column:1/-1;grid-row:5}
+ .clinical-density-workspace .clinical-record-table .clinical-cell-action .button{min-height:40px;font-size:12px}
+ .clinical-density-workspace .clinical-record-table .clinical-cell-validity::before{content:'Valid through';display:block;font-size:10px;color:var(--color-muted)}
+}
+@media(max-width:360px){.clinical-density-workspace .rx-dose-cell{grid-column:1/-1;grid-template-columns:minmax(44px,.65fr) minmax(90px,1.35fr)}}
+@media(prefers-reduced-motion:reduce){.clinical-density-workspace *{scroll-behavior:auto}}
+@media screen{
+ .record-dialog.clinical-density-workspace{padding:18px;max-height:calc(100dvh - 28px)}
+ .record-dialog.clinical-density-workspace .record-dialog-heading{margin-bottom:12px}
+ .record-dialog.clinical-density-workspace .certificate-section>header h1{font-size:22px;line-height:1.3;margin:0 0 4px}
+ .record-dialog.clinical-density-workspace .certificate-section>header h2{font-size:16px;margin:0}
+ .record-dialog.clinical-density-workspace .worker-details{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px 16px;margin:14px 0}
+ .record-dialog.clinical-density-workspace .worker-details dt{font-size:11px;line-height:1.5}
+ .record-dialog.clinical-density-workspace .worker-details dd{font-size:13px;line-height:1.5;margin:3px 0 0;overflow-wrap:anywhere}
+ .record-dialog.clinical-density-workspace .worker-actions{gap:8px;margin:12px 0 0}
+}
+@media screen and (max-width:700px){
+ .record-dialog.clinical-density-workspace{padding:12px;width:calc(100vw - 16px)}
+ .record-dialog.clinical-density-workspace .worker-details{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .record-dialog.clinical-density-workspace .worker-details dd{font-size:14px}
+}

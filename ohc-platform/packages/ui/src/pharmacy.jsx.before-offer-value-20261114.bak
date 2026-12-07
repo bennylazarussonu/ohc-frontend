@@ -1,0 +1,553 @@
+import { useCallback, useEffect, useId, useMemo, useState } from 'react';
+
+import Decimal from 'decimal.js';
+
+import { ArrowLeft, CheckCircle2, FileText, FileUp, Plus, RotateCcw, Trash2 } from 'lucide-react';
+
+import { Button, Field, Notice, PageTitle, StatusBadge, TableScroll, dateTime } from './components.jsx';
+
+import { DataTable } from './components/ui/animate-table-motion';
+
+import { FormDialog } from './components/ui/form-dialog.jsx';
+
+import { QuotationPrintDialog } from './pharmacy-quotation-print.jsx';
+import { IndentResponseTracker, IndentRevisionHistory } from './indent-tracking.jsx';
+import { ComparativeTable, ComparisonExport, IOCDialog, IOCSummary, iocStatus } from './procurement-comparison.jsx';
+
+import { goToPage, pageFromUrl, useResource } from './hooks.js';
+
+import { navigate } from './navigation.js';
+
+import { isStandalonePharmacy, pharmacyRequestsView } from './pharmacy-navigation.js';
+
+
+
+const rupees = (value, precision = 2) => {
+
+  if (value === null || value === undefined) return '—';
+
+  const [whole, fraction] = new Decimal(String(value)).toFixed(precision).split('.');
+
+  return `₹${BigInt(whole).toLocaleString('en-IN')}.${fraction}`;
+
+};
+
+const units = ['units', 'tablets', 'capsules', 'bottles', 'tubes', 'vials', 'ampoules', 'packs'];
+
+const packageTypes = ['strip', 'box', 'bottle', 'tube', 'sachet', 'vial', 'ampoule', 'packet', 'piece', 'pack'];
+const defaultQuoteCoverLetter = 'Thank you for your enquiry. We are pleased to submit our quotation for the requested items. Prices and applicable GST are shown line by line and remain subject to availability at the time of order confirmation. Please contact us if you need any clarification.';
+const defaultPackType = unit => ({ tablets: 'strip', capsules: 'strip', bottles: 'bottle', tubes: 'tube', vials: 'vial', ampoules: 'ampoule', sachets: 'sachet' })[unit] || 'pack';
+const packageText = (unit, line) => {
+  const quantity = Number(line.package_quantity ?? Math.ceil(Number(line.quantity || 0) / Math.max(1, Number(line.pack_size || 1))));
+  const pack = line.pack_type || defaultPackType(unit);
+  const contents = Number(line.pack_size || 1);
+  const measure = line.measure_value ? ` · ${line.measure_value} ${line.measure_unit || ''}`.trim() : '';
+  return `${quantity} ${pack}${quantity === 1 ? '' : 's'} × ${contents} ${unit}${measure}`;
+};
+
+const statusName = value => ({ draft: 'Draft', sent: 'Quotations in progress', ordered: 'Orders confirmed', cancelled: 'Withdrawn' })[value] || value;
+
+const indentUrl = (id, task) => { const url = new URL(location.href); url.searchParams.set('view', pharmacyRequestsView()); if (id) url.searchParams.set('indent', id); else url.searchParams.delete('indent'); if (task) url.searchParams.set('task', task); else url.searchParams.delete('task'); return `?${url.searchParams}`; };
+
+
+
+export function NewIndentDialog({ api, seed, onClose, onSaved }) {
+
+  const formId = useId();
+
+  const [requestKey] = useState(() => crypto.randomUUID());
+
+  const [search, setSearch] = useState(''); const [kind, setKind] = useState('all');
+
+  const partners = useResource(api, '/pharmacy/partners');
+
+  const catalogue = useResource(api, `/pharmacy/catalogue?search=${encodeURIComponent(search)}&kind=${kind}`);
+
+  const [items, setItems] = useState(() => seed?.items.map(item => ({ ...item })) || []);
+
+  const [busy, setBusy] = useState(false); const [error, setError] = useState(''); const [saved, setSaved] = useState(null);
+
+  const update = (index, changes) => setItems(previous => previous.map((item, position) => position === index ? { ...item, ...changes } : item));
+
+  const revising = !!seed?.revision_mode;
+  return <FormDialog className="indent-editor-dialog" title={revising ? 'Revise indent' : seed?.status === 'draft' ? 'Edit draft' : seed ? 'Repeat indent' : 'New indent'} description={revising ? 'Send updated quantities to the selected pharmacies. Earlier offers stay in Previous revisions; fresh quotations will be requested.' : 'Add quantities once and send the same request to your approved pharmacies.'} busy={busy} finished={!!saved} onClose={saved ? () => onSaved(saved) : onClose} footer={close => <><Button variant="secondary" disabled={busy} onClick={close}>Cancel</Button>{!revising && <Button variant="secondary" type="submit" form={formId} name="intent" value="draft" disabled={busy || !items.length}>Save draft</Button>}<Button type="submit" form={formId} name="intent" value="send" disabled={busy || !items.length || !partners.data?.items.length} busy={busy}>{busy ? 'Saving…' : revising ? 'Send revised indent' : 'Send for quotations'}</Button></>}> 
+
+    <form id={formId} onSubmit={async event => {
+
+      event.preventDefault(); if (busy || saved) return;
+
+      const form = new FormData(event.currentTarget);
+
+      setBusy(true); setError('');
+
+      try {
+
+        const payload = { request_key: requestKey, supplier_ids: form.getAll('supplier_ids'), items: items.map(item => ({ ...(item.kind && item.kind !== 'medicine' ? { supply_id: item.supply_id, kind: item.kind } : { medicine_id: item.medicine_id }), quantity: Number(item.quantity), unit: item.unit, brand: item.brand || '' })), notes: form.get('notes') || '', send: event.nativeEvent.submitter?.value !== 'draft' };
+
+        const result = seed?.status === 'draft' || revising ? await api.patch(`/pharmacy/indents/${seed.id}`, { ...payload, send: revising || payload.send, version: seed.version }) : await api.post('/pharmacy/indents', payload);
+
+        setSaved(result);
+
+      } catch (failure) { setError(failure.message); } finally { setBusy(false); }
+
+    }}><fieldset className="form-dialog-fields" disabled={busy || !!saved}>
+
+      <section className="form-dialog-section"><h3>Items and quantities</h3><div className="indent-search-row"><Field label="Find item" type="search" placeholder="Search medicines, consumables or devices" value={search} onChange={event => setSearch(event.target.value)} autoFocus /><Field label="Item type" value={kind} onChange={event => setKind(event.target.value)}><option value="all">All items</option><option value="medicine">Medicines</option><option value="consumable">Medical consumables</option><option value="device">Medical devices</option></Field></div>
+
+        <div className="pharmacy-catalogue-results">{catalogue.loading ? <p className="section-note">Finding items…</p> : catalogue.error ? <Notice>{catalogue.error}</Notice> : catalogue.data?.items.map(medicine => <div key={medicine.id}><span>{medicine.name}<small className="cell-subtitle">{medicine.kind || 'medicine'}</small></span><Button variant="secondary" disabled={items.some(item => (item.medicine_id || item.supply_id) === medicine.id)} aria-label={`Add ${medicine.name}`} onClick={() => setItems(previous => [...previous, { ...(medicine.kind && medicine.kind !== 'medicine' ? { supply_id: medicine.id, kind: medicine.kind } : { medicine_id: medicine.id }), name: medicine.name, quantity: medicine.defaults?.usual_quantity || 1, unit: medicine.defaults?.unit || 'units', brand: '', brands: medicine.brands }])}><Plus size={15} />{items.some(item => (item.medicine_id || item.supply_id) === medicine.id) ? 'Added' : 'Add'}</Button></div>)}{catalogue.data?.items.length === 0 && <p className="section-note">No matching items. Add medicines through Medicines; add consumables and devices in the Pharmacy item master.</p>}</div>
+
+        <div className="indent-item-rows">{items.map((item, index) => <div className="indent-item-row" key={item.medicine_id || item.supply_id}><strong>{item.name}</strong><Field label="Quantity" aria-label={`Quantity for ${item.name}`} type="number" min="1" max="1000000" step="1" required value={item.quantity} onChange={event => update(index, { quantity: event.target.value })} /><Field label="Unit" aria-label={`Unit for ${item.name}`} disabled={!!item.supply_id} value={item.unit} onChange={event => update(index, { unit: event.target.value })}>{[...new Set([...units, item.unit])].map(unit => <option key={unit}>{unit}</option>)}</Field><Field label="Preferred brand" aria-label={`Brand for ${item.name}`} value={item.brand || ''} onChange={event => update(index, { brand: event.target.value })}><option value="">Any approved brand</option>{[...new Set([...(item.brands || []), item.brand].filter(Boolean))].map(brand => <option key={brand}>{brand}</option>)}</Field><Button variant="icon" aria-label={`Remove ${item.name}`} onClick={() => setItems(previous => previous.filter((_, position) => position !== index))}><Trash2 size={17} /></Button></div>)}</div>
+
+        <p className="section-note">Use the same units when comparing quotations. Packs are not automatically converted into tablets or bottles.</p>
+
+      </section>
+
+      <section className="form-dialog-section"><h3>Send to pharmacies</h3>{partners.error && <Notice>{partners.error}</Notice>}{partners.loading ? <p>Loading approved pharmacies…</p> : partners.data?.items.length ? <fieldset className="module-options"><legend className="sr-only">Approved pharmacies</legend>{partners.data.items.map((partner, partnerIndex) => <label key={partner.id}><input type="checkbox" name="supplier_ids" value={partner.id} defaultChecked={seed?.suppliers.length ? seed.suppliers.some(supplier => supplier.id === partner.id) : partnerIndex < 10} />{partner.name}</label>)}</fieldset> : <p className="section-note">Ask Superadmin to connect an approved Commercial Pharmacy before sending an indent.</p>}<p className="section-note">Select up to 10 pharmacies. Each receives the same items and sees only its own quotation.</p></section>
+
+      <section className="form-dialog-section"><h3>Purpose and instructions</h3><Field label="Instructions for pharmacies" name="notes" multiline maxLength={1000} placeholder="Optional: purpose, required delivery or preferred specification" defaultValue={seed?.notes || ''} /></section>
+
+    </fieldset><Notice>{error}</Notice></form>
+
+  </FormDialog>;
+
+}
+
+
+
+export function QuoteDialog({ api, indent, onClose, onSaved }) {
+
+  const formId = useId(); const previous = indent.quotes[0];
+
+  const previousLine = item => previous?.lines.find(line => line.item_id === item.id);
+  const [brands, setBrands] = useState(() => indent.items.map(item => previous?.lines.find(line => line.item_id === item.id)?.brand ?? item.brand ?? ''));
+  const [packSizes, setPackSizes] = useState(() => indent.items.map(item => previous?.lines.find(line => line.item_id === item.id)?.pack_size ?? 1));
+  const [packCounts, setPackCounts] = useState(() => indent.items.map(item => { const line = previousLine(item); return line?.package_quantity ?? (line ? Math.ceil(Number(line.quantity || 0) / Math.max(1, Number(line.pack_size || 1))) : item.quantity); }));
+  const [packTypes, setPackTypes] = useState(() => indent.items.map(item => previousLine(item)?.pack_type || defaultPackType(item.unit)));
+  const [measureValues, setMeasureValues] = useState(() => indent.items.map(item => previousLine(item)?.measure_value ?? ''));
+  const [measureUnits, setMeasureUnits] = useState(() => indent.items.map(item => previousLine(item)?.measure_unit ?? ''));
+  const [prices, setPrices] = useState(() => indent.items.map(item => { const line = previousLine(item); return line ? new Decimal(String(line.unit_price || 0)).times(line.pack_size || 1).toFixed(2) : ''; }));
+  const [discountModes, setDiscountModes] = useState(() => indent.items.map(item => Number(previousLine(item)?.discount_value || 0) > 0 ? 'value' : 'percent'));
+  const [discounts, setDiscounts] = useState(() => indent.items.map(item => { const line = previousLine(item); return Number(line?.discount_value || 0) > 0 ? line.discount_value : line?.discount_percent ?? '0'; }));
+  const [taxes, setTaxes] = useState(() => indent.items.map(item => previous?.lines.find(line => line.item_id === item.id)?.tax_percent ?? '5'));
+  const [deliveryCharge, setDeliveryCharge] = useState(() => previous?.delivery_charge ?? '0');
+
+  const [busy, setBusy] = useState(false); const [error, setError] = useState(''); const [saved, setSaved] = useState(null);
+
+  const [nextWeek] = useState(() => new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10));
+
+  const replace = (setter, index, value) => setter(values => values.map((current, position) => position === index ? value : current));
+
+  const lineAmounts = useCallback(index => {
+    const base = new Decimal(String(packCounts[index] || 0)).times(prices[index] || 0);
+    const discountValue = discountModes[index] === 'value' ? new Decimal(String(discounts[index] || 0)) : base.times(new Decimal(String(discounts[index] || 0))).div(100);
+    const discountPercent = base.isZero() ? new Decimal(0) : discountValue.times(100).div(base);
+    const taxableValue = base.minus(discountValue);
+    const gstValue = taxableValue.times(new Decimal(String(taxes[index] || 0))).div(100);
+    return { base, discountValue, discountPercent, taxableValue, gstValue, total: taxableValue.plus(gstValue) };
+  }, [discountModes, discounts, packCounts, prices, taxes]);
+  const quoteTotals = useMemo(() => indent.items.reduce((totals, _, index) => {
+    const line = lineAmounts(index);
+    return { base: totals.base.plus(line.base), discounts: totals.discounts.plus(line.discountValue), taxable: totals.taxable.plus(line.taxableValue), gst: totals.gst.plus(line.gstValue), total: totals.total.plus(line.total) };
+  }, { base: new Decimal(0), discounts: new Decimal(0), taxable: new Decimal(0), gst: new Decimal(0), total: new Decimal(0) }), [indent.items, lineAmounts]);
+  const quotationTotal = quoteTotals.total.plus(new Decimal(String(deliveryCharge || 0)));
+
+  return <FormDialog className="quotation-workspace-dialog" title={previous ? 'Update quotation' : 'Prepare quotation'} description={`${indent.code} · ${indent.buyer_name}`} busy={busy} finished={!!saved} onClose={saved ? () => onSaved(saved) : onClose} footer={close => <><Button variant="secondary" disabled={busy} onClick={close}>Cancel</Button><Button type="submit" form={formId} disabled={busy} busy={busy}>{busy ? 'Submitting…' : 'Submit quotation'}</Button></>}> 
+
+    <form id={formId} onSubmit={async event => {
+
+      event.preventDefault(); if (busy || saved) return;
+
+      const data = new FormData(event.currentTarget); setBusy(true); setError('');
+
+      try { setSaved(await api.post(`/pharmacy/indents/${indent.id}/quote`, { version: previous?.version || 0, request_revision: indent.request_revision || 1, valid_until: data.get('valid_until'), delivery_days: Number(data.get('delivery_days')), delivery_charge: deliveryCharge || '0', minimum_goods_value: data.get('minimum_goods_value') || '0', cover_letter: data.get('cover_letter') || '', lines: indent.items.map((item, index) => { const amount = lineAmounts(index); const packSize = Number(packSizes[index] || 1); const packageQuantity = Number(packCounts[index] || 0); return { item_id: item.id, brand: brands[index] || '', package_quantity: packageQuantity, pack_type: packTypes[index], pack_size: packSize, measure_value: measureValues[index] === '' ? null : measureValues[index], measure_unit: measureUnits[index] || '', not_applicable: packageQuantity === 0, quantity: packageQuantity * packSize, unit_price: new Decimal(String(prices[index] || 0)).div(packSize).toFixed(4), discount_percent: amount.discountPercent.toFixed(2), discount_value: amount.discountValue.toFixed(2), tax_percent: taxes[index] || '0' }; }) })); } catch (failure) { setError(failure.message); } finally { setBusy(false); }
+
+    }}><fieldset className="form-dialog-fields" disabled={busy || !!saved}><section className="pharmacy-quote-request-context" aria-label="OHC request details"><div><span>OHC organisation</span><strong>{indent.buyer_name}</strong></div><div><span>Plant / site</span><strong>{indent.buyer_site || 'Not recorded'}</strong></div><div><span>Indent</span><strong>{indent.code}</strong></div><div><span>Request</span><strong>Revision {indent.request_revision || 1}</strong></div><div><span>Raised by</span><strong>{indent.sent_by?.name || indent.created_by?.name || 'Not recorded'}</strong></div><div><span>Sent on</span><strong>{indent.sent_at ? dateTime(indent.sent_at) : indent.created_at ? dateTime(indent.created_at) : 'Not recorded'}</strong></div></section>{indent.notes && <p className="pharmacy-quote-instruction"><strong>Instruction for supplier</strong>{indent.notes}</p>}<div className="pharmacy-quote-intro"><div><strong>{indent.items.length} requested items</strong><span>Pack rates less discount, plus GST. The total updates as you type.</span></div><strong>{rupees(quotationTotal)}</strong></div><p className="section-note">Set package quantity to 0 when you cannot supply an item. Discount is applied to each line before GST.</p>
+
+      <section className="pharmacy-quote-grid" aria-label="Quotation items"><div className="pharmacy-quote-grid-header" aria-hidden="true"><span>Item</span><span>Brand offered</span><span>Package</span><span>Quantity</span><span>Rate / pack</span><span>Discount</span><span>GST</span><span>Line total</span></div>{indent.items.map((item, index) => { const amount = lineAmounts(index); const packageQuantity = Number(packCounts[index] || 0); const suppliedQuantity = packageQuantity * Number(packSizes[index] || 1); const disabled = packageQuantity === 0; const usesMeasure = ['bottle', 'tube'].includes(packTypes[index]); return <div className="pharmacy-quote-grid-row" key={item.id}><div className="pharmacy-quote-name"><strong>{item.name}</strong><span>Requested {item.quantity} {item.unit}{item.brand ? ` · preferred ${item.brand}` : ''}</span></div><Field label={`Brand offered for ${item.name}`} maxLength="200" placeholder="Brand name" disabled={disabled} value={brands[index]} onChange={event => replace(setBrands, index, event.target.value)} /><div className="pharmacy-package-editor"><Field label={`Package quantity for ${item.name}`} type="number" min="0" max={item.quantity} step="1" required value={packCounts[index]} onChange={event => replace(setPackCounts, index, event.target.value)} /><Field label={`Package type for ${item.name}`} disabled={disabled} value={packTypes[index]} onChange={event => replace(setPackTypes, index, event.target.value)}>{packageTypes.map(type => <option key={type} value={type}>{type}</option>)}</Field><span className="pharmacy-package-times" aria-hidden="true">×</span><Field label={`Units in each package for ${item.name}`} type="number" min="1" max={item.quantity} step="1" disabled={disabled} value={packSizes[index]} onChange={event => replace(setPackSizes, index, event.target.value)} /><span className="pharmacy-package-unit">{item.unit}</span>{usesMeasure && <><Field label={`Measure value for ${item.name}`} type="number" min="0.001" max="1000000" step="0.001" disabled={disabled} value={measureValues[index]} placeholder="Size" onChange={event => replace(setMeasureValues, index, event.target.value)} /><Field label={`Measure unit for ${item.name}`} disabled={disabled} value={measureUnits[index]} onChange={event => replace(setMeasureUnits, index, event.target.value)}><option value="ml">ml</option><option value="g">g</option><option value="mg">mg</option><option value="l">L</option></Field></>}</div><div className="pharmacy-quoted-quantity"><strong>{suppliedQuantity} {item.unit}</strong><small>{packageText(item.unit, { package_quantity: packageQuantity, pack_type: packTypes[index], pack_size: packSizes[index], measure_value: measureValues[index], measure_unit: measureUnits[index] })}</small></div><Field label={`Rate per package for ${item.name}`} type="number" min="0" max="1000000000" step="0.01" required={!disabled} disabled={disabled} value={prices[index]} onChange={event => replace(setPrices, index, event.target.value)} /><div className="pharmacy-discount-editor"><Field label={`Discount type for ${item.name}`} disabled={disabled} value={discountModes[index]} onChange={event => { replace(setDiscountModes, index, event.target.value); replace(setDiscounts, index, '0'); }}><option value="percent">P %</option><option value="value">₹ value</option></Field><Field label={`Discount for ${item.name}`} type="number" min="0" max={discountModes[index] === 'percent' ? '100' : '1000000000'} step="0.01" disabled={disabled} value={discounts[index]} onChange={event => replace(setDiscounts, index, event.target.value)} /><small>{rupees(amount.discountValue)} · {amount.discountPercent.toFixed(2).replace(/\.00$/, '')}%</small></div><Field label={`GST percent for ${item.name}`} type="number" min="0" max="100" step="0.01" disabled={disabled} value={taxes[index]} onChange={event => replace(setTaxes, index, event.target.value)} /><strong className="pharmacy-quote-line-total">{rupees(amount.total)}</strong></div>; })}</section>
+
+      <section className="pharmacy-quote-calculation" aria-label="Quotation calculation" aria-live="polite"><div><span>Item value</span><strong>{rupees(quoteTotals.base)}</strong></div><div><span>Line discounts</span><strong>−{rupees(quoteTotals.discounts)}</strong></div><div><span>Taxable value</span><strong>{rupees(quoteTotals.taxable)}</strong></div><div><span>GST</span><strong>{rupees(quoteTotals.gst)}</strong></div><div className="pharmacy-quote-delivery"><Field label="Delivery charge (tax included)" name="delivery_charge" type="number" min="0" step="0.01" required value={deliveryCharge} onChange={event => setDeliveryCharge(event.target.value)} /></div><div className="pharmacy-quote-grand-total"><span>Final quotation total</span><strong>{rupees(quotationTotal)}</strong><small>Including GST and delivery</small></div></section>
+
+      <section className="form-dialog-section"><h3>Delivery and validity</h3><div className="form-grid"><Field label="Delivery in days" name="delivery_days" type="number" min="0" max="365" step="1" required defaultValue={previous?.delivery_days ?? 2} /><Field label="Quotation valid until" name="valid_until" type="date" required defaultValue={previous?.valid_until || nextWeek} /></div></section>
+
+      <section className="form-dialog-section"><h3>Cover letter</h3><p>This standard message is included with every new quotation. Edit it only when this offer needs a specific note.</p><Field label="Message to OHC" name="cover_letter" multiline maxLength={2000} defaultValue={previous?.cover_letter || defaultQuoteCoverLetter} /></section>
+      <details className="pharmacy-extra"><summary>Minimum order requirement</summary><Field label="Minimum goods value before tax" name="minimum_goods_value" type="number" min="0" step="0.01" defaultValue={previous?.minimum_goods_value || '0'} /></details>
+
+    </fieldset><Notice>{error}</Notice></form>
+
+  </FormDialog>;
+
+}
+
+
+
+export function CompareDialog({ api, indent, onClose, onSaved }) {
+
+  const [allocations, setAllocations] = useState(() => indent.ioc && !indent.ioc.stale ? indent.ioc.allocations : indent.suggested_allocations || []);
+  const [reason, setReason] = useState(indent.ioc && !indent.ioc.stale ? indent.ioc.reason : '');
+  const [requestKey] = useState(() => crypto.randomUUID());
+  const canRecommend = !!indent.approval_access?.recommend;
+  const overallL1 = indent.comparison_totals?.find(supplier => supplier.rank === 1);
+
+  const [preview, setPreview] = useState(null); const [error, setError] = useState(''); const [checking, setChecking] = useState(true);
+
+  const [busy, setBusy] = useState(false); const [saved, setSaved] = useState(null);
+
+  const selected = allocations.filter(row => Number(row.quantity) > 0).map(row => ({ ...row, quantity: Number(row.quantity) }));
+
+  const signature = JSON.stringify(selected);
+
+  useEffect(() => {
+
+    let active = true;
+
+    const timer = setTimeout(() => {
+
+      if (!JSON.parse(signature).length) { setPreview(null); setError('Choose quantities from at least one quotation.'); setChecking(false); return; }
+
+      api.post(`/pharmacy/indents/${indent.id}/preview`, { version: indent.version, allocations: JSON.parse(signature) }).then(result => { if (active) { setPreview(result); setError(''); setChecking(false); } }).catch(failure => { if (active) { setError(failure.message); setPreview(null); setChecking(false); } });
+
+    }, 250);
+
+    return () => { active = false; clearTimeout(timer); };
+
+  }, [api, indent.id, indent.version, signature]);
+
+  const change = next => { setChecking(true); setPreview(null); setError(''); setAllocations(next); };
+
+  return <FormDialog className="procurement-comparison-dialog" title="Comparative statement" description={`${indent.code} · ${indent.buyer_name} · revision ${indent.request_revision || 1}`} busy={busy} finished={!!saved} onClose={saved ? () => onSaved(saved) : onClose} footer={close => <><span className="pharmacy-confirm-total">{checking ? 'Checking allocation…' : preview ? `Selected split ${rupees(preview.total)}` : 'Allocation needs attention'}</span><Button variant="secondary" disabled={busy} onClick={close}>Close</Button>{canRecommend && <Button disabled={busy || checking || !preview || !!preview.issues.length || indent.project_manager_configured === false} busy={busy} onClick={async () => {
+
+    if (busy || checking || !preview || preview.issues.length) return;
+
+    setBusy(true); setError('');
+
+    try { setSaved(await api.post(`/pharmacy/indents/${indent.id}/recommend`, { version: indent.version, allocations: selected, request_key: requestKey, reason })); } catch (failure) { setError(failure.message); } finally { setBusy(false); }
+
+  }}>{busy ? 'Submitting…' : 'Recommend to Project Manager'}</Button>}</>}>
+
+    <div className="comparison-toolbar"><span>{indent.items.length} items · {indent.quotes.length} quotations · revision {indent.request_revision || 1}</span><div>{canRecommend && overallL1 && <Button variant="secondary" disabled={busy} onClick={() => {
+      change(indent.items.map(item => ({ item_id: item.id, supplier_id: overallL1.supplier_id, quote_version: indent.quotes.find(quote => quote.supplier_id === overallL1.supplier_id).version, quantity: item.quantity })));
+      if (!reason.trim()) setReason(`Recommend ${overallL1.supplier_name}, overall L1 for the complete indent including GST and delivery.`);
+    }}>Use overall L1 · {overallL1.supplier_name}</Button>}<ComparisonExport api={api} indent={indent} disabled={busy} /></div></div>
+    <ComparativeTable rows={indent.comparison || []} totals={indent.comparison_totals} />
+    {indent.suppliers.length > indent.quotes.length && <p className="section-note">{indent.suppliers.length - indent.quotes.length} pharmacies have not quoted yet. This comparison uses only the offers received.</p>}
+    {indent.project_manager_configured === false && <Notice>Ask your administrator to designate a Project Manager in Staff before submitting the IOC.</Notice>}
+    <details className="comparison-allocation-details"><summary>Review / change selected split</summary><p className="section-note">{canRecommend ? 'The item-wise split is filled in. Use overall L1 above to select one complete supplier, or adjust individual quantities here.' : 'The Doctor reviews the split and recommends it; the Project Manager approves through IOC before staff confirm orders.'}</p>
+
+    <fieldset className="form-dialog-fields" disabled={busy || !!saved || !canRecommend}>{indent.items.map(item => {
+
+      const choices = indent.quotes.filter(quote => quote.eligible !== false && quote.lines.some(line => line.item_id === item.id && line.quantity > 0));
+
+      const parts = allocations.filter(row => row.item_id === item.id);
+
+      const allocated = parts.reduce((sum, row) => sum + Number(row.quantity || 0), 0);
+
+      return <section className="form-dialog-section pharmacy-allocation" key={item.id}><div className="pharmacy-line-heading"><h3>{item.name}{item.brand ? ` · ${item.brand}` : ''}</h3><StatusBadge tone={allocated === item.quantity ? 'success' : 'warning'}>{allocated} / {item.quantity} allocated</StatusBadge></div><p>Required: {item.quantity} {item.unit}{allocated < item.quantity ? ` · ${item.quantity - allocated} still needed` : allocated > item.quantity ? ' · Reduce the excess allocation' : ''}</p>
+
+        {!choices.length && <p>No eligible quotations for this item. Revise the indent or wait for a fresh offer.</p>}
+
+        {parts.map((part, partIndex) => { const quote = indent.quotes.find(row => row.supplier_id === part.supplier_id); const globalIndex = allocations.indexOf(part); return <div className="pharmacy-allocation-part" key={partIndex}><Field label={parts.length > 1 ? `Pharmacy ${partIndex + 1}` : "Pharmacy"} aria-label={`Supplier for ${item.name}, part ${partIndex + 1}`} value={part.supplier_id} onChange={event => { const next = indent.quotes.find(row => row.supplier_id === event.target.value); change(allocations.map((row, index) => index === globalIndex ? { ...row, supplier_id: next.supplier_id, quote_version: next.version } : row)); }}>{choices.map(choice => <option key={choice.supplier_id} value={choice.supplier_id} disabled={parts.some(other => other !== part && other.supplier_id === choice.supplier_id)}>{choice.supplier_name}</option>)}</Field><Field label={`Quantity (${item.unit})`} aria-label={`${item.name} quantity from ${quote?.supplier_name || 'pharmacy'}`} type="number" min="0" max={item.quantity} step="1" value={part.quantity} onChange={event => change(allocations.map((row, index) => index === globalIndex ? { ...row, quantity: event.target.value } : row))} /><Button variant="icon" aria-label={`Remove ${quote?.supplier_name} allocation for ${item.name}`} onClick={() => change(allocations.filter((_, index) => index !== globalIndex))}><Trash2 size={16} /></Button></div>; })}
+
+        {choices.some(quote => !parts.some(part => part.supplier_id === quote.supplier_id)) && <Button variant="secondary" onClick={() => { const quote = choices.find(value => !parts.some(part => part.supplier_id === value.supplier_id)); change([...allocations, { item_id: item.id, supplier_id: quote.supplier_id, quote_version: quote.version, quantity: Math.max(0, item.quantity - allocated) }]); }}><Plus size={15} />{parts.length ? 'Split quantity' : 'Choose pharmacy'}</Button>}
+
+      </section>;
+
+    })}</fieldset>
+
+    {preview?.orders.length > 0 && <section className="form-dialog-section"><h3>Supplier order totals</h3>{preview.orders.map(order => <div className="pharmacy-order-total" key={order.supplier_id}><div><strong>{order.supplier_name}</strong><small>Goods {rupees(order.net)} + tax {rupees(order.tax)} + delivery {rupees(order.delivery_charge)}</small></div><strong>{rupees(order.total)}</strong></div>)}</section>}
+
+    </details>
+    {canRecommend && <Field label="Recommendation / exception reason" hint="Required for a higher-priced item offer or a change from the requested brand. Selecting overall L1 fills in its financial reason." multiline maxLength={2000} value={reason} onChange={event => setReason(event.target.value)} disabled={busy} />}
+    {preview?.issues.map(issue => <Notice key={issue}>{issue}</Notice>)}<Notice>{error}</Notice>
+
+  </FormDialog>;
+
+}
+
+
+
+function WithdrawDialog({ api, indent, onClose, onSaved }) {
+
+  const [busy, setBusy] = useState(false); const [error, setError] = useState(''); const [saved, setSaved] = useState(null);
+
+  return <FormDialog title="Withdraw indent" description={indent.code} busy={busy} finished={!!saved} onClose={saved ? () => onSaved(saved) : onClose} footer={close => <><Button variant="secondary" disabled={busy} onClick={close}>Keep indent</Button><Button disabled={busy} onClick={async () => { setBusy(true); setError(''); try { setSaved(await api.post(`/pharmacy/indents/${indent.id}/withdraw`, { version: indent.version })); } catch (failure) { setError(failure.message); } finally { setBusy(false); } }}>{busy ? 'Withdrawing…' : 'Withdraw indent'}</Button></>}><p>Invited pharmacies will see that this request has been withdrawn. Quotations and history are retained; no orders will be created.</p><Notice>{error}</Notice></FormDialog>;
+
+}
+
+
+
+function SupplierInvoiceDialog({ api, order, internal, readOnly = false, onClose, onSaved, onReceive }) {
+
+  const [file, setFile] = useState(null); const [busy, setBusy] = useState(false); const [error, setError] = useState(''); const [rejecting, setRejecting] = useState(false); const [reason, setReason] = useState('');
+  const invoice = order.supplier_invoice; const formId = useId();
+  const canReplace = !internal && (!invoice || ['uploaded', 'rejected'].includes(invoice.status));
+  const upload = async event => {
+    event.preventDefault();
+    if (!file || busy) return;
+    const data = new FormData(event.currentTarget); const query = new URLSearchParams({ invoice_number: data.get('invoice_number'), invoice_date: data.get('invoice_date'), total: data.get('total'), filename: file.name });
+    if (data.get('gst_total')) query.set('gst_total', data.get('gst_total'));
+    setBusy(true); setError('');
+    try { await api.upload(`/pharmacy/orders/${order.id}/supplier-invoice?${query}`, file); onSaved(); onClose(); } catch (failure) { setError(failure.message); } finally { setBusy(false); }
+  };
+  const decide = async accept => {
+    if (busy || (!accept && !reason.trim())) return;
+    setBusy(true); setError('');
+    try { await api.post(`/pharmacy/supplier-invoices/${invoice.id}/${accept ? 'verify' : `reject?reason=${encodeURIComponent(reason.trim())}`}`, {}); onSaved(); onClose(); } catch (failure) { setError(failure.message); } finally { setBusy(false); }
+  };
+
+  return <FormDialog title={internal ? 'Supplier invoice' : invoice ? 'Supplier invoice document' : 'Upload supplier invoice'} description={`${order.code} · ${order.buyer_name}`} busy={busy} onClose={onClose} footer={close => <><Button variant="secondary" disabled={busy} onClick={close}>Close</Button>{internal && !readOnly && invoice?.status === 'uploaded' && !rejecting && <Button onClick={() => decide(true)}><CheckCircle2 size={16} />Verify invoice</Button>}{internal && !readOnly && invoice?.status === 'uploaded' && rejecting && <Button disabled={busy || !reason.trim()} onClick={() => decide(false)}>Send rejection</Button>}{internal && !readOnly && invoice?.status === 'verified' && <Button onClick={() => onReceive?.()}><CheckCircle2 size={16} />Record receipt</Button>}</>}>
+    {invoice && <section className="supplier-invoice-document"><div className="supplier-invoice-file"><FileText size={24} /><div><strong>{invoice.invoice_number}</strong><span>{invoice.filename} · revision {invoice.revision}</span></div><StatusBadge tone={invoice.status === 'verified' || invoice.status === 'received' ? 'success' : invoice.status === 'rejected' ? 'warning' : 'neutral'}>{invoice.status === 'uploaded' ? 'Awaiting OHC verification' : invoice.status === 'verified' ? 'Verified — ready for receipt' : invoice.status === 'received' ? 'Received by OHC' : invoice.status}</StatusBadge></div><div className="supplier-invoice-meta"><span>Invoice date<strong>{invoice.invoice_date}</strong></span><span>Total<strong>{rupees(invoice.total)}</strong></span>{invoice.gst_total !== null && <span>GST total<strong>{rupees(invoice.gst_total)}</strong></span>}<span>Uploaded<strong>{invoice.uploaded_by?.name || 'Unknown'} · {dateTime(invoice.uploaded_at)}</strong></span>{invoice.verified_at && <span>Verified<strong>{invoice.verified_by?.name || 'Unknown'} · {dateTime(invoice.verified_at)}</strong></span>}{invoice.received_at && <span>Received<strong>{invoice.received_by?.name || 'Unknown'} · {dateTime(invoice.received_at)}</strong></span>}</div><a className="button button-secondary" href={`/api/v1/organisation/pharmacy/supplier-invoices/${invoice.id}/file`} target="_blank" rel="noreferrer">Open uploaded invoice</a>{invoice.status === 'rejected' && <Notice>{invoice.rejection_reason}</Notice>}{internal && invoice.status === 'verified' && <p className="section-note">The document is verified. Record the delivered batch and expiry details once to add the confirmed goods to dispensary stock.</p>}</section>}
+    {canReplace && <form id={formId} className="supplier-invoice-upload" onSubmit={upload}><p className="section-note">Upload the supplier’s original invoice. OHC verifies it before any goods are received.</p><fieldset className="form-dialog-fields" disabled={busy}><div className="form-grid"><Field label="Invoice number" name="invoice_number" required defaultValue={invoice?.invoice_number || ''} /><Field label="Invoice date" name="invoice_date" type="date" required defaultValue={invoice?.invoice_date || new Date().toISOString().slice(0, 10)} /><Field label="Invoice total (₹)" name="total" type="number" min="0.01" step="0.01" required defaultValue={invoice?.total || order.total} /><Field label="GST total (₹)" name="gst_total" type="number" min="0" step="0.01" defaultValue={invoice?.gst_total || ''} /></div><label className="supplier-invoice-file-input">Invoice document (PDF, JPG or PNG; up to 10 MB)<input required type="file" accept="application/pdf,image/jpeg,image/png" onChange={event => setFile(event.target.files?.[0] || null)} />{file && <span>{file.name}</span>}</label><Button type="submit" disabled={!file || busy} busy={busy}><FileUp size={16} />{invoice ? 'Upload revised invoice' : 'Upload invoice'}</Button></fieldset></form>}
+    {internal && !readOnly && invoice?.status === 'uploaded' && <>{!rejecting ? <Button variant="ghost" onClick={() => setRejecting(true)}>Reject invoice</Button> : <div className="supplier-invoice-reject"><Field label="Reason for rejection" value={reason} onChange={event => setReason(event.target.value)} placeholder="For example: total does not match the order" /><Button variant="ghost" onClick={() => { setRejecting(false); setReason(''); }}>Cancel rejection</Button></div>}</>}
+    <Notice>{error}</Notice>
+  </FormDialog>;
+
+}
+
+function ReceiptDialog({ api, order, onClose, onSaved }) {
+  const formId = useId(); const invoice = order.supplier_invoice;
+  const [busy, setBusy] = useState(false); const [error, setError] = useState(''); const [saved, setSaved] = useState(false);
+  const submit = async event => {
+    event.preventDefault(); if (busy || saved) return;
+    const data = new FormData(event.currentTarget);
+    const items = order.lines.map(line => ({ item_id: line.id, quantity: line.quantity, manufacturer_batch: data.get(`batch-${line.id}`) || '', expiry_date: data.get(`expiry-${line.id}`) || null, mrp: data.get(`mrp-${line.id}`) || null, pack_size: Number(data.get(`pack-${line.id}`) || 1) }));
+    setBusy(true); setError('');
+    try { await api.post(`/pharmacy/supplier-invoices/${invoice.id}/receive`, { request_key: crypto.randomUUID(), items }); setSaved(true); } catch (failure) { setError(failure.message); } finally { setBusy(false); }
+  };
+  return <FormDialog title="Record goods receipt" description={`${order.code} · verified invoice ${invoice.invoice_number}`} busy={busy} finished={saved} onClose={saved ? onSaved : onClose} footer={close => <><Button variant="secondary" disabled={busy} onClick={saved ? onSaved : close}>{saved ? 'Done' : 'Cancel'}</Button>{!saved && <Button type="submit" form={formId} busy={busy}>{busy ? 'Recording…' : 'Add to dispensary stock'}</Button>}</>}>
+    <form id={formId} onSubmit={submit}><fieldset className="form-dialog-fields" disabled={busy || saved}><p className="section-note">The confirmed quantities are fixed. Enter only the delivery traceability shown on the packages. Medicine batch and expiry are required.</p>{order.lines.map(line => { const isMedicine = (line.kind || 'medicine') === 'medicine'; return <section className="form-dialog-section pharmacy-receipt-item" key={line.id}><div className="pharmacy-quote-item-heading"><div><h3>{line.name}</h3><p>{line.quantity} {line.unit} confirmed · {line.kind || 'medicine'}</p></div></div><div className="form-grid"><Field label={isMedicine ? 'Batch number' : 'Batch / serial (optional)'} name={`batch-${line.id}`} required={isMedicine} maxLength="80" /><Field label={isMedicine ? 'Expiry date' : 'Expiry date (if applicable)'} name={`expiry-${line.id}`} type="date" required={isMedicine} /><Field label="Pack MRP (optional)" name={`mrp-${line.id}`} type="number" min="0.01" step="0.01" /><Field label="Units per pack" name={`pack-${line.id}`} type="number" min="1" step="1" defaultValue="1" required /></div></section>; })}</fieldset><Notice>{error}</Notice></form>
+  </FormDialog>;
+}
+
+function IndentProgress({ data }) {
+
+  const ordersExist = data.orders.length > 0;
+  const invoiced = data.orders.some(order => order.supplier_invoice);
+  const received = ordersExist && data.orders.every(order => order.supplier_invoice?.received_at);
+  const stages = [{ label: 'Request', done: true }, { label: 'Quote', done: data.quotes.length > 0 }, ...(data.approval_access ? [{ label: 'Doctor', done: ordersExist || !!data.ioc && !data.ioc.stale && data.ioc.status !== 'returned' }, { label: 'IOC', done: ordersExist || data.ioc?.status === 'approved' && !data.ioc.stale }] : []), { label: 'Order', done: ordersExist }, { label: 'Invoice', done: invoiced }, { label: 'Receipt', done: received }];
+  const active = stages.findIndex(stage => !stage.done);
+
+  return <ol className="pharmacy-progress" aria-label="Indent progress">{stages.map((stage, index) => <li key={stage.label} className={stage.done ? 'is-complete' : index === active ? 'is-current' : ''}><span>{stage.done ? '✓' : index + 1}</span><strong>{stage.label}</strong></li>)}</ol>;
+
+}
+
+function IndentContext({ data }) {
+
+  const quote = data.quotes[0];
+  const orderTotal = data.orders.reduce((sum, order) => sum + Number(order.total || 0), 0);
+
+  return <section className="pharmacy-indent-context" aria-label="Indent context"><div><span>Buyer</span><strong>{data.buyer_name}</strong></div><div><span>Requested</span><strong>{data.items.length} item{data.items.length === 1 ? '' : 's'}</strong></div><div><span>Offer value</span><strong>{quote ? rupees(quote.total) : 'Not quoted'}</strong></div><div><span>Order value</span><strong>{data.orders.length ? rupees(orderTotal) : 'Not ordered'}</strong></div></section>;
+
+}
+
+const activityLabel = action => ({
+  'pharmacy.indent_created': 'Indent saved',
+  'pharmacy.draft_updated': 'Draft updated',
+  'pharmacy.indent_sent': 'Indent sent for quotation',
+  'pharmacy.indent_revised': 'Indent revised',
+  'pharmacy.indent_withdrawn': 'Indent withdrawn',
+  'pharmacy.quotation_submitted': 'Quotation submitted',
+  'pharmacy.orders_confirmed': 'Supplier order confirmed',
+  'pharmacy.ioc_recommended': 'Doctor recommendation submitted',
+  'pharmacy.ioc_approved': 'IOC approved by Project Manager',
+  'pharmacy.ioc_returned': 'IOC returned to Doctor',
+  'pharmacy.supplier_invoice_uploaded': 'Original invoice uploaded',
+  'pharmacy.supplier_invoice_verified': 'Invoice verified',
+  'pharmacy.supplier_invoice_rejected': 'Invoice returned for correction',
+  'pharmacy.supplier_invoice_received': 'Goods received into dispensary',
+})[action] || action.replace('pharmacy.', '').replaceAll('_', ' ');
+
+function WorkflowActivity({ entries = [] }) {
+  if (!entries.length) return null;
+  return <section className="surface-panel pharmacy-activity" aria-label="Workflow activity"><div className="pharmacy-panel-heading"><div><h2>Activity</h2><p>Who completed each workflow step and when.</p></div></div><ol>{entries.map((entry, index) => <li key={`${entry.action}-${entry.at}-${index}`}><span className="pharmacy-activity-dot" aria-hidden="true" /><div><strong>{activityLabel(entry.action)}</strong><small>{entry.actor?.name || 'System'}{entry.actor?.role ? ` · ${entry.actor.role.toLowerCase()}` : ''}{entry.organisation_name ? ` · ${entry.organisation_name}` : ''}</small></div><time dateTime={entry.at}>{dateTime(entry.at)}</time></li>)}</ol></section>;
+}
+
+function IndentDetails({ api, id, internal }) {
+
+  const resource = useResource(api, `/pharmacy/indents/${id}`);
+
+  const [editor, setEditor] = useState(null); const [busy, setBusy] = useState(false); const [error, setError] = useState('');
+
+  const reload = resource.reload;
+  const requestedTask = new URLSearchParams(location.search).get('task');
+
+  useEffect(() => {
+
+    if (editor || busy) return;
+
+    const refresh = () => { if (document.visibilityState !== 'hidden') reload(); };
+
+    const timer = setInterval(refresh, 30000); window.addEventListener('focus', refresh);
+
+    return () => { clearInterval(timer); window.removeEventListener('focus', refresh); };
+
+  }, [editor, busy, reload]);
+
+  useEffect(() => {
+    if (!requestedTask || !resource.data || editor) return;
+    const canQuote = requestedTask === 'quote' && !internal && resource.data.status === 'sent';
+    const canInvoice = requestedTask === 'invoice' && !internal && resource.data.status === 'ordered';
+    if (!canQuote && !canInvoice) return;
+    const url = new URL(location.href); url.searchParams.delete('task'); window.history.replaceState({}, '', `${url.pathname}?${url.searchParams}`);
+    const queued = window.setTimeout(() => setEditor(canQuote ? { type: 'quote', snapshot: resource.data } : { type: 'supplier-invoice', order: resource.data.orders.find(order => !order.supplier_invoice || order.supplier_invoice.status === 'rejected') }), 0);
+    return () => window.clearTimeout(queued);
+  }, [editor, internal, requestedTask, resource.data]);
+
+  if (resource.loading && !resource.data) return <p role="status">Loading indent…</p>;
+
+  if (resource.error) return <><a className="back-link" href={indentUrl(null)}><ArrowLeft size={16} />Back to indents</a><Notice>{resource.error}</Notice><Button onClick={resource.reload}>Try again</Button></>;
+
+  const data = resource.data;
+  const canManage = internal && !!data.approval_access?.manage;
+
+  const saved = () => { setEditor(null); resource.reload(); };
+
+  const action = (() => {
+    if (canManage && data.status === 'draft') return { title: 'Ready to request prices?', copy: 'Send this saved request to approved pharmacies when the quantities are final.', label: 'Send for quotations', run: async () => { setBusy(true); setError(''); try { await api.post(`/pharmacy/indents/${id}/send`, { version: data.version }); resource.reload(); } catch (failure) { setError(failure.message); } finally { setBusy(false); } } };
+    if (internal && data.status === 'sent' && data.quotes.length > 0) {
+      const ioc = data.ioc;
+      if (ioc && !ioc.stale && ioc.status === 'approved') return { title: 'IOC approved — ready to order', copy: 'The Project Manager approved this exact split. Staff can now confirm the supplier orders.', label: canManage ? 'Review approved orders' : 'View approved IOC', run: () => setEditor({ type: 'ioc' }) };
+      if (ioc && !ioc.stale && ioc.status === 'pending') return { title: 'Awaiting Project Manager approval', copy: 'The Doctor’s recommendation is saved. Review the IOC to approve it or return it with a note.', label: data.approval_access?.approve ? 'Review IOC' : 'View IOC', run: () => setEditor({ type: 'ioc' }) };
+      return { title: ioc ? iocStatus(ioc) : 'Quotations are ready to compare', copy: data.approval_access?.recommend ? 'Review the item-wise L1/L2/L3 comparison, then send your recommendation for IOC approval.' : 'The Doctor recommends the supplier split; the Project Manager approves it before an order is placed.', label: 'Compare quotations', run: () => setEditor({ type: 'compare', snapshot: data }) };
+    }
+    if (internal && data.status === 'sent') return { title: 'Waiting for pharmacy quotations', copy: 'Suppliers receive the current request revision. You can revise the indent if quantities or instructions change.' };
+    if (!internal && data.status === 'sent') return { title: data.quotes.length ? 'Keep your quotation current' : 'This OHC needs your quotation', copy: data.quotes.length ? 'Review availability, rates and delivery before the OHC confirms its supplier.' : 'Confirm stock availability and rates. The OHC sees only your quotation.', label: data.quotes.length ? 'Revise quotation' : 'Prepare quotation', run: () => setEditor({ type: 'quote', snapshot: data }) };
+    if (!internal && data.status === 'ordered' && data.orders.some(order => !order.supplier_invoice || order.supplier_invoice.status === 'rejected')) return { title: 'A confirmed order needs its supplier invoice', copy: 'Upload the pharmacy’s original invoice. OHC staff will verify the document before goods are received.', label: 'Upload invoice', run: () => setEditor({ type: 'supplier-invoice', order: data.orders.find(order => !order.supplier_invoice || order.supplier_invoice.status === 'rejected') }) };
+    if (canManage && data.status === 'ordered' && data.orders.some(order => order.supplier_invoice?.status === 'uploaded')) return { title: 'A supplier invoice is ready to verify', copy: 'Check the uploaded document against the confirmed order before sending it to the OHC dispensary for receipt.', label: 'Review invoice', run: () => setEditor({ type: 'supplier-invoice', order: data.orders.find(order => order.supplier_invoice?.status === 'uploaded') }) };
+    if (canManage && data.status === 'ordered' && data.orders.some(order => order.supplier_invoice?.status === 'verified')) return { title: 'Invoice verified — record the delivery', copy: 'Confirm the package batch and expiry details once. The confirmed goods will then enter dispensary stock.', label: 'Record receipt', run: () => setEditor({ type: 'receipt', order: data.orders.find(order => order.supplier_invoice?.status === 'verified') }) };
+    if (data.status === 'ordered') return { title: internal ? 'Supplier orders are in progress' : 'Waiting for OHC verification', copy: internal ? 'Open each supplier order below to check the invoice verification status.' : 'The uploaded invoice remains editable until OHC staff verify it.' };
+    return null;
+  })();
+
+  const pageAction = canManage && ['draft', 'sent'].includes(data.status) ? <Button variant="secondary" onClick={() => setEditor({ type: data.status === 'sent' ? 'revise' : 'repeat', snapshot: data })}><RotateCcw size={16} />{data.status === 'sent' ? 'Revise indent' : 'Edit draft'}</Button> : canManage ? <Button variant="secondary" onClick={() => setEditor({ type: 'repeat', snapshot: data })}><RotateCcw size={16} />Repeat indent</Button> : null;
+
+  return <><a className="back-link" href={indentUrl(null)}><ArrowLeft size={16} />Back to indents</a><PageTitle title={data.code} description={`${data.buyer_name} · request revision ${data.request_revision} · created by ${data.created_by?.name || 'Unknown'} on ${dateTime(data.created_at)}`} action={pageAction} />
+
+    <div className="pharmacy-detail-actions"><StatusBadge tone={data.status === 'ordered' ? 'success' : 'neutral'}>{statusName(data.status)}</StatusBadge><Button variant="secondary" disabled={busy} onClick={resource.reload}>Refresh</Button>{canManage && ['draft', 'sent'].includes(data.status) && <Button variant="ghost" disabled={busy} onClick={() => setEditor({ type: 'withdraw', snapshot: data })}>Withdraw indent</Button>}</div><Notice>{error}</Notice>
+
+    <section className="pharmacy-indent-workspace"><IndentProgress data={data} /><IndentContext data={data} />{action && <section className="pharmacy-next-action"><div><span>Next step</span><h2>{action.title}</h2><p>{action.copy}</p></div>{action.run ? <Button disabled={busy} busy={busy} onClick={action.run}>{action.label}</Button> : <StatusBadge tone="neutral">No action needed now</StatusBadge>}</section>}</section>
+
+    <DataTable title="Requested items" caption="Requested items" rows={data.items} rowKey={item => item.id} columns={[{ id: 'name', header: 'Item', cell: item => <><strong>{item.name}</strong><span className="cell-subtitle">{item.brand || 'Brand not specified'}</span></> }, { id: 'quantity', header: 'Requested', cell: item => `${item.quantity} ${item.unit}` }]} />
+
+    {data.notes && <p className="section-note">Instructions: {data.notes}</p>}
+
+    {internal && <IndentResponseTracker indent={data} />}
+    {internal && <IOCSummary ioc={data.ioc} history={data.ioc_history} onOpen={() => setEditor({ type: 'ioc' })} />}
+    {editor?.type === 'ioc' && data.ioc && <IOCDialog api={api} indent={data} onClose={() => setEditor(null)} onSaved={saved} />}
+
+    <section className="surface-panel pharmacy-quote-summary"><div className="pharmacy-panel-heading"><div><h2>{internal ? 'Pharmacy responses' : 'Your quotation'}</h2><p>{internal ? 'Compare only responses for request revision ' + data.request_revision + '.' : 'A concise record of the offer visible to this OHC.'}</p></div>{!internal && data.quotes[0] && <strong>{rupees(data.quotes[0].total)}</strong>}</div>{data.suppliers.map(supplier => { const quote = data.quotes.find(row => row.supplier_id === supplier.id); return <div className="pharmacy-response" key={supplier.id}><strong>{supplier.name}</strong><span>{quote ? `${quote.expired ? 'Expired quotation' : quote.eligible === false ? 'Connection unavailable' : `Quoted${data.items.some(item => (quote.lines.find(line => line.item_id === item.id)?.quantity || 0) < item.quantity) ? ' · partial quantities' : ''}`} · ${quote.delivery_days} days delivery · valid ${quote.valid_until} · ${rupees(quote.total)}` : data.status === 'draft' ? 'Not sent' : 'Awaiting quotation'}</span>{quote && <small className="cell-subtitle">Prepared by {quote.updated_by?.name || quote.created_by?.name || 'Unknown'} · {dateTime(quote.quoted_at)}</small>}{quote?.cover_letter && <p className="pharmacy-cover-letter"><strong>Cover letter</strong>{quote.cover_letter}</p>}{quote && <Button variant="secondary" onClick={() => setEditor({ type: 'quotation-preview', quote })}><FileText size={16} />View quotation</Button>}</div>; })}</section>
+
+    {data.orders.length > 0 && <section className="surface-panel"><h2>Confirmed supplier orders</h2><p className="section-note">Each order contains only that supplier’s allocated quantities. The supplier uploads its original invoice; OHC verifies it before receipt.</p>{data.orders.map(order => <div className="pharmacy-confirmed-order" key={order.id}><div className="pharmacy-line-heading"><h3>{order.code} · {order.supplier_name}</h3><strong>{rupees(order.total)}</strong></div><ul>{order.lines.map(line => <li key={line.id}>{line.name}{line.brand ? ` · ${line.brand}` : ''}: <strong>{line.quantity} {line.unit}</strong><span className="cell-subtitle">{packageText(line.unit, line)}</span></li>)}</ul><small>Goods {rupees(order.net)} · tax {rupees(order.tax)} · delivery {rupees(order.delivery_charge)} · {order.delivery_days} days</small><small className="cell-subtitle">Confirmed by {order.confirmed_by?.name || 'Unknown'} · {dateTime(order.confirmed_at)}</small><div className="pharmacy-detail-actions"><StatusBadge tone={order.supplier_invoice?.status === 'verified' || order.supplier_invoice?.status === 'received' ? 'success' : order.supplier_invoice?.status === 'rejected' ? 'warning' : 'neutral'}>{order.supplier_invoice ? ({ uploaded: 'Invoice awaiting verification', verified: 'Invoice verified — receipt needed', rejected: 'Invoice rejected', received: 'Received by OHC' })[order.supplier_invoice.status] : 'Invoice needed'}</StatusBadge>{(!internal || order.supplier_invoice) && <Button variant="secondary" onClick={() => setEditor({ type: 'supplier-invoice', order })}>{order.supplier_invoice ? 'View invoice' : 'Upload invoice'}</Button>}{canManage && order.supplier_invoice?.status === 'verified' && <Button onClick={() => setEditor({ type: 'receipt', order })}>Record receipt</Button>}</div></div>)}</section>}
+
+    <WorkflowActivity entries={data.activity} />
+
+    <IndentRevisionHistory indent={data} onViewQuote={(quote, revision) => setEditor({ type: 'history-quote', quote, revision })} />
+    {editor?.type === 'history-quote' && <QuotationPrintDialog quote={editor.quote} indent={{ ...data, ...editor.revision }} onClose={() => setEditor(null)} />}
+
+    {editor?.type === 'supplier-invoice' && <SupplierInvoiceDialog api={api} order={editor.order} internal={internal} readOnly={internal && !canManage} onClose={() => setEditor(null)} onSaved={resource.reload} onReceive={() => setEditor({ type: 'receipt', order: editor.order })} />}{editor?.type === 'receipt' && <ReceiptDialog api={api} order={editor.order} onClose={() => setEditor(null)} onSaved={saved} />}{editor?.type === 'withdraw' && <WithdrawDialog api={api} indent={editor.snapshot} onClose={() => setEditor(null)} onSaved={saved} />}{editor?.type === 'quote' && <QuoteDialog api={api} indent={editor.snapshot} onClose={() => setEditor(null)} onSaved={saved} />}{editor?.type === 'compare' && <CompareDialog api={api} indent={editor.snapshot} onClose={() => setEditor(null)} onSaved={saved} />}{editor?.type === 'quotation-preview' && <QuotationPrintDialog quote={editor.quote} indent={data} onClose={() => setEditor(null)} />}{editor?.type === 'revise' && <NewIndentDialog api={api} seed={{ ...editor.snapshot, revision_mode: true }} onClose={() => setEditor(null)} onSaved={saved} />}{editor?.type === 'repeat' && <NewIndentDialog api={api} seed={editor.snapshot} onClose={() => setEditor(null)} onSaved={result => navigate(indentUrl(result.id))} />}
+
+  </>;
+
+}
+
+
+
+function SupplyDeskOverview({ api }) {
+
+  const resource = useResource(api, '/pharmacy/indents?page=1&search=');
+  const rows = resource.data?.items || [];
+  const awaitingQuote = rows.filter(row => row.status === 'sent' && !row.quote_count).length;
+  const confirmed = rows.filter(row => row.status === 'ordered').length;
+  return <><PageTitle title="Overview" description="Your OHC supply work, in one focused place." action={<a className="button button-primary" href="?view=pharmacy-indents">Open indents</a>} /><Notice>{resource.error}</Notice><section className="supply-desk-summary"><div><span>Need your quotation</span><strong>{awaitingQuote}</strong><a href="?view=pharmacy-indents&attention=1">Review indents</a></div><div><span>Confirmed orders</span><strong>{confirmed}</strong><a href="?view=pharmacy-orders">Open orders</a></div><div><span>How invoices work</span><strong>Upload</strong><p>Upload the original supplier invoice after an order is confirmed. OHC verifies it before receipt.</p></div></section></>;
+
+}
+
+function ProcurementPage({ api, mode, section = 'indents', canManage = true }) {
+
+  const params = new URLSearchParams(location.search); const id = params.get('indent');
+
+  const page = pageFromUrl(); const search = params.get('search') || '';
+  const buyerId = params.get('buyer_id') || '';
+  const createdFrom = params.get('created_from') || ''; const createdTo = params.get('created_to') || '';
+
+  const desk = params.get('desk') || section || 'indents';
+  const filters = new URLSearchParams({ page: String(page), search, desk });
+  if (buyerId) filters.set('buyer_id', buyerId);
+  if (createdFrom) filters.set('created_from', createdFrom);
+  if (createdTo) filters.set('created_to', createdTo);
+  if (params.get('attention') === '1') filters.set('attention', 'true');
+  const resource = useResource(api, `/pharmacy/indents?${filters}`);
+
+  const reload = resource.reload;
+
+  const [creating, setCreating] = useState(false);
+
+  useEffect(() => {
+
+    if (id || creating) return;
+
+    const refresh = () => { if (document.visibilityState !== 'hidden') reload(); };
+
+    const timer = setInterval(refresh, 30000); window.addEventListener('focus', refresh);
+
+    return () => { clearInterval(timer); window.removeEventListener('focus', refresh); };
+
+  }, [id, creating, reload]);
+
+  const internal = mode === 'internal';
+
+  if (id) return <IndentDetails api={api} id={id} internal={internal} />;
+
+  const allRows = resource.data?.items || [];
+  const visibleRows = allRows;
+  const copy = {
+    indents: internal ? ['Indents', 'Create requests and revise them before confirming supplier orders.'] : ['Indents', 'New and revised OHC requests that need your quotation.'],
+    quotations: internal ? ['Quotations', 'Review current supplier quotations and their cover letters.'] : ['Quotations', 'Your sent quotations and any requests requiring a revision.'],
+    orders: ['Orders', 'Confirmed supply orders.'],
+    invoices: ['Invoice documents', 'Original supplier invoices and their OHC verification status.'],
+  }[desk] || ['Supply desk', 'Follow each OHC request from indent to verified invoice.'];
+  const stateCopy = row => {
+    if (internal && row.ioc_status) return row.ioc_status;
+    if (internal && desk === 'indents') return row.status === 'draft' ? 'Draft — not sent' : row.status === 'cancelled' ? 'Withdrawn' : row.status === 'ordered' ? 'Orders confirmed' : `${row.quote_count} of ${row.supplier_count} quotations received`;
+    if (desk === 'indents') return row.request_revision > 1 ? `Revision ${row.request_revision} · quotation needed` : 'Quotation needed';
+    if (desk === 'quotations') return internal ? `${row.quote_count} quotation${row.quote_count === 1 ? '' : 's'} ready` : `Quotation sent · revision ${row.request_revision}`;
+    if (desk === 'orders') return row.invoice_status ? `Invoice ${row.invoice_status}` : 'Invoice needed';
+    return row.invoice_status ? ({ uploaded: 'Awaiting OHC verification', verified: 'Verified by OHC', rejected: 'Rejected — replacement needed', received: 'Received by OHC' })[row.invoice_status] : 'Invoice document needed';
+  };
+  const actionCopy = row => {
+    if (internal && row.ioc_status) return row.ioc_status;
+    if (internal && desk === 'indents') return row.status === 'draft' ? 'Continue draft' : row.quote_count > 0 && row.status === 'sent' ? 'Review quotations' : 'Open indent';
+    if (desk === 'indents') return internal ? 'Open indent' : row.request_revision > 1 ? 'Create revised quote' : 'Create quotation';
+    if (desk === 'quotations') return internal ? 'Review quotations' : 'View quotation';
+    if (desk === 'orders') return 'Open order';
+    return row.invoice_status ? 'View invoice' : internal ? 'Awaiting upload' : 'Upload invoice';
+  };
+  const taskFor = row => !internal && desk === 'indents' ? 'quote' : !internal && desk === 'invoices' && (!row.invoice_status || row.invoice_status === 'rejected') ? 'invoice' : null;
+  const columns = [{ id: 'code', header: desk === 'orders' ? 'Order source' : 'Indent', cell: row => <div className="pharmacy-request-identity"><strong>{row.code}</strong><span className="cell-subtitle">{row.buyer_name}</span><span className="pharmacy-request-site">{row.buyer_site || 'Site not recorded'}</span></div> }, { id: 'items', header: 'Items', cell: row => <>{row.item_count}<span className="cell-subtitle">Revision {row.request_revision || 1}</span></> }, { id: 'received', header: 'Received', cell: row => <div className="pharmacy-request-received"><time dateTime={row.created_at}>{dateTime(row.created_at)}</time>{Date.now() - new Date(row.created_at).getTime() < 72 * 60 * 60 * 1000 && <StatusBadge tone="warning">New</StatusBadge>}</div> }, { id: 'stage', header: desk === 'invoices' ? 'Document status' : 'Current step', cell: row => <StatusBadge tone={row.invoice_status === 'rejected' ? 'warning' : row.status === 'ordered' || row.quote_count ? 'success' : 'neutral'}>{stateCopy(row)}</StatusBadge> }, { id: 'action', header: 'Action', cell: row => <a className="button button-secondary" href={indentUrl(row.id, taskFor(row))}>{actionCopy(row)}</a> }];
+  const attention = allRows.filter(row => row.status === 'sent' && (internal ? row.quote_count > 0 : row.quote_count === 0)).length || 0;
+
+  return <><PageTitle title={copy[0]} description={`${copy[1]} Latest requests appear first.`} action={internal && canManage && desk === 'indents' && <Button onClick={() => setCreating(true)}><Plus size={17} />New indent</Button>} />
+    {!internal && params.get('attention') === '1' && <p className="section-note">Showing requests needing a quotation. <a href="?view=pharmacy-indents">View all indents</a></p>}{attention > 0 && <p className="pharmacy-inbox" role="status">{attention} {internal ? 'indents have quotations ready to review.' : 'indents are awaiting your quotation.'}</p>}
+    <DataTable title={copy[0]} caption="Supply desk records" columns={columns} rows={visibleRows} rowKey={row => row.id} loading={resource.loading} error={resource.error} onRetry={resource.reload} emptyTitle={`No ${copy[0].toLowerCase()} right now`} emptyDescription={desk === 'indents' ? internal ? 'Create a new indent when items are needed.' : 'New or revised OHC requests will appear here.' : copy[1]} toolbar={<form method="get" className="pharmacy-request-filters"><input type="hidden" name="view" value={internal ? 'pharmacy' : `pharmacy-${desk}`} /><input type="hidden" name="desk" value={desk} />{params.get('attention') === '1' && <input type="hidden" name="attention" value="1" />}<Field label="Find request" name="search" type="search" defaultValue={search} placeholder="Indent number or OHC" />{!internal && <Field label="OHC / site" name="buyer_id" defaultValue={buyerId}><option value="">All connected OHCs</option>{(resource.data?.buyer_options || []).map(buyer => <option key={buyer.id} value={buyer.id}>{buyer.name} — {buyer.site || 'Site not recorded'}</option>)}</Field>}<Field label="From" name="created_from" type="date" defaultValue={createdFrom} /><Field label="To" name="created_to" type="date" defaultValue={createdTo} /><Button type="submit" variant="secondary">Apply</Button></form>} pagination={{ page, total: resource.data?.total || 0, pageSize: 20, onPage: goToPage }} />
+
+    {creating && <NewIndentDialog api={api} onClose={() => setCreating(false)} onSaved={result => navigate(indentUrl(result.id))} />}
+
+  </>;
+
+}
+
+
+
+export function PharmacyPage({ api, session, section }) {
+  if (!session.permissions.some(permission => ['procurement:manage', 'procurement:recommend', 'procurement:approve'].includes(permission))) return <><PageTitle title="Pharmacy" description="Routine procurement is handled by designated staff." /><p className="section-note">Your administrator can give Employee accounts procurement access.</p></>;
+
+  if (isStandalonePharmacy(session)) {
+    const page = section || (new URLSearchParams(location.search).has('indent') ? 'pharmacy-indents' : 'pharmacy-overview');
+    const desk = { 'pharmacy-indents': 'indents', 'pharmacy-quotations': 'quotations', 'pharmacy-orders': 'orders', 'pharmacy-invoices': 'invoices', 'pharmacy-requests': 'indents' }[page];
+    if (desk) return <ProcurementPage api={api} mode="commercial" section={desk} />;
+    if (page === 'pharmacy-settings') return <><PageTitle title="Settings" description="Accounts and organisation access for this supply desk." /><div className="pharmacy-settings-links">{session.permissions.includes('users:manage') && <a className="button button-secondary" href="?view=users">Staff &amp; access</a>}<a className="button button-secondary" href="?view=organisation">Organisation details</a>{session.permissions.includes('audit:read') && <a className="button button-secondary" href="?view=audit">Audit history</a>}</div></>;
+    return <SupplyDeskOverview api={api} />;
+  }
+  return <ProcurementPage api={api} mode={session.organisation.pharmacy_mode} canManage={session.permissions.includes('procurement:manage')} />;
+
+}
+

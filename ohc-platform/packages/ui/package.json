@@ -1,0 +1,1 @@
+{"name":"@ohc/ui","private":true,"version":"0.1.0","type":"module","exports":{".":"./src/index.jsx","./styles.css":"./src/styles.css"},"peerDependencies":{"react":"^19.2.0","react-dom":"^19.2.0"},"dependencies":{"clsx":"2.1.1","tailwind-merge":"2.6.0"}}

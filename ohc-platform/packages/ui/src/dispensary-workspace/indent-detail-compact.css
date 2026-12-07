@@ -1,0 +1,73 @@
+/* Focused indent record: small shared context above a compact, ruled data grid. */
+.app-layout .dispensary-indent-record { gap:8px;align-content:start; }
+.dispensary-indent-record .indent-record-heading { display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 12px; }
+.app-layout .dispensary-indent-record .indent-record-heading > .back-link { grid-column:1;grid-row:1;min-height:40px;margin:0;padding:4px 0;font-size:12px;white-space:nowrap; }
+.app-layout .dispensary-indent-record .indent-record-heading > .ohc-page-header { grid-column:2;grid-row:1;margin:0;min-height:40px;gap:8px 12px;align-items:center; }
+.app-layout .dispensary-indent-record .indent-record-heading h1 { margin:0;font-size:22px;line-height:28px; }
+.app-layout .dispensary-indent-record .indent-record-heading .ohc-page-header p { margin:0;font-size:12px;line-height:18px; }
+.dispensary-indent-record .indent-record-actions { gap:8px; }
+.app-layout .dispensary-indent-record .indent-record-heading .button { min-height:36px;padding:6px 10px;font-size:13px; }
+.dispensary-indent-record .indent-record-identity { grid-column:1/-1;gap:4px 12px;font-size:12px;line-height:20px; }
+.dispensary-indent-record .indent-record-identity .status { padding:2px 6px;font-size:12px;line-height:18px; }
+.app-layout .dispensary-indent-record > .pharmacy-indent-context { grid-template-columns:repeat(4,minmax(0,1fr));margin:0; }
+.dispensary-indent-record .pharmacy-indent-context > div { display:flex;align-items:baseline;gap:4px 8px;flex-wrap:wrap;padding:6px 10px; }
+.dispensary-indent-record .pharmacy-indent-context span { font-size:12px;line-height:20px;letter-spacing:0;text-transform:none;font-weight:400; }
+.dispensary-indent-record .pharmacy-indent-context strong { font-size:14px;line-height:20px;font-variant-numeric:tabular-nums; }
+.app-layout .dispensary-indent-record > .ohc-section-navigation { margin:0;padding:0; }
+.dispensary-indent-record .ohc-section-link { min-height:40px;padding:6px 10px;font-size:13px;gap:6px; }
+.dispensary-indent-record .ohc-section-picker { padding-bottom:8px; }
+.dispensary-indent-record .ohc-section-picker label { position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%); }
+.app-layout .dispensary-indent-record > .indent-response-tracker { display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap;margin:0;padding:6px 10px;font-size:13px;line-height:20px; }
+.dispensary-indent-record .indent-response-tracker > span,.dispensary-indent-record .indent-response-tracker p { font-size:12px;line-height:18px; }
+.dispensary-indent-record .indent-response-tracker p { flex-basis:100%; }
+.app-layout .dispensary-indent-record > .data-table-panel { margin:0;padding:0;border:0;background:transparent;box-shadow:none; }
+.app-layout .dispensary-indent-record > .data-table-panel .data-table-heading { min-height:0;margin:0 0 6px;gap:8px; }
+.app-layout .dispensary-indent-record .data-table-heading h2 { margin:0;font-size:18px;line-height:24px; }
+.dispensary-indent-record .data-table-scroll { border-radius:6px;background:var(--color-cotton); }
+.app-layout .dispensary-indent-record > .data-table-panel .ohc-table :is(th,td) { height:auto;padding:6px 8px;line-height:20px;vertical-align:middle;white-space:normal;overflow-wrap:anywhere; }
+.dispensary-indent-record > .data-table-panel .ohc-table th { font-size:12px;font-weight:500; }
+.dispensary-indent-record > .data-table-panel .ohc-table td { font-size:14px; }
+.dispensary-indent-record > .data-table-panel .ohc-table :is(th,td):not(:last-child) { border-right:1px solid var(--color-rule); }
+.dispensary-indent-record .cell-subtitle { display:block;margin:0;font-size:12px;line-height:18px;color:var(--color-muted); }
+.dispensary-indent-record .indent-quotation-grid { min-width:0;width:100%;table-layout:fixed; }
+.dispensary-indent-record .indent-quote-supplier { width:40%; }
+.dispensary-indent-record .indent-quote-response { width:15%; }
+.dispensary-indent-record .indent-quote-terms { width:19%; }
+.dispensary-indent-record .indent-quote-total { width:11%;font-variant-numeric:tabular-nums; }
+.dispensary-indent-record .indent-quote-action { width:15%; }
+.dispensary-indent-record .indent-quotation-grid .status { padding:2px 6px;font-size:12px;line-height:18px;white-space:normal; }
+.app-layout .dispensary-indent-record .indent-quotation-grid .button { min-height:32px;padding:4px 8px;font-size:13px;line-height:20px;white-space:normal;text-align:center; }
+.dispensary-indent-record > .data-table-panel .data-table-scroll-hint { display:none; }
+.dispensary-indent-record .indent-record-footer { gap:8px 12px; }
+.dispensary-indent-record .indent-record-footer p,.dispensary-indent-record .indent-record-toolbar p { font-size:12px;line-height:18px; }
+.dispensary-indent-record .indent-record-footer .button { min-height:36px;padding:6px 12px;font-size:13px; }
+.app-layout .dispensary-indent-record .indent-record-note { padding:12px;margin:0; }
+.dispensary-indent-record .indent-record-activity { padding-top:8px; }
+.dispensary-indent-record .indent-revision-history { margin:0;padding:10px 12px; }
+@media(max-width:700px) {
+ .dispensary-indent-record .indent-record-heading { grid-template-columns:minmax(0,1fr);gap:4px; }
+ .app-layout .dispensary-indent-record .indent-record-heading > .back-link { grid-column:1;grid-row:1;min-height:44px; }
+ .app-layout .dispensary-indent-record .indent-record-heading > .ohc-page-header { grid-column:1;grid-row:2;flex-direction:row;align-items:center;flex-wrap:wrap; }
+ .dispensary-indent-record .indent-record-heading .ohc-page-actions { width:auto; }
+ .dispensary-indent-record .indent-record-actions { flex-wrap:wrap; }
+ .app-layout .dispensary-indent-record .indent-record-heading .button { min-height:44px;padding:8px 10px; }
+ .dispensary-indent-record .indent-record-identity { grid-column:1;grid-row:3;gap:4px 8px; }
+ .app-layout .dispensary-indent-record > .pharmacy-indent-context { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .dispensary-indent-record .pharmacy-indent-context > div { padding:6px 8px; }
+ .dispensary-indent-record .data-table-scroll:has(.indent-quotation-grid) { border:0;background:transparent;overflow:visible; }
+ .dispensary-indent-record .indent-quotation-grid,.dispensary-indent-record .indent-quotation-grid tbody { display:block; }
+ .dispensary-indent-record .indent-quotation-grid thead { position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%); }
+ .dispensary-indent-record .indent-quotation-grid tbody { display:grid;gap:8px; }
+ .dispensary-indent-record .indent-quotation-grid tbody tr { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--color-rule);border-radius:6px;background:var(--color-cotton);overflow:hidden; }
+ .app-layout .dispensary-indent-record .indent-quotation-grid tbody td { display:block;min-width:0;width:auto;padding:6px 8px;border:0; }
+ .dispensary-indent-record .indent-quotation-grid .indent-quote-supplier { grid-column:1/-1;grid-row:1; }
+ .dispensary-indent-record .indent-quotation-grid .indent-quote-response { grid-column:1;grid-row:2;align-self:center; }
+ .dispensary-indent-record .indent-quotation-grid .indent-quote-total { grid-column:2;grid-row:2;justify-self:end;align-self:center; }
+ .dispensary-indent-record .indent-quotation-grid .indent-quote-total::before { content:'Quoted total';display:block;font-size:12px;line-height:16px;color:var(--color-muted); }
+ .dispensary-indent-record .indent-quotation-grid .indent-quote-terms { grid-column:1;grid-row:3;align-self:center; }
+ .dispensary-indent-record .indent-quotation-grid .indent-quote-action { grid-column:2;grid-row:3;justify-self:end;align-self:center; }
+ .app-layout .dispensary-indent-record .indent-quotation-grid .button { min-height:44px; }
+ .dispensary-indent-record .indent-record-footer { gap:8px; }
+ .dispensary-indent-record .indent-record-footer .button { min-height:44px; }
+ .dispensary-indent-record .indent-quotation-grid .data-table-state { grid-column:1/-1; }
+}

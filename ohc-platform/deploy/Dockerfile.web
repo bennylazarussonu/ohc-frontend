@@ -1,0 +1,14 @@
+FROM node:24-alpine AS build
+WORKDIR /app
+ARG OHC_PUBLIC_BASE=./
+ENV OHC_PUBLIC_BASE=${OHC_PUBLIC_BASE}
+COPY package.json package-lock.json ./
+COPY apps ./apps
+COPY packages ./packages
+RUN npm ci --ignore-scripts && npm run build
+
+FROM caddy:2-alpine
+COPY --from=build /app/apps/organisation/dist /srv/organisation
+COPY --from=build /app/apps/superadmin/dist /srv/superadmin
+COPY deploy/Caddyfile /etc/caddy/Caddyfile
+COPY deploy/Caddyfile.rx10 /etc/caddy/Caddyfile.rx10

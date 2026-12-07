@@ -1,0 +1,37 @@
+:root {
+  color-scheme: light;
+  --font-body: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-body);
+  --font-outlier: 'Cascadia Code', ui-monospace, monospace;
+  --text-xs: .75rem; --text-sm: .875rem; --text-md: .875rem; --text-lg: 1.125rem; --text-xl: 1.375rem; --text-2xl: 1.625rem;
+  --text-display: 1.625rem; --text-section: 1.125rem; --text-title: 1.125rem; --tracking-display: 0; --display-weight: 600;
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-5: 20px; --space-lg: 24px; --space-7: 28px; --space-8: 32px; --space-xl: 40px; --space-12: 48px; --space-14: 56px; --space-2xl: 64px; --space-18: 72px; --space-20: 80px;
+  /* ITROSH Industrial Modernism: shared across all application workspaces. */
+  --brand-navy: #0a1f44; --brand-blue: #0066ff; --brand-cyan: #00d1ff;
+  --color-paper: #f7f8fa; --color-paper-2: #eef1f5; --color-paper-3: #e8eff9;
+  --color-cotton: #ffffff; --color-sidebar: #0a1f44; --color-ink: #172534; --color-ink-2: #344456; --color-muted: #596879;
+  --color-rule: #dce2e9; --color-rule-2: #dce2e9; --color-frame: #dce2e9; --color-field-border: #9aa8b8;
+  --color-accent: #1554c0; --color-accent-2: #10459f; --color-accent-ink: #ffffff; --color-selected: #1554c0; --color-selected-ink: #ffffff;
+  --color-sidebar-active: #19365f; --color-sidebar-hover: #122c51; --color-settings-active: #e8eff9;
+  --color-nav-ink: #ffffff; --color-nav-muted: #b8c7db; --color-nav-active: #ffffff; --color-nav-rule: #294163;
+  --color-soft: #e8eff9; --color-soft-ink: #1554c0; --color-focus: #1554c0; --color-focus-wash: #1554c024;
+  --color-positive-surface: #e6f3ed; --color-positive-ink: #176648; --color-warning-surface: #fff2db; --color-warning-ink: #8a560c;
+  --color-error-surface: #fcecef; --color-error: #b42335; --color-avatar-green: #0a1f44; --color-avatar-blue: #1554c0;
+  --color-backdrop: #0a1f4466; --color-transparent: transparent; --color-avatar-ink: #ffffff;
+  --radius-card: 6px; --radius-input: 5px; --radius-pill: 5px;
+  --shadow-card: none; --shadow-control: none;
+  --ink: var(--color-ink); --muted: var(--color-muted); --paper: var(--color-cotton); --sand: var(--color-paper); --line: var(--color-rule); --coral: var(--color-accent);
+  --dur-micro: 120ms; --dur-short: 180ms;
+  --z-sticky: 100; --z-sticky-nav: 150; --z-modal: 200;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-paper: #101b2a; --color-paper-2: #1b2a3f; --color-paper-3: #253a55;
+  --color-cotton: #172638; --color-sidebar: #0a1f44; --color-ink: #f1f5fa; --color-ink-2: #d6e0ed; --color-muted: #b1c0d2;
+  --color-rule: #34475e; --color-rule-2: #34475e; --color-frame: #34475e; --color-field-border: #8194ac;
+  --color-accent: #91b8ff; --color-accent-2: #bbd2ff; --color-accent-ink: #ffffff; --color-selected: #1554c0; --color-selected-ink: #ffffff;
+  --color-settings-active: #253a55;
+  --color-soft: #253a55; --color-soft-ink: #bbd2ff; --color-focus: #91b8ff; --color-focus-wash: #91b8ff30;
+  --color-positive-surface: #173e33; --color-positive-ink: #b2e6cd; --color-warning-surface: #49391d; --color-warning-ink: #f4d498;
+  --color-error-surface: #492b37; --color-error: #ffbbc5; --color-backdrop: #071120b3;
+}

@@ -1,0 +1,60 @@
+/* Match the approved Workers register density, retaining all assessment details. */
+.fcacc-records-view { container:fcacc-records / inline-size; }
+.app-layout .fcacc-records-view .data-table-panel { padding:0;border:0;background:transparent;box-shadow:none; }
+.app-layout .fcacc-records-view .data-table-heading { margin:0 0 8px; }
+.fcacc-records-view .data-table-heading h2 { margin:0;font-size:18px;line-height:24px; }
+.fcacc-records-view .data-table-toolbar { margin-bottom:12px; }
+.fcacc-record-filters { display:grid;grid-template-columns:minmax(180px,1fr) repeat(2,minmax(140px,190px)) auto;gap:8px 12px;align-items:end; }
+.fcacc-record-filters .field { gap:4px; }
+.fcacc-record-filters .field label { font-size:12px;line-height:16px; }
+.fcacc-records-view .fcacc-record-filters input { height:40px;min-height:40px;padding:8px 10px;font-size:14px; }
+.fcacc-filter-actions { display:flex;gap:8px; }
+.fcacc-records-view .fcacc-filter-actions .button { height:40px;min-height:40px;padding:8px 12px;font-size:13px;white-space:nowrap; }
+.fcacc-records-view .data-table-scroll { border:1px solid var(--color-rule);border-radius:6px;background:var(--color-cotton); }
+.fcacc-records-view .fcacc-records-table { width:100%;min-width:0;table-layout:fixed; }
+.app-layout .content .fcacc-records-view .fcacc-records-table :is(th,td) { height:auto;padding:6px 8px;line-height:20px;vertical-align:middle;text-align:left;white-space:normal;overflow-wrap:anywhere; }
+.app-layout .content .fcacc-records-view .fcacc-records-table :is(th,td):not(:last-child) { border-right:1px solid var(--color-rule); }
+.app-layout .content .fcacc-records-view .fcacc-records-table th { padding-block:8px;font-size:12px; }
+.app-layout .content .fcacc-records-view .fcacc-records-table td { font-size:14px; }
+.fcacc-records-table .fcacc-cell-worker { width:32%; }
+.fcacc-records-table .fcacc-cell-assessor { width:22%; }
+.fcacc-records-table .fcacc-cell-date { width:18%; }
+.fcacc-records-table .fcacc-cell-vertigo { width:12%; }
+.fcacc-records-table .fcacc-cell-action { width:16%; }
+.fcacc-records-view .cell-subtitle { display:block;margin:0;font-size:12px;line-height:18px; }
+.fcacc-records-view .fcacc-records-table .worker-row-actions { justify-content:flex-start;gap:8px;flex-wrap:wrap; }
+.fcacc-records-view .fcacc-records-table .button.button { min-height:32px;padding:4px 10px;font-size:13px;line-height:20px; }
+.fcacc-records-view .data-table-pagination { margin-top:8px; }
+.fcacc-records-view .pagination { margin:0;padding:0;gap:8px; }
+.fcacc-records-view .data-table-pagination .button { min-height:36px;padding:6px 12px;font-size:13px; }
+@container fcacc-records (max-width:950px) {
+ .fcacc-record-filters { grid-template-columns:minmax(0,1fr) repeat(2,minmax(140px,.6fr)); }
+ .fcacc-filter-actions { grid-column:1/-1;justify-content:flex-end; }
+}
+@container fcacc-records (max-width:800px) {
+ .fcacc-record-filters { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .fcacc-record-filters > .field:first-child { grid-column:1/-1; }
+ .fcacc-records-view .fcacc-record-filters input { height:44px;min-height:44px;font-size:16px; }
+ .fcacc-filter-actions { justify-content:stretch; }
+ .fcacc-records-view .fcacc-filter-actions .button { flex:1;min-height:44px;height:44px; }
+ .fcacc-records-view .data-table-scroll { border:0;overflow:visible;background:transparent; }
+ .fcacc-records-view .fcacc-records-table,.fcacc-records-view .fcacc-records-table tbody { display:block; }
+ .fcacc-records-table thead { position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%); }
+ .fcacc-records-view .fcacc-records-table tbody { display:grid;gap:8px; }
+ .fcacc-records-table tbody tr { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--color-rule);border-radius:6px;background:var(--color-cotton); }
+ .app-layout .content .fcacc-records-view .fcacc-records-table tbody td { display:block;min-width:0;width:auto;padding:6px 8px;border:0; }
+ .app-layout .content .fcacc-records-view .fcacc-records-table tbody td:not(:last-child) { border-right:0; }
+ .fcacc-records-table td[data-label]::before { content:attr(data-label);display:block;color:var(--color-muted);font-size:12px;line-height:16px; }
+ .fcacc-records-table :is(.fcacc-cell-worker,.data-table-state) { grid-column:1/-1; }
+ .fcacc-records-table .fcacc-cell-assessor { grid-column:1;grid-row:2; }
+ .fcacc-records-table .fcacc-cell-date { grid-column:2;grid-row:2; }
+ .fcacc-records-table .fcacc-cell-vertigo { grid-column:1;grid-row:3; }
+ .fcacc-records-table .fcacc-cell-action { grid-column:2;grid-row:3; }
+ .fcacc-records-table tbody td:is(.fcacc-cell-worker,.fcacc-cell-action)::before { display:none; }
+ .app-layout .content .fcacc-records-view .fcacc-records-table td:is(.fcacc-cell-vertigo,.fcacc-cell-action) { border-top:1px solid var(--color-rule); }
+ .fcacc-records-view .fcacc-records-table .button.button { min-height:44px;flex:1; }
+ .fcacc-records-view .data-table-scroll-hint { display:none; }
+ .fcacc-records-view .data-table-page { position:static;display:block;transform:none;padding:0 0 4px; }
+ .fcacc-records-view .data-table-pagination .pagination { flex-wrap:wrap; }
+ .fcacc-records-view .data-table-pagination .button { min-height:44px; }
+}

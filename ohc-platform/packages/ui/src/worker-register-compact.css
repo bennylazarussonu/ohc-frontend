@@ -1,0 +1,105 @@
+/* Approved Workers layout: one heading, one filter row, then the register.
+ * Scoped to Workers; clinical screens keep their own field sets. */
+.workers-register-view { container:worker-register / inline-size; }
+.workers-register-view .worker-register-header { margin-bottom:12px;gap:8px 12px; }
+.workers-register-view .worker-register-header > div:first-child { display:flex;align-items:center;gap:12px; }
+.workers-register-view .worker-register-header > div:first-child > p { margin:0;padding-left:12px;border-left:1px solid var(--color-rule);font-size:12px;line-height:20px; }
+.workers-register-view .worker-register-actions { gap:8px; }
+.workers-register-view .worker-register-actions .ohc-download-menu > .button { background:var(--color-cotton);color:var(--color-accent);border-color:var(--color-rule); }
+.workers-workspace .workers-register-view .data-table-panel { padding:0;border:0;background:transparent;box-shadow:none; }
+.workers-workspace .workers-register-view .data-table-toolbar { margin-bottom:12px; }
+.workers-register-view .worker-register-filters { grid-template-columns:minmax(180px,1fr) minmax(140px,220px) minmax(140px,180px) auto;gap:12px; }
+.workers-register-view .worker-register-filters label { gap:4px;line-height:16px; }
+.workers-register-view .worker-register-filters input,.workers-register-view .worker-register-filters select { height:40px;min-height:40px;padding:8px 12px;font-size:14px; }
+.workers-register-view .worker-register-filters .worker-register-search input { padding-left:38px; }
+.workers-register-view .worker-register-search > div > svg { top:11px;left:12px; }
+.worker-filter-actions { display:flex;align-items:center;gap:4px; }
+.workers-register-view .worker-advanced-search { position:relative;margin:0;font-size:13px; }
+.workers-register-view .worker-advanced-search > summary { display:flex;align-items:center;gap:6px;list-style:none;min-height:40px;padding:8px 12px;border:1px solid var(--color-rule);border-radius:5px;color:var(--color-accent);background:var(--color-cotton);white-space:nowrap; }
+.workers-register-view .worker-advanced-search > summary::-webkit-details-marker { display:none; }
+.workers-register-view .worker-advanced-search[open] > summary { background:var(--color-soft); }
+.workers-register-view .worker-advanced-search > p { position:absolute;right:0;top:calc(100% + 8px);z-index:4;width:320px;max-width:calc(100vw - 32px);margin:0;padding:16px;border:1px solid var(--color-rule);border-radius:6px;background:var(--color-cotton);box-shadow:0 8px 24px #0a1f441a;line-height:20px; }
+.workers-register-view .worker-register-table { width:100%;min-width:0;table-layout:fixed; }
+.workers-register-view .data-table-scroll { background:var(--color-cotton);border-radius:6px; }
+.workers-register-view .worker-register-demographics :is(th,td) { padding:8px;vertical-align:middle;text-align:left;line-height:20px;white-space:normal;overflow-wrap:anywhere;height:auto; }
+.workers-register-view .worker-register-demographics th { font-size:12px; }
+.workers-register-view .worker-register-demographics td { font-size:14px; }
+.workers-register-view .worker-register-demographics .worker-register-cell-id { width:7%; }
+.workers-register-view .worker-register-demographics .worker-register-cell-name { width:15%; }
+.workers-register-view .worker-register-demographics .worker-register-cell-employee { width:9%; }
+.workers-register-view .worker-register-demographics .worker-register-cell-father { width:12%; }
+.workers-register-view .worker-register-demographics .worker-register-cell-aadhaar { width:12%; }
+.workers-register-view .worker-register-demographics .worker-register-cell-gender { width:6%; }
+.workers-register-view .worker-register-demographics .worker-register-cell-dob { width:10%; }
+.workers-register-view .worker-register-demographics .worker-register-cell-weight { width:7%; }
+.workers-register-view .worker-register-demographics .worker-register-cell-phone { width:10%; }
+.workers-register-view .worker-register-demographics .worker-register-cell-action { width:12%; }
+.app-layout .workers-register-view .worker-register-demographics td:is(.worker-register-cell-dob,.worker-register-cell-weight,.worker-register-cell-phone) { white-space:nowrap;font-variant-numeric:tabular-nums; }
+.worker-id-cell { display:flex;align-items:center;gap:4px;min-width:0; }
+.workers-register-view .worker-selection .ohc-checkbox { width:24px;min-height:32px; }
+.workers-register-view .worker-selection input { width:18px;height:18px; }
+.workers-register-view thead .worker-selection .ohc-checkbox { min-height:24px; }
+.worker-register-row-actions { display:flex;align-items:center;gap:4px; }
+.workers-register-view .worker-register-table .button.button { padding:4px 8px;min-height:32px;gap:6px;font-size:13px;white-space:normal;line-height:20px; }
+.workers-register-view .worker-register-table .button svg { flex:none;width:16px;height:16px; }
+.workers-register-view .worker-register-table .worker-mobile-details { display:none; }
+.worker-phone-link { color:inherit;text-decoration:none; }
+.worker-phone-link:hover { color:var(--color-accent);text-decoration:underline; }
+.workers-register-view .data-table-pagination { margin-top:8px; }
+.workers-register-view .data-table-pagination .pagination { margin:0;padding:0;gap:8px; }
+.workers-register-view .data-table-pagination .button { min-height:36px;padding:6px 12px;font-size:13px; }
+@media(min-width:701px) {
+ .app-layout .workers-register-view .worker-register-demographics :is(th,td) { padding:8px; }
+ .app-layout .workers-register-view .worker-register-demographics td { padding-block:6px; }
+ .app-layout .workers-register-view .worker-register-demographics :is(th,td):not(:last-child) { border-right:1px solid var(--color-rule); }
+}
+@media(max-width:900px) {
+ .workers-register-view .worker-register-filters { grid-template-columns:minmax(160px,1fr) minmax(120px,160px) minmax(120px,150px);gap:8px; }
+ .worker-filter-actions { grid-column:1/-1; }
+ .workers-register-view .worker-advanced-search > summary { padding:4px 0;border:0;background:none;min-height:32px; }
+ .workers-register-view .worker-advanced-search > p { left:0;right:auto; }
+}
+@container worker-register (max-width:1000px) {
+ .workers-register-view .worker-register-header > div:first-child { display:block; }
+ .workers-register-view .worker-register-header > div:first-child > p { padding:0;border:0; }
+ .workers-register-view .worker-register-header .ohc-page-title > span { display:none; }
+ .workers-register-view .worker-register-header .ohc-page-actions { width:auto; }
+ .workers-register-view .worker-register-header .ohc-page-actions > * { flex:initial; }
+ .workers-register-view .worker-register-actions > .button { min-height:44px;padding:8px 10px;font-size:13px; }
+ .workers-register-view .worker-register-actions .ohc-download-menu > .button.button { min-height:44px;width:44px;min-width:44px;font-size:0;gap:0;padding:8px; }
+ .workers-register-view .worker-register-actions .ohc-download-menu > .button > svg:last-child { display:none; }
+ .workers-register-view .worker-register-filters { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .workers-register-view .worker-register-filters .worker-register-search { grid-column:1/-1; }
+ .workers-register-view .worker-register-filters input,.workers-register-view .worker-register-filters select { height:44px;min-height:44px;font-size:16px; }
+ .workers-register-view .worker-register-search > div > svg { top:13px; }
+ .workers-register-view .data-table-scroll { border:0;background:transparent;overflow:visible; }
+ .workers-register-view .worker-register-demographics,.workers-register-view .worker-register-demographics tbody { display:block; }
+ .workers-register-view .worker-register-demographics thead { position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%); }
+ .workers-register-view .worker-register-demographics tbody { display:grid;gap:8px; }
+ .workers-register-view .worker-register-demographics tbody tr { display:grid;grid-template-columns:64px repeat(2,minmax(0,1fr));border:1px solid var(--color-rule);border-radius:6px;background:var(--color-cotton);overflow:hidden; }
+ .app-layout .workers-register-view .worker-register-demographics tbody td { display:block;width:auto;min-width:0;padding:8px;border:0; }
+ .app-layout .workers-register-view .worker-register-demographics tbody td:not(:last-child) { border-right:0; }
+ .workers-register-view .worker-register-demographics tbody td[data-label]::before { content:attr(data-label);display:block;color:var(--color-muted);font-size:12px;line-height:16px;margin-bottom:4px; }
+ .workers-register-view .worker-register-demographics .worker-register-cell-id { grid-column:1;grid-row:1/3; }
+ .workers-register-view .worker-id-cell { display:flex;flex-direction:column;gap:0; }
+ .workers-register-view .worker-selection .ohc-checkbox { min-height:44px; }
+ .workers-register-view .worker-register-demographics .worker-register-cell-name { grid-column:2/-1;grid-row:1; }
+ .workers-register-view .worker-register-demographics tbody td.worker-register-cell-name::before { display:none; }
+ .workers-register-view .worker-register-demographics .worker-register-cell-employee { grid-column:2;grid-row:2; }
+ .workers-register-view .worker-register-demographics .worker-register-cell-phone { grid-column:3;grid-row:2; }
+ .workers-register-view .worker-register-demographics .worker-register-cell-action { grid-column:1/-1;grid-row:3;border-top:1px solid var(--color-rule); }
+ .workers-register-view .worker-register-demographics tbody td.worker-register-cell-action::before { display:none; }
+ .workers-register-view .worker-register-row-actions { justify-content:space-between; }
+ .workers-register-view .worker-register-table .button.button { min-height:44px; }
+ .workers-register-view .data-table-pagination .button { min-height:44px; }
+ .workers-register-view .worker-register-table .worker-mobile-details { display:inline-flex; }
+ .app-layout .workers-register-view .worker-register-demographics tbody td.worker-register-extra { display:none; }
+ .app-layout .workers-register-view .worker-register-demographics tbody tr:has([aria-expanded='true']) td.worker-register-extra { display:block;border-top:1px solid var(--color-rule); }
+ .workers-register-view .worker-register-demographics .worker-register-cell-father { grid-column:1/-1;grid-row:4; }
+ .workers-register-view .worker-register-demographics .worker-register-cell-aadhaar { grid-column:1/-1;grid-row:5; }
+ .workers-register-view .worker-register-demographics .worker-register-cell-gender { grid-column:1;grid-row:6; }
+ .workers-register-view .worker-register-demographics .worker-register-cell-dob { grid-column:2;grid-row:6; }
+ .workers-register-view .worker-register-demographics .worker-register-cell-weight { grid-column:3;grid-row:6; }
+ .workers-register-view .data-table-scroll-hint { display:none; }
+ .workers-register-view .worker-register-demographics .data-table-state { grid-column:1/-1;padding:24px; }
+}

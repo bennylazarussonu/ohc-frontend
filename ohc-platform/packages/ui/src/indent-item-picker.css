@@ -1,0 +1,14 @@
+.indent-item-picker { position: relative; min-width: 0; margin-bottom: 12px; }
+.indent-picker-results { position: absolute; inset: calc(100% + 4px) 0 auto; z-index: 5; max-height: min(260px, 40dvh); overflow-y: auto; overflow-x: hidden; padding: 4px 12px; border: 1px solid var(--color-rule, #dce2e9); border-radius: 6px; background: var(--color-surface, #fff); box-shadow: 0 4px 12px #0a1f441a; }
+.indent-picker-results ul { list-style: none; padding: 0; margin: 0; }
+.indent-picker-results li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--color-rule, #dce2e9); }
+.indent-picker-results li:last-child { border-bottom: 0; }
+.indent-picker-results li > span { min-width: 0; overflow-wrap: anywhere; font-size: 14px; }
+.indent-picker-results small { display: block; color: var(--muted, #596879); font-size: 12px; margin-top: 2px; }
+.indent-editor-dialog .indent-item-rows { min-width: 0; }
+.indent-editor-dialog .indent-item-row { grid-template-columns: minmax(0, 1.6fr) minmax(80px, .4fr) minmax(100px, .55fr) minmax(0, 1fr) 36px; }
+.indent-editor-dialog .indent-selection-count { margin-left: 8px; color: var(--muted, #596879); font-size: 13px; font-weight: 400; }
+@media (max-width: 700px) {
+  .indent-editor-dialog .indent-item-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 36px; }
+  .indent-picker-results { max-height: min(220px, 35dvh); }
+}

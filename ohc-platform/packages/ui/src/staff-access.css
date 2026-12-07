@@ -1,0 +1,21 @@
+.staff-access-dialog { width: min(880px, calc(100vw - 32px)); }
+.access-person-note { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 20px; color: var(--color-muted); }
+.access-person-note svg { flex: 0 0 auto; }
+.access-groups { display: grid; gap: 10px; margin-top: 20px; }
+.access-group { border-top: 1px solid var(--color-rule-2); padding: 12px 0; }
+.access-group summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; font-weight: 500; }
+.access-group summary small { font-weight: 400; color: var(--color-muted); white-space: nowrap; }
+.access-toggle-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 24px; padding: 18px 0 4px; }
+.access-toggle { display: flex; gap: 10px; align-items: flex-start; min-width: 0; }
+.access-toggle input { appearance: none; width: 34px; height: 20px; min-width: 34px; border: 1px solid var(--color-field-border); border-radius: 20px; margin-top: 2px; padding: 2px; background: var(--color-rule-2); cursor: pointer; }
+.access-toggle input::before { content: ""; display: block; width: 14px; height: 14px; border-radius: 50%; background: var(--color-cotton); transition: transform .12s; }
+.access-toggle input:checked { background: var(--color-accent); border-color: var(--color-accent); }
+.access-toggle input:checked::before { transform: translateX(14px); }
+.access-toggle input:disabled { opacity: .55; cursor: default; }
+.access-toggle input:focus-visible { outline: 2px solid var(--color-soft-ink); outline-offset: 3px; }
+.access-toggle strong { display: block; font-weight: 500; }
+.access-toggle small { display: block; color: var(--color-muted); margin-top: 3px; }
+.access-review ul { list-style: none; padding: 0; }
+.access-review li { display: flex; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--color-rule-2); padding: 10px 0; }
+.access-review li strong { font-weight: 500; white-space: nowrap; }
+@media (max-width: 600px) { .access-toggle-grid { grid-template-columns: minmax(0, 1fr); } .staff-access-dialog { width: calc(100vw - 16px); } }

@@ -1,0 +1,8 @@
+.app-starting { margin: 0; background: #F7F8FA; color: #172534; font: 14px/1.5 "IBM Plex Sans", system-ui, sans-serif; }
+.workspace-startup { box-sizing: border-box; width: min(440px, calc(100% - 32px)); margin: 10vh auto; padding: 24px; border: 1px solid #DCE2E9; border-radius: 6px; background: #FFF; color: #172534; font: 14px/1.5 "IBM Plex Sans", system-ui, sans-serif; }
+.workspace-startup-brand { display: flex; align-items: center; gap: 12px; color: #0A1F44; font-size: 20px; font-weight: 600; }
+.workspace-startup-brand img { width: 32px; height: 32px; }
+.workspace-startup h1 { font-size: 20px; line-height: 1.3; margin: 24px 0 8px; }
+.workspace-startup p { margin: 8px 0 16px; color: #596879; }
+.workspace-startup-reload { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 16px; background: #1554C0; border: 1px solid #1554C0; border-radius: 5px; color: #FFF; font: inherit; font-weight: 500; text-decoration: none; cursor: pointer; }
+.workspace-startup-reload:focus-visible { outline: 2px solid #1554C0; outline-offset: 3px; }

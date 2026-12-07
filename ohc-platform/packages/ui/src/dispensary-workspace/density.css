@@ -1,0 +1,148 @@
+.dispensary-workspace > .ohc-section-navigation { margin-bottom:14px; }
+.stock-task-navigation { display:grid;gap:12px;margin-bottom:16px;min-width:0; }
+.excess-stock-page { min-width:0; }
+.excess-stock-page .surface-panel { padding:20px; }
+.excess-stock-page .field { margin:12px 0;min-width:0; }
+.excess-batch-list > div { display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--color-rule); }
+.excess-batch-list > div > span { min-width:0;overflow-wrap:anywhere; }
+.excess-batch-list small { display:block;color:var(--color-muted);margin-top:4px; }
+.excess-request-form,.excess-request-list article { padding:16px;border:1px solid var(--color-rule);border-radius:10px;margin-top:16px;overflow-wrap:anywhere; }
+.excess-request-list header { display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px; }
+.excess-stock-page p { font-size:13px;line-height:1.6;margin:8px 0; }
+.excess-stock-page .button { white-space:normal;min-height:44px;font-size:13px; }
+@media(max-width:700px) { .excess-batch-list > div { align-items:flex-start; }.excess-batch-list .button { flex:0 0 108px;padding:8px; }.excess-stock-page .surface-panel { padding:14px; } }
+.stock-primary-actions { display:flex;flex-wrap:wrap;gap:8px; }
+.stock-primary-actions .button { min-height:40px;padding:8px 16px;font-size:13px; }
+.stock-task-tabs { display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--color-rule); }
+.stock-task-tabs a { display:flex;align-items:center;gap:8px;padding:10px 12px;min-height:40px;color:var(--color-ink-2);font-size:13px;border-bottom:3px solid transparent; }
+.stock-task-tabs a[aria-current=page] { color:var(--color-ink);background:var(--color-cotton);border-bottom-color:var(--color-accent); }
+.stock-task-tabs a:focus-visible { outline:2px solid var(--color-focus);outline-offset:-2px; }
+.stock-row-actions { display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px; }
+.starting-balance-panel .panel-heading { gap:12px;flex-wrap:wrap; }
+.starting-balance-panel .section-note { display:block;font-size:13px;line-height:1.5;margin:8px 0 16px; }
+.starting-balance-context { display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,.65fr) minmax(0,1.3fr);gap:16px;margin-bottom:16px; }
+.starting-balance-toolbar { display:flex;align-items:end;flex-wrap:wrap;gap:12px;margin-bottom:12px; }
+.starting-balance-toolbar > .field { flex:1 1 240px; }
+.starting-balance-toolbar .form-actions { display:flex;flex-wrap:wrap;gap:8px;margin:0; }
+.starting-balance-panel .field { min-width:0;margin:0; }
+.starting-balance-panel .field > label { font-size:13px;line-height:1.5; }
+.starting-balance-panel .field input { min-width:0;width:100%;min-height:42px;font-size:14px; }
+.starting-balance-panel .button { font-size:13px;min-height:40px; }
+.starting-balance-panel .empty-state { padding:20px;text-align:left; }
+.starting-balance-panel .empty-state h2 { font-size:15px; }
+.starting-balance-panel .empty-state p { margin:8px 0 0;font-size:13px; }
+.starting-balance-panel .procurement-import { margin-top:16px;padding-top:16px;gap:12px; }
+@media(max-width:700px) {
+ .stock-primary-actions .button { min-height:44px;flex:1 1 140px;white-space:normal; }
+ .stock-task-tabs { display:grid;grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .stock-task-tabs a { min-height:44px;font-size:13px;padding:8px; }
+ .starting-balance-context { grid-template-columns:minmax(0,1fr);gap:12px; }
+ .starting-balance-panel .field input { min-height:44px;font-size:16px; }
+ .starting-balance-toolbar .form-actions { width:100%; }
+ .starting-balance-toolbar .button { min-height:44px;white-space:normal; }
+}
+.dispensary-section-heading { margin-bottom:14px;gap:14px; }
+.dispensary-workspace .stock-workspace { gap:12px; }
+.stock-workspace-intro { margin-bottom:0;gap:12px; }
+.stock-metrics { gap:10px;margin-block:0; }
+.dispensary-workspace .stock-metrics > button { display:grid;grid-template-columns:18px minmax(0,1fr) auto;align-items:center;gap:8px;padding:12px;min-width:0;text-align:left; }
+.dispensary-workspace .stock-metrics > button > svg { grid-column:1;grid-row:1; }
+.dispensary-workspace .stock-metrics > button > span { grid-column:2;grid-row:1; }
+.dispensary-workspace .stock-metrics > button > strong { grid-column:3;grid-row:1; }
+.stock-metrics > button > strong { font-size:23px;line-height:1.2; }
+.stock-metrics > button > span { font-size:12px;line-height:1.4;overflow-wrap:anywhere; }
+.stock-workspace .data-table-panel { padding:18px; }
+.stock-workspace .data-table-heading { margin-bottom:10px; }
+.stock-workspace .data-table-toolbar { margin-bottom:12px; }
+.record-dialog.stock-details-dialog { padding:20px;max-height:calc(100dvh - 24px); }
+.stock-details-dialog .record-dialog-heading { margin-bottom:12px;gap:12px; }
+.stock-details-dialog .record-dialog-heading h2 { font-size:19px;line-height:1.4;overflow-wrap:anywhere; }
+.stock-details-dialog .record-dialog-description { margin-top:4px;font-size:12px;color:var(--color-muted); }
+.stock-detail-balance { padding:10px 12px;margin-bottom:12px;gap:8px; }
+.stock-detail-tabs { gap:6px;margin-bottom:12px; }
+.stock-detail-tabs .button { min-height:40px;padding:8px 12px;font-size:13px; }
+.stock-batch-card { padding:12px; }
+.stock-batch-card header > div { min-width:0;overflow-wrap:anywhere; }
+.stock-batch-card dl { gap:10px 16px;margin-top:12px; }
+.stock-batch-card dt { margin-bottom:3px;font-size:12px; }
+.stock-batch-card dd { font-size:13px; }
+.stock-movement-list article { padding-block:10px; }
+.stock-details-dialog > .form-dialog-footer { position:sticky;bottom:-20px;background:var(--color-cotton);padding:12px 0;z-index:2; }
+.prescription-fill-dialog .record-dialog-heading { margin-bottom:12px; }
+.prescription-fill-dialog .prescription-fill-summary { margin-block:8px 10px; }
+.prescription-fill-dialog .section-note { margin-block:8px 12px;font-size:13px;line-height:1.5; }
+.prescription-fill-dialog form > .form-actions { position:sticky;bottom:-20px;z-index:3;padding:12px 0;background:var(--color-cotton);border-top:1px solid var(--color-rule);gap:8px;flex-wrap:wrap; }
+.prescription-fill-dialog .prescription-stock-summary { margin-block:6px; }
+.record-dialog.form-dialog.goods-receipt-dialog { width:min(1080px,calc(100vw - 24px)); }
+.goods-receipt-dialog .receipt-balance { display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--color-rule);border-radius:8px;background:var(--color-paper);font-size:13px; }
+.goods-receipt-dialog .receipt-reference { margin:10px 0;font-size:13px; }
+.goods-receipt-dialog .receipt-reference > summary { cursor:pointer;color:var(--color-muted);min-height:36px;display:flex;align-items:center; }
+.goods-receipt-dialog .section-note { margin:6px 0 12px;font-size:13px;line-height:1.5; }
+.goods-receipt-dialog .pharmacy-receipt-item { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 14px;margin-top:14px;padding-top:14px; }
+.goods-receipt-dialog .pharmacy-receipt-item > h3 { grid-column:1/4;margin:0;font-size:15px;line-height:1.5; }
+.goods-receipt-dialog .pharmacy-receipt-item > .section-note { grid-column:1/4;margin:0; }
+.goods-receipt-dialog .pharmacy-receipt-item > .field { grid-column:4;grid-row:1/3; }
+.goods-receipt-dialog .pharmacy-receipt-item > fieldset { grid-column:1/-1;margin:8px 0 0; }
+.goods-receipt-dialog .pharmacy-receipt-item .form-grid { grid-template-columns:repeat(4,minmax(0,1fr));gap:12px; }
+.goods-receipt-dialog .field { min-width:0;margin:0; }
+.goods-receipt-dialog .field > label { font-size:12px;line-height:1.5; }
+.goods-receipt-dialog input { min-width:0;width:100%;min-height:42px;font-size:14px; }
+.dispensary-compact-table td,.receipt-progress-table th { overflow-wrap:anywhere; }
+@media(max-width:700px) {
+ .dispensary-workspace .dispensary-section-heading { display:grid;grid-template-columns:minmax(0,1fr) minmax(170px,1fr);align-items:end;gap:12px; }
+ .dispensary-section-heading .ohc-page-header p { display:none; }
+ .dispensary-section-heading .ohc-page-header h1 { font-size:22px; }
+ .stock-workspace-intro p { font-size:12px;line-height:1.4; }
+ .stock-metrics > button { padding:10px;gap:6px; }
+ .stock-metrics > button > strong { font-size:20px; }
+ .stock-workspace .data-table-panel { padding:12px; }
+ .record-dialog.stock-details-dialog { padding:16px; }
+ .stock-details-dialog > .form-dialog-footer { bottom:-16px; }
+ .stock-detail-balance { flex-wrap:wrap; }
+ .stock-detail-balance span { width:auto;margin-left:auto; }
+ .stock-detail-tabs .button { min-height:44px;white-space:normal; }
+ .dispensary-workspace .stock-filter-bar { display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,.6fr);gap:10px; }
+ .stock-filter-bar .stock-search input { padding-left:38px; }
+ .stock-filter-bar .stock-search { width:100%;min-width:0; }
+ .stock-filter-bar .field { min-width:0; }
+ .stock-filter-bar input,.stock-filter-bar select { width:100%;min-width:0;font-size:16px; }
+ .goods-receipt-dialog .pharmacy-receipt-item { grid-template-columns:minmax(0,1fr) minmax(100px,.6fr);gap:8px 12px; }
+ .goods-receipt-dialog .pharmacy-receipt-item > h3 { grid-column:1; }
+ .goods-receipt-dialog .pharmacy-receipt-item > .section-note { grid-column:1; }
+ .goods-receipt-dialog .pharmacy-receipt-item > .field { grid-column:2; }
+ .goods-receipt-dialog .pharmacy-receipt-item .form-grid { grid-template-columns:minmax(0,1fr) minmax(156px,1fr); }
+ .goods-receipt-dialog input { font-size:16px;min-height:44px; }
+ .goods-receipt-dialog input[type=date] { padding-inline:6px; }
+ .prescription-fill-dialog .prescription-fill-summary p { font-size:14px;line-height:1.5; }
+ .prescription-fill-dialog form > .form-actions { display:grid;grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .prescription-fill-dialog form > .form-actions > .button { min-width:0;min-height:44px;white-space:normal;font-size:12px;padding:8px; }
+ .prescription-fill-dialog form > .form-actions > .button:first-child { grid-column:1/-1;font-size:14px; }
+ .table-scroll .dispensary-compact-table,.table-scroll .receipt-progress-table { width:100%;min-width:0;table-layout:fixed; }
+ .dispensary-compact-table thead,.receipt-progress-table thead { position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden; }
+ .dispensary-compact-table tbody,.receipt-progress-table tbody { display:block; }
+ .dispensary-compact-table tbody tr { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:12px 0;border-bottom:1px solid var(--color-rule); }
+ .dispensary-compact-table td { display:block;min-width:0;padding:6px 8px;border:0;white-space:normal; }
+ .dispensary-compact-table td:first-child { grid-column:1/-1; }
+ .dispensary-compact-table td::before { display:block;font-size:12px;color:var(--color-muted);margin-bottom:3px; }
+ .dispensing-stock-table td:nth-child(2)::before,.dispensing-selected-table td:nth-child(2)::before { content:'Batch'; }
+ .dispensing-stock-table td:nth-child(3)::before,.dispensing-selected-table td:nth-child(3)::before { content:'Brand'; }
+ .dispensing-stock-table td:nth-child(4)::before,.dispensing-selected-table td:nth-child(4)::before { content:'Available'; }
+ .dispensing-stock-table td:nth-child(5)::before { content:'Cost / unit'; }
+ .dispensing-stock-table td:nth-child(6)::before,.dispensing-selected-table td:nth-child(5)::before { content:'Expiry'; }
+ .dispensing-selected-table td:nth-child(6)::before { content:'Give now'; }
+ .dispensary-compact-table td:last-child { grid-column:1/-1; }
+ .dispensary-compact-table input { width:100%;min-width:0;font-size:16px; }
+ .dispensary-compact-table .button { min-height:44px;white-space:normal; }
+ .receipt-progress-table tbody tr { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:10px 0;border-bottom:1px solid var(--color-rule); }
+ .receipt-progress-table th[scope=row] { grid-column:1/-1;display:block;padding:6px 8px;border:0;background:transparent;text-align:left; }
+ .receipt-progress-table td { display:block;padding:6px 8px;border:0;text-align:left; }
+ .receipt-progress-table td::before { display:block;font-size:12px;color:var(--color-muted);margin-bottom:3px; }
+ .receipt-progress-table td:nth-child(2)::before { content:'Ordered'; }
+ .receipt-progress-table td:nth-child(3)::before { content:'Received'; }
+ .receipt-progress-table td:nth-child(4)::before { content:'Pending'; }
+}
+@media(max-width:360px) {
+ .dispensary-workspace .dispensary-section-heading { grid-template-columns:minmax(0,1fr);gap:8px; }
+ .dispensary-workspace .stock-filter-bar { grid-template-columns:minmax(0,1fr); }
+ .goods-receipt-dialog .pharmacy-receipt-item .form-grid { grid-template-columns:minmax(0,1fr); }
+}

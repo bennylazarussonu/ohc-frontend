@@ -1,0 +1,57 @@
+/* ITROSH medical review: compact evidence above editable assessment, fixed actions. */
+.record-dialog.compact-medical-report { width:min(1280px,calc(100vw - 32px)); max-height:calc(100dvh - 32px); padding:0; overflow:hidden; }
+.record-dialog.compact-medical-report[open] { display:flex; flex-direction:column; }
+.compact-medical-report > .record-dialog-heading { flex:none; align-items:center; gap:12px; margin:0; padding:12px 20px; border-bottom:1px solid var(--color-rule); }
+.compact-medical-report > .record-dialog-heading h2 { margin:0; font-size:20px; }
+.compact-medical-report .medical-report-form { display:flex; flex-direction:column; min-height:0; margin:0; }
+.compact-medical-report .medical-report-body { min-height:0; overflow:auto; padding:12px 20px; }
+.compact-medical-report .medical-report-worker { display:flex; flex-wrap:wrap; gap:4px 12px; align-items:baseline; margin:0 0 8px; font-size:15px; }
+.medical-report-worker > span { color:var(--color-muted); font-size:13px; }
+.compact-medical-report .medical-report-meta { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px 16px; padding:8px 0 12px; margin:0; border-bottom:1px solid var(--color-rule); }
+.medical-report-meta > div,.medical-report-readings > div { min-width:0; }
+.medical-report-meta dt,.medical-report-readings dt { color:var(--color-muted); font-size:12px; line-height:1.4; }
+.medical-report-meta dd,.medical-report-readings dd { margin:4px 0 0; font-size:14px; line-height:1.45; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.compact-medical-report .medical-report-measurements { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:8px 0; }
+.medical-report-measurements > details { min-width:0; margin:0; padding:0; border:1px solid var(--color-rule); border-radius:6px; }
+.medical-report-measurements summary { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:40px; padding:8px 12px; color:var(--color-ink); font-size:14px; cursor:pointer; }
+.medical-report-measurements summary::after { content:'+'; color:var(--color-muted); font-size:16px; }
+.medical-report-measurements details[open] > summary::after { content:'−'; }
+.medical-report-measurements summary strong { margin-right:auto; font-weight:500; }
+.medical-report-edit-station { flex:none; min-height:30px; padding:4px 10px; font-size:12px; }
+.medical-report-readings { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px 12px; margin:0; padding:4px 12px 12px; }
+.medical-report-reading-note { grid-column:1/-1; }
+.compact-medical-report .medical-report-identity { margin:8px 0 12px; padding:0; }
+.compact-medical-report .medical-report-identity > summary { min-height:40px; padding:8px 12px; }
+.compact-medical-report .medical-report-identity > .form-grid { padding:8px 12px 12px; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.compact-medical-report .medical-report-pending { margin:12px 0; padding:12px; font-size:14px; background:var(--color-paper-2); border-radius:4px; }
+.compact-medical-report .worker-fieldset { margin:0; padding:0; }
+.compact-medical-report .exam-wording-toolbar { gap:8px 16px; margin:8px 0 12px; }
+.compact-medical-report .exam-wording-toolbar .section-note { margin:4px 0 0; }
+.compact-medical-report .preemployment-findings > .form-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.compact-medical-report .exam-wording-field:has(textarea[name="reason_for_certificate_refusal"]) { grid-column:span 2; }
+.compact-medical-report .field label { font-size:12px; }
+.compact-medical-report .exam-wording-field textarea { min-height:64px; max-height:160px; field-sizing:content; padding:8px; font-size:14px; line-height:1.45; }
+.compact-medical-report .exam-wording-field-actions { min-height:32px; gap:8px; margin-top:0; }
+.compact-medical-report .exam-wording-toolbar-actions .button { min-height:36px; font-size:13px; padding:8px 12px; }
+.compact-medical-report .medical-report-footer { flex:none; padding:8px 20px 12px; border-top:1px solid var(--color-rule); background:var(--color-cotton); }
+.compact-medical-report .medical-report-footer .clinical-review-check { margin:0 0 8px; font-size:13px; line-height:1.5; }
+.compact-medical-report .medical-report-footer .section-note { margin:4px 0 8px; }
+.compact-medical-report .medical-report-actions { display:flex; gap:8px; justify-content:flex-end; margin:8px 0 0; }
+.compact-medical-report .medical-report-footer .button { min-height:40px; padding:8px 16px; }
+.compact-medical-report .medical-report-footer .notice { margin:8px 0; padding:8px 12px; font-size:13px; }
+@media(max-width:1050px) {
+  .compact-medical-report .preemployment-findings > .form-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .compact-medical-report .exam-wording-field:has(textarea[name="reason_for_certificate_refusal"]) { grid-column:auto; }
+}
+@media(max-width:650px) {
+  .record-dialog.compact-medical-report { width:calc(100vw - 16px); max-height:calc(100dvh - 16px); }
+  .compact-medical-report > .record-dialog-heading { padding:12px; }
+  .compact-medical-report .medical-report-body { padding:12px; }
+  .compact-medical-report .medical-report-meta { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 12px; }
+  .compact-medical-report .medical-report-measurements { grid-template-columns:minmax(0,1fr); gap:8px; }
+  .medical-report-readings { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .compact-medical-report .preemployment-findings > .form-grid,.compact-medical-report .medical-report-identity > .form-grid { grid-template-columns:minmax(0,1fr); }
+  .compact-medical-report .field input,.compact-medical-report .field select,.compact-medical-report .exam-wording-field textarea { font-size:16px; }
+  .compact-medical-report .medical-report-footer { padding:8px 12px 12px; }
+  .compact-medical-report .medical-report-actions .button { flex:1; min-height:44px; }
+}

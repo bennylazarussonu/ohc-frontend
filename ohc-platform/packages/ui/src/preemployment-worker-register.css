@@ -1,0 +1,53 @@
+/* Same register rhythm as Workers; selection remains a clinical action. */
+.app-layout .content .surface-panel.preemp-worker-register-shell { padding:0;border:0;background:transparent;box-shadow:none; }
+.preemp-worker-register .preemp-register-heading { display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px;font-size:12px;color:var(--color-muted); }
+.preemp-worker-register .preemp-register-heading .button { min-height:32px;padding:4px 8px;font-size:13px; }
+.preemp-worker-register .worker-register-search > div { position:relative; }
+.preemp-worker-register .worker-register-search > div > svg { position:absolute; }
+.preemp-worker-register .worker-register-filters { display:grid;align-items:end; }
+.preemp-worker-register .worker-register-filters label { display:grid;min-width:0; }
+.preemp-worker-register .worker-register-filters :is(input,select) { width:100%;min-width:0; }
+.preemp-worker-register .preemp-register-table .preemp-worker-name { justify-content:flex-start;text-align:left;padding:0;min-height:24px;color:var(--color-ink);font-size:14px; }
+.preemp-worker-register .preemp-worker-validity { display:none; }
+.preemp-worker-register .worker-register-table .worker-mobile-details { display:inline-flex; }
+.preemp-worker-register .preemp-register-table .worker-register-cell-action { width:15%; }
+.preemp-worker-register .preemp-register-table .worker-register-cell-id { width:4%; }
+.preemp-worker-register .preemp-register-table .worker-register-cell-employee { width:9%; }
+.preemp-worker-register .preemp-register-table .worker-register-cell-father { width:12%; }
+.preemp-worker-register .preemp-register-table .worker-register-cell-dob { width:10%;white-space:nowrap; }
+.preemp-worker-register .preemp-register-table .worker-register-cell-weight { width:7%;white-space:nowrap; }
+.preemp-worker-register .preemp-register-table .worker-register-cell-phone { white-space:nowrap; }
+.preemp-worker-register .workers-register-view .preemp-register-table .worker-register-row-actions > .button.button { white-space:nowrap;flex-shrink:0; }
+.preemp-worker-register .preemp-register-table tbody tr:has([aria-expanded='true']) .preemp-worker-validity { display:flex;flex-wrap:wrap;gap:4px 8px;border-top:1px solid var(--color-rule);margin-top:8px;padding-top:8px;font-size:12px; }
+.preemp-worker-register .preemp-worker-validity > span { width:100%; }
+@container worker-register (max-width:800px) {
+ .preemp-worker-register .preemp-register-heading .button { min-height:44px;font-size:12px; }
+ .preemp-worker-register .preemp-register-table .worker-register-cell-action { width:auto; }
+}
+@container worker-register (max-width:1000px) {
+ .preemp-worker-register .data-table-scroll { border:0;background:transparent;overflow:visible; }
+ .preemp-worker-register .preemp-register-table,.preemp-worker-register .preemp-register-table tbody { display:block; }
+ .preemp-worker-register .preemp-register-table thead { position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%); }
+ .preemp-worker-register .preemp-register-table tbody { display:grid;gap:8px; }
+ .preemp-worker-register .preemp-register-table tbody tr { display:grid;grid-template-columns:64px repeat(2,minmax(0,1fr));border:1px solid var(--color-rule);border-radius:6px;background:var(--color-cotton);overflow:hidden; }
+ .app-layout .preemp-worker-register .preemp-register-table tbody td { display:block;width:auto;min-width:0;padding:8px;border:0; }
+ .app-layout .preemp-worker-register .preemp-register-table tbody td:not(:last-child) { border-right:0; }
+ .preemp-worker-register .preemp-register-table tbody td[data-label]::before { content:attr(data-label);display:block;color:var(--color-muted);font-size:12px;line-height:16px;margin-bottom:4px; }
+ .preemp-worker-register .preemp-register-table .worker-register-cell-id { grid-column:1;grid-row:1/3; }
+ .preemp-worker-register .preemp-register-table .worker-register-cell-name { grid-column:2/-1;grid-row:1; }
+ .preemp-worker-register .preemp-register-table tbody td.worker-register-cell-name::before { display:none; }
+ .preemp-worker-register .preemp-register-table .worker-register-cell-employee { grid-column:2;grid-row:2; }
+ .preemp-worker-register .preemp-register-table .worker-register-cell-phone { grid-column:3;grid-row:2; }
+ .preemp-worker-register .preemp-register-table .worker-register-cell-action { grid-column:1/-1;grid-row:3;border-top:1px solid var(--color-rule); }
+ .preemp-worker-register .preemp-register-table tbody td.worker-register-cell-action::before { display:none; }
+ .preemp-worker-register .worker-register-row-actions { justify-content:space-between; }
+ .preemp-worker-register .preemp-register-table .button.button { min-height:44px; }
+ .app-layout .preemp-worker-register .preemp-register-table tbody td.worker-register-extra { display:none; }
+ .app-layout .preemp-worker-register .preemp-register-table tbody tr:has([aria-expanded='true']) td.worker-register-extra { display:block;border-top:1px solid var(--color-rule); }
+ .preemp-worker-register .preemp-register-table .worker-register-cell-father { grid-column:1/-1;grid-row:4; }
+ .preemp-worker-register .preemp-register-table .worker-register-cell-aadhaar { grid-column:1/-1;grid-row:5; }
+ .preemp-worker-register .preemp-register-table .worker-register-cell-gender { grid-column:1;grid-row:6; }
+ .preemp-worker-register .preemp-register-table .worker-register-cell-dob { grid-column:2;grid-row:6; }
+ .preemp-worker-register .preemp-register-table .worker-register-cell-weight { grid-column:3;grid-row:6; }
+ .preemp-worker-register .data-table-scroll-hint { display:none; }
+}

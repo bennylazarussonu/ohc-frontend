@@ -1,0 +1,170 @@
+/* ITROSH First Aid Boxes: compact register beside the selected box. */
+.fab-workspace { min-width: 0; }
+.fab-layout { display: grid; grid-template-columns: 264px minmax(0, 1fr); gap: 16px; align-items: start; }
+.fab-workspace .surface-panel { border-radius: 6px; padding: 16px; margin-bottom: 16px; box-shadow: none; }
+.fab-workspace .panel-heading { gap: 12px; margin-bottom: 12px; align-items: flex-start; }
+.fab-workspace .panel-heading h2 { font-size: 18px; font-weight: 600; line-height: 1.4; margin: 4px 0; }
+.fab-box-picker, .fab-box-detail { min-width: 0; }
+.fab-box-register .panel-heading { align-items: center; }
+.fab-box-register .panel-heading > .button { padding-inline: 12px; }
+.fab-register-count { color: #596879; font-size: 12px; margin: 0 0 8px; }
+.fab-box-list { display: grid; gap: 4px; }
+.fab-workspace .fab-box-row.button { display: grid; width: 100%; min-width: 0; height: auto; min-height: 72px; justify-content: stretch; justify-items: start; gap: 2px; padding: 12px; border: 1px solid transparent; border-left: 3px solid transparent; border-radius: 4px; background: #FFF; color: #172534; text-align: left; white-space: normal; }
+.fab-workspace .fab-box-row.button[aria-pressed="true"] { border-color: #DCE2E9; border-left-color: #1554C0; background: #E8EFF9; }
+.fab-workspace .fab-box-row.button:hover { background: #F7F8FA; }
+.fab-box-row strong { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.fab-box-row span, .fab-box-row small { color: #596879; font-size: 12px; line-height: 1.5; font-weight: 400; overflow-wrap: anywhere; }
+.fab-workspace .pagination { gap: 8px; flex-wrap: wrap; font-size: 12px; margin-top: 12px; }
+.fab-workspace .pagination .button { padding: 8px; min-width: 0; }
+.fab-detail-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.fab-box-context { display: flex; gap: 4px 16px; align-items: center; flex-wrap: wrap; color: #596879; font-size: 13px; padding-bottom: 8px; border-bottom: 1px solid #DCE2E9; }
+.fab-workspace .fab-box-context .button { padding: 4px 8px; min-height: 40px; font-size: 13px; }
+.fab-box-context strong { color: #172534; font-weight: 500; }
+.fab-detail-panel > details { margin: 8px 0; font-size: 13px; }
+.fab-detail-panel > details summary { color: #1554C0; cursor: pointer; }
+.fab-view-switch { display: flex; gap: 4px; padding: 8px 0; margin-top: 4px; border-bottom: 1px solid #DCE2E9; }
+.fab-view-switch .button { min-height: 40px; border-radius: 4px; padding: 8px 16px; }
+.fab-workspace .fab-view-switch .button[aria-pressed="true"] { background: #E8EFF9; color: #0A1F44; border-color: #DCE2E9; }
+.fab-stock-note { color: #596879; font-size: 13px; margin: 12px 0; }
+.fab-edit-help { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:12px; margin:12px 0; background:#E8EFF9; border:1px solid #DCE2E9; border-radius:4px; font-size:13px; }
+.fab-box-register > .field { margin-bottom:12px; }
+.fab-box-context a { color:#1554C0; font-variant-numeric:tabular-nums; }
+.fab-handover { padding:12px 0; border-bottom:1px solid #DCE2E9; font-size:14px; }
+.fab-handover-meta { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:12px; color:#596879; }
+.fab-handover-contacts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin:12px 0; }
+.fab-handover-contacts > div { display:grid; gap:4px; overflow-wrap:anywhere; }
+.fab-handover-contacts span, .fab-handover small { color:#596879; font-size:12px; }
+.fab-handover p { margin:8px 0; overflow-wrap:anywhere; }
+.fab-handover strong { font-weight:600; }
+@media(max-width:480px) { .fab-handover-contacts { grid-template-columns:1fr; gap:12px; } }
+.fab-stock-view .section-heading { margin: 12px 0; align-items: center; gap: 8px; }
+.fab-stock-view h3 small { margin-left: 8px; color: #596879; font-size: 12px; font-weight: 400; }
+.fab-workspace .fab-inventory-table.fab-readonly { min-width: 400px; }
+.fab-stock-view h3 { font-size: 16px; font-weight: 600; margin: 0; }
+.fab-workspace .form-actions { gap: 8px; }
+.fab-stock-view .section-heading .button { padding: 8px 12px; }
+.fab-workspace .fab-inventory-table { min-width: 680px; width: 100%; }
+.fab-workspace .fab-inventory-table th, .fab-workspace .fab-inventory-table td { padding: 8px; font-size: 13px; }
+.fab-workspace .fab-inventory-table td:first-child { min-width: 160px; width: 26%; }
+.fab-workspace .fab-inventory-table td:first-child .button { text-align: left; white-space: normal; padding: 4px 0; min-width: 0; min-height: 40px; justify-content: flex-start; }
+.fab-workspace .fab-inventory-table input { width: 80px; min-width: 64px; min-height: 40px; padding: 8px; }
+.fab-workspace .fab-inventory-table td[data-label="In box"], .fab-workspace .fab-inventory-table td[data-label="Target"] { font-variant-numeric: tabular-nums; font-weight: 500; }
+.fab-stock-view .table-hint { display: none; }
+.fab-workspace .fab-stock-view .table-scroll { padding: 0; border-radius: 4px; }
+.fab-stock-view .worker-fieldset { padding: 0; margin: 0; border: 0; }
+.fab-stock-view .section-note { margin: 8px 0; font-size: 12px; line-height: 1.5; }
+.fab-box-actions { position: relative; font-size: 13px; }
+.fab-box-actions > summary { display: flex; align-items: center; min-height: 40px; padding: 8px 12px; border: 1px solid #DCE2E9; border-radius: 5px; color: #172534; cursor: pointer; list-style: none; }
+.fab-box-actions > summary > svg { margin-left: 8px; }
+.fab-box-actions > div { position: absolute; right: 0; top: calc(100% + 4px); z-index: 15; display: grid; gap: 4px; min-width: 200px; padding: 8px; border: 1px solid #DCE2E9; border-radius: 6px; background: #FFF; box-shadow: 0 4px 12px #0A1F4414; }
+.fab-box-actions:not([open]) > div { display: none; }
+.fab-box-actions .button { text-align: left; justify-content: flex-start; min-height: 40px; }
+.fab-box-actions .fab-delete-box { color: #B42335; }
+.fab-review-panel { margin: 0 0 12px; }
+.fab-review-toolbar { display: flex; align-items: center; gap: 8px; min-height: 40px; }
+.fab-review-toolbar .button { min-height: 40px; padding: 8px 12px; }
+.fab-review-toolbar span { font-size: 12px; }
+.fab-pending-count { color: #8A560C; background: #FFF2DB; padding: 2px 8px; border-radius: 4px; margin-left: 8px; }
+.fab-quiet-count { color: #596879; margin-left: 8px; }
+.fab-review-content { margin-top: 12px; padding: 12px; border: 1px solid #DCE2E9; border-radius: 6px; background: #FFF; }
+.fab-workspace > .notice { padding: 8px 12px; margin-bottom: 12px; border-radius: 5px; font-size: 13px; }
+.fab-select-prompt { min-height: 160px; color: #596879; }
+.fab-select-prompt p { font-size: 14px; margin: 8px 0; }
+.fab-workspace .fab-all-boxes { display: none; }
+.fab-box-detail > .fab-replenishment-anchor { scroll-margin-top: 136px; }
+.fab-template-editor { border-top: 1px solid #DCE2E9; margin: 16px 0; padding-top: 12px; min-width: 0; }
+.record-dialog.fab-box-dialog { width: min(900px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 24px; border-radius: 6px; }
+.fab-box-dialog .fab-template-editor .section-note { margin: 8px 0; }
+.fab-box-dialog .fab-template-lines { margin-top: 8px; }
+.fab-template-editor .section-heading { gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
+.fab-template-editor h3 { font-size: 16px; margin: 0; }
+.fab-template-editor h3 small { color: #596879; font-size: 12px; font-weight: 400; margin-left: 8px; }
+.fab-template-line { display: grid; grid-template-columns: minmax(0,1fr) 112px 40px; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid #DCE2E9; }
+.fab-template-line > span { overflow-wrap: anywhere; font-size: 14px; }
+.fab-template-line label > span { display: block; font-size: 12px; color: #596879; margin-bottom: 4px; }
+.fab-template-line input { width: 100%; min-height: 40px; }
+.fab-template-missing { margin: 8px 0; font-size: 13px; color: #596879; }
+.fab-template-missing summary { cursor: pointer; }
+.fab-opening-fields { margin: 12px 0; }
+.fab-opening-fields > .section-heading { margin: 12px 0 8px; align-items: flex-start; }
+.fab-opening-fields h3 { font-size: 16px; margin: 0; }
+.fab-opening-fields .section-note { margin: 4px 0; }
+.fab-opening-count { display: grid; grid-template-columns: minmax(0,1fr) 112px; gap: 16px; align-items: center; }
+.fab-opening-count strong { display: block; font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
+.fab-opening-count > div > span { display: block; font-size: 12px; color: #596879; margin-top: 4px; }
+.fab-opening-line { padding: 8px 0; border-bottom: 1px solid #DCE2E9; }
+.fab-opening-details { grid-column: 1/-1; font-size: 12px; margin: 4px 0; }
+.fab-opening-details summary { color: #1554C0; cursor: pointer; }
+.fab-opening-details .form-grid { margin-top: 8px; gap: 12px; }
+.fab-opening-fields > .field:last-child { margin-top: 16px; }
+.fab-template-with-opening { grid-template-columns: minmax(0,1fr) 112px 112px 40px; }
+@media(max-width:1100px) {
+  .fab-layout { grid-template-columns: minmax(0,1fr); }
+  .fab-workspace[data-selected="true"][data-picker-open="false"] .fab-box-picker { display: none; }
+  .fab-workspace[data-picker-open="true"] .fab-box-detail { display: none; }
+  .fab-workspace .fab-all-boxes { display: inline-flex; margin-bottom: 8px; }
+}
+@media(max-width:760px) {
+  .record-dialog.fab-box-dialog { padding: 16px; }
+  .fab-template-line { grid-template-columns: minmax(0,1fr) 88px 40px; gap: 8px; }
+  .fab-template-line.fab-template-with-opening { grid-template-columns: minmax(0,1fr) minmax(0,1fr) 40px; }
+  .fab-template-with-opening > span { grid-column: 1/-1; }
+  .fab-opening-fields > .section-heading { flex-wrap: wrap; gap: 8px; }
+  .fab-opening-count { grid-template-columns: minmax(0,1fr) 100px; gap: 12px; }
+  .fab-workspace .surface-panel { padding: 12px; }
+  .fab-detail-panel > .panel-heading { flex-direction: column; }
+  .fab-detail-actions { width: 100%; }
+  .fab-detail-actions > .button { flex: 1; }
+  .fab-review-toolbar { flex-wrap: wrap; }
+  .fab-review-toolbar .button { min-height: 44px; }
+  .fab-box-context { gap: 4px 12px; }
+  .fab-stock-view .section-heading { flex-wrap: wrap; }
+  .fab-workspace .fab-inventory-table, .fab-workspace .fab-inventory-table.fab-readonly { display: block; min-width: 0; }
+  .fab-inventory-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .fab-inventory-table tbody { display: block; }
+  .fab-workspace .fab-inventory-table tbody tr { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px 12px; padding: 12px 0; border-bottom: 1px solid #DCE2E9; }
+  .fab-workspace .fab-inventory-table tbody td { display: block; position: static; min-width: 0; width: auto; height: auto; padding: 0; border: 0; box-shadow: none; white-space: normal; background: transparent; }
+  .fab-inventory-table td::before { display: block; content: attr(data-label); color: #596879; font-size: 12px; line-height: 1.5; margin-bottom: 4px; }
+  .fab-workspace .fab-inventory-table td:first-child { grid-column: 1/-1; min-width: 0; width: auto; }
+  .fab-inventory-table td:first-child::before { display: none; }
+  .fab-workspace .fab-inventory-table input { width: 100%; min-height: 44px; }
+}
+
+/* First Aid Box dialogs share the compact clinical form geometry. */
+.fab-workspace .record-dialog { width:min(1120px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 32px);margin:16px auto auto;padding:16px 20px;border-radius:6px; }
+.fab-workspace .record-dialog .record-dialog-heading { margin-bottom:12px; }
+.fab-workspace .record-dialog h2 { font-size:20px;margin:0; }
+.fab-workspace .record-dialog .worker-fieldset { margin:0;padding:0;border:0; }
+.fab-workspace .record-dialog .section-note { margin:4px 0 8px;font-size:12px; }
+.fab-workspace .record-dialog .field { gap:4px;margin:0;min-width:0; }
+.fab-workspace .record-dialog .field input,.fab-workspace .record-dialog .field select { min-height:40px;height:40px; }
+.fab-workspace .record-dialog .field textarea { min-height:64px; }
+.fab-workspace .fab-box-fields { grid-template-columns:repeat(4,minmax(0,1fr));gap:12px; }
+.fab-workspace .fab-box-dialog .fab-template-lines { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px; }
+.fab-workspace .fab-box-dialog .fab-template-line { gap:8px;grid-template-columns:minmax(0,1fr) 88px 32px; }
+.fab-workspace .fab-box-dialog .fab-template-with-opening { grid-template-columns:minmax(0,1fr) 72px 72px 32px; }
+.fab-workspace .fab-box-dialog .fab-template-editor { margin:12px 0;padding-top:8px; }
+.fab-workspace .fab-review-content { margin:0;padding:0;border:0; }
+.fab-workspace .fab-lifecycle-dialog { width:min(640px,calc(100vw - 32px)); }
+.fab-lifecycle-dialog p { font-size:13px;line-height:20px;margin:8px 0; }
+.fab-lifecycle-dialog .worker-actions { margin-top:12px; }
+.fab-archived-box .section-heading { align-items:flex-start;gap:12px; }
+.fab-archived-box h2 { font-size:18px;margin:0; }
+.fab-archived-box p { font-size:13px;margin:8px 0; }
+.fab-archived-box table { width:100%;font-size:13px; }
+.fab-archived-box :is(th,td) { padding:8px;border:1px solid #DCE2E9;text-align:left; }
+.fab-lifecycle-history > div { display:grid;gap:4px;padding:8px 0;border-bottom:1px solid #DCE2E9;font-size:13px;overflow-wrap:anywhere; }
+.fab-lifecycle-history span { color:#596879; }
+@media(max-width:760px) {
+ .fab-workspace .record-dialog { width:calc(100vw - 16px);max-height:calc(100dvh - 16px);margin:8px auto auto;padding:12px; }
+ .fab-workspace .fab-box-fields { grid-template-columns:repeat(2,minmax(0,1fr));gap:8px; }
+ .fab-workspace .fab-box-dialog .fab-template-lines { display:block; }
+ .fab-workspace .record-dialog .field input,.fab-workspace .record-dialog .field select { min-height:44px;height:44px;font-size:16px; }
+ .fab-workspace .record-dialog .button { min-height:44px; }
+ .fab-archived-box .section-heading { flex-wrap:wrap; }
+}
+@media(max-width:400px) { .fab-workspace .fab-box-fields { grid-template-columns:1fr; } }
+
+.fab-workspace .record-dialog .field:has(input[type="checkbox"]) { display:flex;flex-direction:row;align-items:center;gap:8px;min-height:32px; }
+.fab-workspace .record-dialog .field input[type="checkbox"] { order:-1;width:18px;height:18px;min-height:18px;padding:0;flex:none; }
+.fab-workspace .record-dialog .field:has(input[type="checkbox"]) label { font-size:13px;line-height:20px;cursor:pointer; }

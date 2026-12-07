@@ -1,0 +1,41 @@
+.dispensary-approvals { display: grid; gap: 8px; }
+.approval-summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; border: 1px solid #DCE2E9; border-radius: 6px; background: #E8EFF9; }
+.approval-summary > div { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 24px; }
+.approval-summary b { margin-left: 8px; }
+.dispensary-approvals .section-note { margin: 0; }
+.dispensary-approvals .data-table-panel { padding: 0; }
+.approval-grid { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.approval-grid th, .approval-grid td { padding: 7px 10px; border: 1px solid #DCE2E9; line-height: 20px; vertical-align: middle; overflow-wrap: anywhere; }
+.approval-grid small { display: block; color: #596879; font-size: 12px; }
+.approval-grid .approval-reference { width: 26%; }
+.approval-grid .approval-doctor { width: 21%; }
+.approval-grid .approval-date { width: 20%; }
+.approval-grid .approval-amount { width: 16%; }
+.approval-grid .approval-action { width: 17%; }
+.approval-grid .button { padding: 5px 10px; min-height: 36px; }
+.dispensary-workspace .ohc-section-link small[aria-label] { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 5px; background: #1554C0; color: #fff; border-radius: 4px; font-size: 12px; font-weight: 600; }
+.dispensary-workspace .ohc-section-link .ohc-section-amount { font-size: 12px; white-space: nowrap; }
+@media (max-width: 700px) {
+  .approval-summary { align-items: flex-start; }
+  .approval-summary > div { display: grid; gap: 4px; }
+  .approval-summary .button { min-height: 44px; padding: 6px 8px; }
+  .dispensary-approvals .table-scroll { overflow: visible; }
+  .approval-grid, .approval-grid tbody { display: block; min-width: 0; }
+  .approval-grid thead { display: none; }
+  .approval-grid tr { display: block; border: 1px solid #DCE2E9; border-radius: 6px; margin-bottom: 8px; background: #fff; }
+  .approval-grid td[class] { display: grid; grid-template-columns: 115px minmax(0, 1fr); gap: 4px 8px; width: auto; border: 0; padding: 6px 10px; }
+  .approval-grid td::before { content: attr(data-label); color: #596879; font-size: 12px; }
+  .approval-grid td small { grid-column: 2; }
+  .approval-grid .button { min-height: 44px; }
+}
+
+.dispensary-workspace[data-section="approvals"] .dispensary-section-heading { margin: 0 0 8px; padding: 0; }
+.dispensary-workspace[data-section="approvals"] .ohc-page-header { margin: 0; padding: 0; }
+.dispensary-workspace .dispensary-approvals .data-table-panel { padding: 0; }
+@media (max-width: 700px) {
+  .approval-summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 8px; }
+  .approval-summary > div { display: contents; }
+  .approval-summary > div > strong { grid-column: 1; grid-row: 1; align-self: center; }
+  .approval-summary > div > span { grid-column: 1 / -1; grid-row: 2; }
+  .approval-summary > .button { grid-column: 2; grid-row: 1; }
+}

@@ -1,0 +1,253 @@
+/* ITROSH Industrial Modernism. Brand direction supplied by the product owner.
+ * Craft review informed by Unslop, Damir Sokolovsky (CC BY 4.0).
+ * Shared presentation only: no workflow, record or permission changes. */
+@font-face { font-family:'IBM Plex Sans';font-style:normal;font-weight:400 600;font-display:swap;src:url('./assets/ibm-plex-sans/ibm-plex-sans-latin-400.woff2') format('woff2'); }
+body { font-family:var(--font-body);font-size:14px;font-variant-numeric:tabular-nums; }
+body h1,body h2,body h3 { font-weight:600;letter-spacing:0;line-height:1.35; }
+body h1,.app-layout .ohc-page-header h1,.app-layout .page-heading h1 { font-size:26px; }
+:root[data-theme] .app-layout .content h1 { font-size:26px;font-weight:600;letter-spacing:0; }
+body h2,.app-layout .panel-heading h2,.app-layout .ohc-section-header h2 { font-size:18px; }
+body h3 { font-size:16px; }
+.lucide { stroke-width:1.5; }
+.brand .itrosh-mark { width:32px;height:32px;flex:none; }
+.brand .brand-symbol { width:32px;min-width:32px;height:36px; }
+.brand .brand-copy { letter-spacing:0;line-height:1.2;min-width:0; }
+.brand .itrosh-wordmark { display:block;font-size:23px;letter-spacing:.015em;font-weight:600;line-height:1.15; }
+.brand .brand-subtitle { font-size:12px;line-height:1.4;margin-top:4px;white-space:nowrap; }
+.app-layout .context-symbol { width:32px;height:32px;border-radius:5px;background:var(--color-cotton);color:var(--color-accent); }
+.app-layout .context-symbol .itrosh-mark { width:24px;height:24px; }
+.app-layout .topbar,.app-layout .workspace-header { min-height:56px;padding:8px 24px;background:var(--color-cotton); }
+.app-layout .workspace-identity strong { font-size:13px;font-weight:600; }
+.app-layout .workspace-identity small,.app-layout .workspace-page > span { font-size:12px; }
+.app-layout .header-title { font-size:16px;line-height:1.3;font-weight:600; }
+.app-layout .header-actions { gap:12px; }
+.app-layout .workspace-search { min-height:40px;height:40px;border-radius:5px;background:var(--color-paper); }
+.app-layout .workspace-search input { min-height:38px;height:38px;font-size:14px; }
+.app-layout .header-actions .avatar { width:36px;height:36px;font-size:12px; }
+.app-layout .desktop-brand { min-height:76px;padding:16px 12px; }
+.app-layout .nav-group-label { padding:16px 20px 8px;font-size:12px;letter-spacing:0; }
+.app-layout .primary-navigation > a,.app-layout .sidebar-settings a,.app-layout .settings-nav-group a { min-height:40px;padding:8px 12px;margin:2px 8px;gap:12px;border-radius:5px;font-size:14px; }
+.app-layout .primary-navigation > a > svg,.app-layout .sidebar-settings a > svg,.app-layout .settings-nav-group a > svg { width:18px;height:18px; }
+.app-layout .primary-navigation a[aria-current='page'] { box-shadow:inset 3px 0 var(--brand-blue); }
+.app-layout .sidebar { border-right-color:var(--color-nav-rule); }
+.app-layout .sidebar-bottom { padding:12px;gap:8px; }
+.app-layout .sidebar-settings { margin-top:16px;padding-block:8px; }
+.app-layout .sidebar-account strong { font-size:12px; }
+.app-layout .sidebar-account span:not(.avatar),.app-layout .sidebar-account small { font-size:12px;line-height:1.4; }
+.app-layout .sidebar-account .avatar { width:32px;height:32px;font-size:12px;background:var(--color-sidebar-active); }
+.app-layout .content { padding:24px; }
+body :is(.app-layout,.login-page) .button.button,body .ohc-button,body .header-quick-actions > summary { border-radius:5px;min-height:40px;font-size:14px;font-weight:500;box-shadow:none; }
+body .button-primary { background:var(--color-selected);border-color:var(--color-selected);color:var(--color-selected-ink); }
+:root[data-theme] :is(.app-layout,.login-page) .button-primary,:root[data-theme] .doctor-dashboard .ohc-page-actions > a.button { background:var(--color-selected);border-color:var(--color-selected);color:var(--color-selected-ink); }
+:root[data-theme] :is(.app-layout,.login-page) .button-primary:hover:not(:disabled),:root[data-theme] .doctor-dashboard .ohc-page-actions > a.button:hover { background:#10459f;border-color:#10459f; }
+body .button-primary:hover:not(:disabled) { background:#10459f;border-color:#10459f; }
+body .button-icon { width:40px;min-width:40px;padding:8px; }
+body .collapse-navigation { min-width:24px;width:24px;min-height:32px;padding:4px; }
+body :is(input,select,textarea) { border-radius:5px;font-variant-numeric:tabular-nums; }
+body :is(input,select,textarea):focus-visible { outline:2px solid var(--color-focus);outline-offset:1px;box-shadow:none; }
+body :is(.field > label,.ohc-field-label,.text-field-label,.text-field > label) { font-size:12px;font-weight:500;line-height:1.5; }
+body :is(input:not([type=checkbox]):not([type=radio]),select) { min-height:40px; }
+body .field { gap:4px; }
+body :is(.surface-panel,.detail-section,.form-section,.editor,.organisation-summary,.ohc-surface,.ohc-section,.data-table-panel,.record-dialog,.doctor-metric,.doctor-dashboard-panel,.pharmacy-next-action,.request-invoice-record,.stock-batch-card,.excess-request-form,.excess-request-list article,.worker-context-card) { border-radius:6px;box-shadow:none; }
+body .app-layout .content :is(section,article,[class*='card'],[class*='panel'],[class*='context'],.supply-desk-summary > div,.stock-metrics > button) { border-radius:6px; }
+body :is(.record-dialog,.form-dialog) { box-shadow:0 16px 48px #0a1f4426; }
+body :is(.record-dialog.form-dialog,.record-dialog.opd-report-dialog,.record-dialog.opd-print-dialog) { border-radius:6px; }
+body :is(.record-dialog,.form-dialog)::backdrop { background:var(--color-backdrop);backdrop-filter:none; }
+body :is(.module-tabs,.clinical-module-tabs,.ohc-section-links,.detail-tabs,.stock-detail-tabs) :is(a,button) { border-radius:5px 5px 0 0;font-size:14px; }
+body .status { border-radius:4px;font-size:12px;font-weight:500; }
+body .status-info { background:var(--color-soft);color:var(--color-soft-ink); }
+body .clinical-state-attention { background:var(--color-warning-surface);color:var(--color-warning-ink); }
+body table :is(td,th) { font-variant-numeric:tabular-nums; }
+body .app-layout table td { font-size:14px;line-height:1.5; }
+body .app-layout table th { font-size:12px;font-weight:500;letter-spacing:0;text-transform:none; }
+body :is(.doctor-metric-value,.doctor-metric > strong,.clinical-total,.pharmacy-overview-stat > strong) { font-size:30px;font-weight:600;color:var(--color-ink); }
+body .doctor-dashboard .doctor-metric { border-radius:6px;box-shadow:none; }
+body .doctor-dashboard .doctor-metric > strong { font-size:30px;letter-spacing:0; }
+body .doctor-dashboard-panel { border-radius:6px; }
+body .doctor-dashboard .doctor-metric.is-attention { border-top-color:var(--color-accent); }
+body .doctor-dashboard .doctor-key-warning { background:var(--color-warning-ink); }
+body .capture-body-stage { background:var(--color-paper-2);color:var(--color-ink);border-radius:6px; }
+body .pharmacy-progress li.is-current > span { box-shadow:none; }
+body .appearance-preview { --preview-paper:#f7f8fa;--preview-surface:#ffffff;--preview-line:#dce2e9; }
+body .appearance-preview-dark { --preview-paper:#101b2a;--preview-surface:#172638;--preview-line:#34475e; }
+body .preview-sidebar { background:var(--brand-navy); }
+body .preview-sidebar i { background:#294163; }
+body .preview-sidebar i:nth-child(2),body .preview-header b { background:var(--brand-blue); }
+.login-page .login-visual { border-radius:6px;background:var(--brand-navy); }
+.login-page .login-visual-shade { background:#0a1f44ad; }
+.login-page .login-visual-rule { background:var(--brand-cyan);height:2px; }
+.login-page .login-visual-foot .itrosh-mark { width:20px;height:20px; }
+.login-page .login-visual-label { letter-spacing:0;font-size:12px; }
+.login-page .login-visual-copy h2 { font-size:36px;line-height:1.25;font-weight:500; }
+.login-page .login-eyebrow { font-size:12px;letter-spacing:0; }
+.login-page .login-form h1 { font-size:26px;letter-spacing:0; }
+.login-page .login-controls > .button { min-height:44px; }
+.login-page .login-audience { border-radius:4px;font-size:12px; }
+.login-page .login-footer { font-size:12px; }
+.app-layout .app-footer { font-size:12px; }
+@media(min-width:60.001rem) {
+ .app-layout:not(.sidebar-compact) { grid-template-columns:224px minmax(0,1fr); }
+ .app-layout .workspace-header { height:56px; }
+}
+@media(max-width:60rem) {
+ .app-layout .mobile-bar { min-height:56px;padding:8px 16px;background:var(--color-cotton); }
+ .app-layout .mobile-bar .brand .brand-subtitle { display:none; }
+ .app-layout .mobile-bar .brand .itrosh-wordmark { font-size:21px; }
+ .app-layout .workspace-header { padding:8px 16px; }
+ .app-layout .sidebar { width:224px; }
+}
+@media(max-width:700px) {
+ .app-layout .content { padding:16px; }
+ body :is(.app-layout,.login-page) .button.button,body .ohc-button { min-height:44px; }
+ body :is(input:not([type=checkbox]):not([type=radio]),select,textarea) { font-size:16px; }
+ .app-layout .header-actions .button-icon { min-width:36px;width:36px;min-height:36px; }
+ .app-layout .workspace-identity strong { font-size:13px; }
+}
+.workspace-header .header-quick-actions summary .header-settings-label { display:inline; }
+@media(max-width:1023px) { .workspace-header .header-quick-actions summary .header-settings-label { display:none; } }
+@media print { body { font-family:var(--font-body);color:#172534;background:#fff; } }
+
+/* Worker search shares the same visible grid as examination records. */
+.clinical-worker-grid { min-width:0;border:1px solid var(--color-rule);border-radius:6px;overflow:hidden; }
+.clinical-worker-table { width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed; }
+.app-layout .content .clinical-worker-table :is(th,td) { min-width:0;height:auto;padding:8px 12px;text-align:left;vertical-align:middle;line-height:20px;overflow-wrap:anywhere;border:0;border-bottom:1px solid var(--color-rule); }
+.app-layout .content .clinical-worker-table :is(th,td):not(:last-child) { border-right:1px solid var(--color-rule); }
+.app-layout .content .clinical-worker-table th { background:var(--color-settings-active);font-size:12px;font-weight:500;white-space:normal; }
+.clinical-worker-table th:nth-child(1) { width:10%; }
+.clinical-worker-table th:nth-child(2) { width:26%; }
+.clinical-worker-table th:nth-child(3) { width:24%; }
+.clinical-worker-table th:nth-child(4) { width:15%; }
+.clinical-worker-table th:nth-child(5) { width:13%; }
+.clinical-worker-table th:nth-child(6) { width:12%; }
+.app-layout .content .clinical-worker-table tbody tr:last-child td { border-bottom:0; }
+.clinical-worker-table tbody tr:hover { background:var(--color-paper); }
+.clinical-worker-table tbody tr:focus-within { background:var(--color-soft); }
+.clinical-worker-table .picker-cell-action .button { width:100%;white-space:normal; }
+.clinical-blood-actions { display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px; }
+.app-layout .content .clinical-blood-table :is(th,td):not(:last-child) { border-right:1px solid var(--color-rule); }
+.clinical-blood-table .clinical-cell-id { width:56px; }
+.clinical-blood-table .clinical-cell-action { width:300px; }
+.clinical-blood-table .clinical-cell-candidate { min-width:200px; }
+.app-layout .content .clinical-renewal-grid :is(th,td):not(:last-child) { border-right:1px solid var(--color-rule); }
+.clinical-renewal-grid .clinical-cell-action { width:164px; }
+.clinical-renewal-grid .clinical-cell-action .worker-row-actions { gap:4px;justify-content:flex-start;flex-wrap:nowrap; }
+.clinical-renewal-grid .cell-subtitle { margin-top:0; }
+@media(min-width:701px) {
+ .app-layout .content .clinical-blood-table td { padding-block:8px; }
+ .clinical-blood-table .cell-subtitle { margin-top:0; }
+ .clinical-blood-actions { flex-wrap:nowrap; }
+ .app-layout .clinical-blood-actions .button.button { white-space:nowrap;font-size:13px;padding:8px 10px; }
+}
+@media(max-width:700px) {
+ .clinical-worker-grid { border:0;border-radius:0;overflow:visible; }
+ .clinical-worker-table,.clinical-worker-table tbody { display:block; }
+ .clinical-worker-table thead { position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%); }
+ .clinical-worker-table tbody { display:grid;gap:8px; }
+ .clinical-worker-table tbody tr { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 88px;border:1px solid var(--color-rule);border-radius:6px;overflow:hidden; }
+ .app-layout .content .clinical-worker-table tbody td { display:block;padding:8px; }
+ .app-layout .content .clinical-worker-table tbody td[data-label]::before { content:attr(data-label);display:block;font-size:12px;line-height:16px;color:var(--color-muted);margin-bottom:4px; }
+ .app-layout .content .clinical-worker-table .picker-cell-name { grid-column:1/3;grid-row:1; }
+ .app-layout .content .clinical-worker-table tbody td.picker-cell-name::before,.app-layout .content .clinical-worker-table tbody td.picker-cell-action::before { display:none; }
+ .app-layout .content .clinical-worker-table .picker-cell-id { grid-column:3;grid-row:1;border-right:0; }
+ .app-layout .content .clinical-worker-table .picker-cell-contractor { grid-column:1/-1;grid-row:2;border-right:0;font-size:12px;line-height:18px; }
+ .app-layout .content .clinical-worker-table tbody td.picker-cell-contractor::before { content:'Agency: ';display:inline;margin:0; }
+ .clinical-worker-table .picker-cell-status { grid-column:1;grid-row:3; }
+ .app-layout .content .clinical-worker-table .picker-cell-validity { grid-column:2;grid-row:3; }
+ .clinical-worker-table .picker-cell-action { grid-column:3;grid-row:3;align-self:stretch; }
+ .app-layout .content .clinical-worker-table tbody td.picker-cell-action .button.button { min-width:0;min-height:44px;padding:8px 6px;gap:4px;font-size:13px;white-space:nowrap; }
+ .clinical-worker-table .picker-cell-action .button svg { flex:none;width:14px;height:14px; }
+ .app-layout .content .clinical-worker-table td.picker-cell-action::before { display:none; }
+ .app-layout .content .clinical-worker-table tbody tr:last-child td:not(.picker-cell-action) { border-bottom:1px solid var(--color-rule); }
+ .clinical-blood-table tbody tr:not(:has(.data-table-state)) { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding-block:8px; }
+ .app-layout .content .clinical-blood-table td { min-width:0;width:auto;padding:6px 12px;text-align:left; }
+ .app-layout .content .clinical-blood-table td:not(:last-child) { border-right:0; }
+ .clinical-blood-table .clinical-cell-candidate,.clinical-blood-table .clinical-cell-action { grid-column:1/-1; }
+ .clinical-blood-table .clinical-cell-candidate { grid-row:1; }
+ .clinical-blood-table .clinical-cell-id { grid-row:2;grid-column:1; }
+ .clinical-blood-table .clinical-cell-date { grid-row:2;grid-column:2; }
+ .clinical-blood-table .clinical-cell-status { grid-row:3;grid-column:1; }
+ .clinical-blood-table .clinical-cell-blood { grid-row:3;grid-column:2; }
+ .clinical-blood-table .clinical-cell-action { grid-row:4; }
+ .app-layout .clinical-blood-table td[data-label]::before { content:attr(data-label);display:block;font-size:12px;color:var(--color-muted); }
+ .clinical-blood-actions { display:grid;grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .clinical-blood-actions .button { white-space:normal;padding-inline:8px; }
+ .app-layout .data-table-panel:has(.clinical-blood-table) .data-table-scroll-hint { display:none; }
+ .clinical-renewal-grid tbody tr:not(:has(.data-table-state)) { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding-block:8px; }
+ .app-layout .content .clinical-renewal-grid td { min-width:0;width:auto;padding:6px 12px;text-align:left; }
+ .app-layout .content .clinical-renewal-grid td:not(:last-child) { border-right:0; }
+ .clinical-renewal-grid .clinical-cell-worker,.clinical-renewal-grid .clinical-cell-findings,.clinical-renewal-grid .clinical-cell-action { grid-column:1/-1; }
+ .app-layout .clinical-renewal-grid td[data-label]::before { content:attr(data-label);display:block;font-size:12px;color:var(--color-muted); }
+ .app-layout .data-table-panel:has(.clinical-renewal-grid) .data-table-scroll-hint { display:none; }
+}
+
+/* Operational density: shared by OHC, pharmacy and administration screens.
+ * Keep medical text and touch targets intact; remove space around the work.
+ * Print documents retain their own pagination and spacing. */
+@media screen {
+ .app-layout .content { padding:16px 20px; }
+ .app-layout :is(.clinical-module-header,.page-heading,.ohc-page-header) { gap:8px 16px;margin-bottom:12px;min-height:40px; }
+ :root[data-theme] .app-layout .content :is(.clinical-module-header,.page-heading,.ohc-page-header) h1,
+ .app-layout :is(.clinical-module-header,.page-heading,.ohc-page-header) h1 { font-size:22px;line-height:1.3;max-width:none; }
+ .app-layout .clinical-module-header { flex-wrap:wrap; }
+ .app-layout .clinical-module-header h1 { white-space:normal; }
+ .clinical-module-section-select { display:none; }
+ .app-layout :is(.clinical-module-header,.page-heading,.ohc-page-header) svg { flex-shrink:0; }
+ .app-layout .clinical-module-header h1 > svg { width:20px;height:20px; }
+ .app-layout :is(.opd-section-tabs,.module-tabs,.ohc-section-links,.detail-tabs) { gap:4px;margin-bottom:12px; }
+ .app-layout .clinical-module-header .opd-section-tabs { margin:0;min-width:0; }
+ body .app-layout :is(.opd-section-tabs,.module-tabs,.ohc-section-links,.detail-tabs) .button { min-height:40px;padding:8px 12px;font-size:14px;line-height:20px; }
+ .app-layout :is(.page-heading,.ohc-page-header) p { font-size:13px;line-height:20px;margin-top:4px; }
+ .app-layout :is(.surface-panel,.detail-section,.form-section,.data-table-panel,.ohc-surface,.ohc-section) { padding:16px;margin-bottom:12px; }
+ .app-layout :is(.panel-heading,.data-table-heading,.ohc-section-header) { min-height:28px;gap:8px 12px;margin-bottom:12px; }
+ .app-layout :is(.panel-heading,.data-table-heading,.ohc-section-header) h2 { font-size:18px;line-height:24px; }
+ .app-layout .notice { margin-block:8px;padding:8px 12px;border-radius:6px;font-size:13px;line-height:20px; }
+ .app-layout :is(.data-table-toolbar,.clinical-record-search,.clinical-record-filters) { margin-bottom:12px; }
+ .app-layout :is(.section-note,.clinical-entry-note) { font-size:13px;line-height:20px;margin-block:4px 12px; }
+ .app-layout .clinical-worker-picker { display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:baseline; }
+ .app-layout .clinical-worker-picker > :not(.clinical-picker-hint,.clinical-picker-count) { grid-column:1/-1; }
+ .app-layout .clinical-picker-hint { grid-column:1;margin:4px 0;gap:4px 12px;font-size:12px;line-height:20px; }
+ .app-layout .clinical-picker-count { grid-column:2;margin:4px 0 8px;white-space:nowrap; }
+ .app-layout .clinical-picker-results > li { min-height:56px;padding:8px 0;gap:8px 12px; }
+ .app-layout .clinical-picker-meta { margin-top:0;gap:2px 12px; }
+ .app-layout .pagination { padding:8px 0;gap:8px 12px; }
+ .app-layout .data-table-pagination { margin-top:8px; }
+ .app-layout .clinical-parameters-table :is(th,td):not(:last-child) { border-right:1px solid var(--color-rule); }
+ .app-layout .clinical-parameters-table .clinical-cell-id { width:64px; }
+ .app-layout .clinical-parameters-table .clinical-cell-candidate > .button { padding:0;min-height:32px;text-align:left;justify-content:flex-start;white-space:normal; }
+}
+@media screen and (min-width:701px) {
+ /* Remove legacy 76px minimum cells, including lists without DataTable. */
+ .app-layout .content table :is(th,td) { height:auto;padding:8px 12px;line-height:20px; }
+ .app-layout .content table th { padding-block:8px; }
+ .app-layout .content table td .button { padding-block:6px; }
+ .app-layout .pharmacy-queue :is(.data-table-heading,.data-table-toolbar) { padding-block:0; }
+}
+@media screen and (max-width:700px) {
+ .app-layout .content { padding:12px; }
+ :root[data-theme] .app-layout .content :is(.clinical-module-header,.page-heading,.ohc-page-header) h1,
+ .app-layout :is(.clinical-module-header,.page-heading,.ohc-page-header) h1 { font-size:20px; }
+ .app-layout .clinical-module-header { display:flex;align-items:flex-start;gap:4px;margin-bottom:8px; }
+ .app-layout .clinical-module-header h1 { margin:0; }
+ .app-layout .clinical-module-header .opd-section-tabs { display:none; }
+ .app-layout .clinical-module-section-select { display:block;width:100%;min-width:0;min-height:44px;font-size:16px;padding:8px 12px;border:1px solid var(--color-field-border);background:var(--color-cotton);color:var(--color-ink); }
+ body .app-layout :is(.opd-section-tabs,.module-tabs,.ohc-section-links,.detail-tabs) .button { min-height:44px;padding:8px;font-size:13px;white-space:normal; }
+ .app-layout :is(.surface-panel,.detail-section,.form-section,.data-table-panel,.ohc-surface,.ohc-section) { padding:12px; }
+ .app-layout .clinical-worker-picker { grid-template-columns:minmax(0,1fr); }
+ .app-layout :is(.clinical-picker-hint,.clinical-picker-count) { grid-column:1;white-space:normal; }
+ .app-layout .clinical-picker-results > li { padding-block:8px; }
+ .app-layout .content table td { height:auto; }
+ .app-layout .clinical-parameters-table td[data-label]::before { content:attr(data-label);display:block;font-size:12px;color:var(--color-muted); }
+ .app-layout .clinical-parameters-table td:not(:last-child) { border-right:0; }
+ .app-layout .clinical-parameters-table .clinical-cell-id { width:auto; }
+ .app-layout .clinical-parameters-table tbody > tr:not(:has(.data-table-state)) { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding-block:8px; }
+ .app-layout .clinical-parameters-table td { min-width:0;padding:4px 12px;text-align:left; }
+ .app-layout .clinical-parameters-table .clinical-cell-id { grid-column:1;grid-row:1; }
+ .app-layout .clinical-parameters-table .clinical-cell-aadhaar { grid-column:2;grid-row:1; }
+ .app-layout .clinical-parameters-table .clinical-cell-candidate { grid-column:1/-1;grid-row:2; }
+ .app-layout .clinical-parameters-table .clinical-cell-vitals { grid-column:1;grid-row:3; }
+ .app-layout .clinical-parameters-table .clinical-cell-vision { grid-column:2;grid-row:3; }
+ .app-layout .clinical-parameters-table .clinical-cell-cancel { grid-column:1/-1;grid-row:4; }
+ .app-layout .clinical-parameters-table .clinical-cell-cancel::before { display:none; }
+ .app-layout .clinical-parameters-table .clinical-cell-cancel .button { width:100%; }
+ .app-layout .data-table-panel:has(.clinical-parameters-table) .data-table-scroll-hint { display:none; }
+}

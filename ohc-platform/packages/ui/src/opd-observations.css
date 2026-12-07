@@ -1,0 +1,116 @@
+.opd-reading-tools,.opd-saved-height { display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px; }
+.opd-reading-tools>span,.opd-saved-height>span { display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px; }
+.opd-current-readings { display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px 16px;width:100%;max-width:none; }
+.opd-current-readings .field { min-width:0;margin:0; }
+.opd-current-readings input { width:100%;min-width:0; }
+.opd-bmi { display:flex;flex-direction:column;gap:6px;min-width:0; }
+.opd-bmi>span { font-size:14px; }
+.opd-bmi output { font-size:22px;font-weight:600;line-height:1.3; }
+.opd-bmi small,.opd-height-note { display:block;color:var(--muted);font-size:12px;line-height:1.5; }
+.opd-height-note { margin-top:5px; }
+.opd-saved-height { margin:12px 0 0; }
+.opd-reading-review { border:1px solid var(--border);border-radius:10px;padding:14px;margin:0 0 14px; }
+.opd-reading-review p { margin:0 0 10px;font-size:13px; }
+.opd-reading-review dl { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 12px; }
+.opd-reading-review dt { font-size:12px;color:var(--muted); }.opd-reading-review dd { margin:3px 0;font-weight:600; }
+.opd-reading-confirm { display:flex;align-items:flex-start;gap:8px;font-size:13px;margin-bottom:12px; }
+.opd-reading-confirm input { flex:none;min-height:18px;width:18px;margin:0; }
+.opd-doctor-identity { display:flex;align-items:center;gap:10px;min-width:0; }
+.opd-doctor-identity small { display:block;color:var(--muted);font-size:12px; }
+@media(max-width:700px) { .opd-current-readings,.opd-reading-review dl { grid-template-columns:repeat(2,minmax(0,1fr)); }.opd-current-readings label { font-size:13px; } }
+
+.opd-reading-source { margin:10px 0 0;color:var(--muted);font-size:12px;line-height:1.6;overflow-wrap:anywhere; }
+.opd-reading-reference { margin-top:12px;font-size:12px;color:var(--muted); }
+.opd-reading-reference summary { display:flex;align-items:center;gap:6px;cursor:pointer; }
+.opd-reading-reference>div { margin-top:10px;padding-top:10px;border-top:1px solid var(--color-rule); }
+.opd-reading-reference small { display:block; }
+.opd-reading-reference dl { display:flex;gap:8px 18px;flex-wrap:wrap;margin:8px 0; }
+.opd-reading-reference dt { font-size:11px; }.opd-reading-reference dd { margin:2px 0;color:var(--ink); }
+.opd-consultation-form .opd-reading-confirm { align-items:center;min-height:44px;margin:12px 0 0;line-height:1.5;cursor:pointer; }
+.opd-consultation-form .opd-reading-confirm input[type='checkbox'] { flex:0 0 18px;width:18px;min-width:18px;max-width:18px;height:18px;min-height:18px;padding:0;margin:0; }
+
+.opd-consultation-form .opd-consultation-overview { display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start; }
+.opd-consultation-form .opd-consultation-overview > * { min-width:0; }
+.opd-consultation-form .opd-consultation-overview .opd-notes-grid { display:grid;grid-template-columns:minmax(0,1fr);gap:12px; }
+.opd-consultation-form .opd-consultation-overview .opd-current-readings { grid-template-columns:repeat(3,minmax(0,1fr));gap:12px; }
+.opd-consultation-form .opd-consultation-overview .opd-examination-notes { padding:0;border:0;background:transparent;margin:0; }
+@media(max-width:900px) {
+  .opd-consultation-form .opd-consultation-overview { grid-template-columns:minmax(0,1fr);gap:0; }
+}
+@media(max-width:700px) {
+  .opd-consultation-form .opd-consultation-overview .opd-current-readings { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+
+.opd-consultation-form .opd-treatment-overview { display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:10px; }
+.opd-consultation-form .opd-treatment-overview > section { min-width:0;margin:0;padding:18px;border:1px solid var(--color-rule);border-radius:9px;background:var(--color-cotton); }
+.opd-consultation-form .opd-treatment-overview .opd-advice-heading,
+.opd-consultation-form .opd-treatment-overview .rx-prescription-heading h3 { display:flex;align-items:center;gap:8px;color:var(--color-ink);font-size:16px;font-weight:500;line-height:1.5;margin:0; }
+.opd-consultation-form .opd-treatment-overview .opd-advice-grid { display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding-top:0;margin-top:18px; }
+.opd-consultation-form .opd-treatment-overview .field > label,
+.opd-consultation-form .opd-treatment-overview .rx-search-label { font-size:13px;line-height:1.5;color:var(--color-ink);margin-bottom:6px; }
+.opd-consultation-form .opd-treatment-overview textarea { min-height:74px;line-height:1.6; }
+.opd-consultation-form .opd-treatment-overview .rx-prescription-heading { margin-bottom:16px;gap:12px; }
+.opd-consultation-form .opd-treatment-overview .rx-prescription-heading p,
+.opd-consultation-form .opd-treatment-overview .rx-prescription-note,
+.opd-consultation-form .opd-treatment-overview .rx-prescription-empty { font-size:12px;line-height:1.6; }
+.opd-consultation-form .opd-treatment-overview .rx-prescription-shortcuts { gap:8px 12px;margin:12px 0;line-height:1.6; }
+@media(max-width:1100px) {
+  .opd-consultation-form .opd-treatment-overview { grid-template-columns:minmax(0,1fr);gap:16px; }
+  .opd-consultation-form .opd-treatment-overview .opd-advice-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+@media(max-width:700px) {
+  .opd-consultation-form .opd-treatment-overview > section { padding:14px; }
+  .opd-consultation-form .opd-treatment-overview .opd-advice-grid { grid-template-columns:minmax(0,1fr); }
+}
+
+.opd-consultation-form .opd-treatment-overview .rx-prescription-columns { display:none; }
+.opd-consultation-form .opd-treatment-overview .rx-line-medicine { grid-column:1/-1;grid-row:1;padding-right:40px; }
+.opd-consultation-form .opd-treatment-overview .rx-prescription .rx-remove-line { grid-row:1;grid-column:-2/-1; }
+.opd-consultation-form .opd-treatment-overview .rx-prescription-line > .field > label,
+.opd-consultation-form .opd-treatment-overview .rx-dose-cell > .field > label { position:static;clip-path:none;width:auto;height:auto;overflow:visible;font-size:13px;line-height:1.5;min-height:20px; }
+.opd-consultation-form .opd-treatment-overview .rx-dose-cell { grid-template-columns:minmax(44px,.7fr) minmax(78px,1.3fr);align-items:end;gap:6px; }
+@container(max-width:680px) {
+  .opd-consultation-form .opd-treatment-overview .rx-prescription-line { grid-template-columns:repeat(2,minmax(0,1fr));gap:14px; }
+  .opd-consultation-form .opd-treatment-overview .rx-prescription .rx-remove-line { grid-column:2; }
+  .opd-consultation-form .opd-treatment-overview .rx-prescription-line .field > select { min-height:42px; }
+}
+
+/* Keep the existing submit control in its form and within reach while scrolling. */
+@media(max-width:700px) {
+  .opd-consultation-form > .opd-action-bar {
+    position:sticky;
+    bottom:0;
+    z-index:5;
+    flex-wrap:nowrap;
+    gap:8px;
+    padding:10px 0 max(10px, env(safe-area-inset-bottom));
+    box-shadow:0 -8px 12px -12px rgb(20 18 61 / 30%);
+  }
+  .opd-consultation-form > .opd-action-bar .opd-draft-state { flex:0 1 80px;font-size:12px;line-height:1.4; }
+  .opd-consultation-form > .opd-action-bar > .ohc-action-group { width:auto;flex:1; }
+  .opd-consultation-form > .opd-action-bar .opd-draft-state small { display:none; }
+  .opd-consultation-form > .opd-action-bar .button { min-height:44px; }
+  .opd-consultation-form :is(input,select,textarea,button) { scroll-margin-block:80px 130px; }
+}
+
+/* Match the consultation title row to observations without a separate shortcut row. */
+.opd-consultation-form .opd-consultation-title { display:inline-flex;align-items:center;gap:8px;min-height:32px; }
+.opd-consultation-form .opd-consultation-title .opd-wording-toggle { display:inline-flex;align-items:center;justify-content:center;width:32px;min-width:32px;height:32px;min-height:32px;padding:6px;border-radius:7px;color:var(--color-muted); }
+.opd-consultation-form .opd-wording-toggle[aria-expanded='true'] { color:var(--color-accent);background:var(--color-settings-active); }
+.opd-consultation-form .opd-consultation-overview > .ohc-form-layout > legend { min-height:32px;display:flex;align-items:center; }
+.opd-consultation-form .opd-consultation-overview > .ohc-form-layout { padding-top:10px; }
+.opd-consultation-form .opd-consultation-overview .opd-notes-grid { gap:16px; }
+@media(pointer:coarse) {
+  .opd-consultation-form .opd-consultation-title .opd-wording-toggle { width:44px;min-width:44px;height:44px;min-height:44px; }
+  .opd-consultation-form .opd-consultation-overview > .ohc-form-layout > legend { min-height:44px; }
+}
+
+.opd-consultation-form .opd-treatment-overview .rx-prescription .rx-prescription-line { grid-template-columns:minmax(140px,1.25fr) minmax(100px,1fr) minmax(140px,1.3fr) minmax(60px,.5fr); }
+.opd-consultation-form .opd-treatment-overview .rx-line-medicine { padding-right:76px; }
+@container(max-width:680px) { .opd-consultation-form .opd-treatment-overview .rx-prescription .rx-prescription-line { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(pointer:coarse) { .opd-consultation-form .opd-treatment-overview .rx-line-medicine { padding-right:96px; } }
+@container(max-width:360px) {
+ .opd-consultation-form .opd-treatment-overview .rx-prescription .rx-prescription-line { grid-template-columns:minmax(0,1fr); }
+ .opd-consultation-form .opd-treatment-overview .rx-line-medicine { grid-row:2;padding-right:0; }
+ .opd-consultation-form .opd-treatment-overview .rx-dose-cell { grid-template-columns:minmax(48px,.6fr) minmax(96px,1.4fr); }
+}

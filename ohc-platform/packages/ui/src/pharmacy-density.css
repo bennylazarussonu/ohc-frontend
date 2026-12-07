@@ -1,0 +1,112 @@
+/* Shared supply-desk density: keep identity, status and the next action together. */
+.pharmacy-queue > .ohc-page-header,.pharmacy-request-detail > .ohc-page-header { margin-bottom:10px; }
+.pharmacy-queue .data-table-panel { padding:18px; }
+.pharmacy-queue .data-table-heading { margin-bottom:8px;min-height:0; }
+.pharmacy-queue .data-table-heading h2 { display:none; }
+.pharmacy-queue .data-table-toolbar { margin-bottom:12px; }
+.pharmacy-queue .ohc-table-cell { padding-block:12px; }
+.pharmacy-queue-quotations .ohc-table { min-width:1120px; }
+.pharmacy-queue-quotations .queue-offer { gap:3px; }
+.pharmacy-queue-quotations .queue-offer > strong { font-size:14px; }
+.pharmacy-queue-quotations .queue-offer .queue-date { display:inline;white-space:normal;font-size:inherit; }
+.pharmacy-queue-quotations .queue-offer .queue-date small { display:inline;color:inherit;font-size:inherit; }
+.pharmacy-queue-quotations .queue-outcome { display:grid;justify-items:start;gap:5px; }
+.pharmacy-queue-quotations .queue-outcome > small { color:var(--color-muted);font-size:11px; }
+.request-status-line { margin-bottom:10px;gap:6px 12px;line-height:1.5; }
+.request-next-step { padding:12px 16px;gap:10px 16px; }
+.request-next-step p { line-height:1.5; }
+.request-next-step.is-complete { padding:10px 14px; }
+.request-next-step.is-complete h2 { font-size:14px;margin:0; }
+.request-next-step.is-complete p,.request-next-step.is-complete > div > span,.request-next-step.is-complete > :last-child:not(div) { display:none; }
+.request-section-nav { margin:12px 0;padding-bottom:8px;gap:4px; }
+.request-section-nav .button { min-height:40px; }
+.request-quote-heading,.request-order > header { padding:10px 0;flex-wrap:wrap; }
+.request-quote-heading > div,.request-order > header > div { min-width:0; }
+.request-quote-heading h2,.request-order h2,.request-invoice-record h2 { overflow-wrap:anywhere; }
+.request-quote-summary { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:12px 16px;border:1px solid var(--color-rule);border-radius:10px;background:var(--color-cotton); }
+.request-quote-summary > div { display:grid;gap:4px;min-width:0; }
+.request-quote-summary span { font-size:12px;color:var(--color-muted); }
+.request-quote-summary strong { font-size:15px;overflow-wrap:anywhere; }
+.request-quote-terms { padding:10px 0;gap:8px 16px; }
+.request-order { display:flex;flex-direction:column;min-width:0; }
+.request-order > header { order:-2; }
+.request-order-quick { display:flex;align-items:center;gap:10px;flex-wrap:wrap; }
+.request-order > .order-financial-summary { order:-1;padding:10px 0 14px; }
+.request-order .worker-actions { margin:0;gap:8px;flex-wrap:wrap; }
+.request-order + .request-order { margin-top:18px; }
+.request-invoice-record { padding:16px; }
+.request-invoice-record dl { padding-block:12px;gap:12px; }
+.request-invoice-record footer { padding-top:10px;gap:10px;flex-wrap:wrap; }
+.request-invoice-record footer p { flex:1 1 220px;margin:0;line-height:1.5; }
+.request-history { margin-top:16px;padding-top:12px; }
+.supplier-invoice-workspace .record-dialog-heading { padding:14px 18px; }
+.supplier-invoice-workspace .form-dialog-body { padding:16px 18px; }
+.invoice-context { padding-bottom:10px;gap:10px; }
+.invoice-review-layout { margin-top:12px;gap:14px; }
+.invoice-record-details dl { margin-top:10px;gap:8px; }
+.invoice-upload-fields { margin-block:12px; }
+.record-dialog.form-dialog.supplier-invoice-compact { width:min(1040px,calc(100vw - 24px)); }
+.supplier-invoice-compact .supplier-invoice-meta { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:12px 0;background:transparent;border:0; }
+.supplier-invoice-compact .supplier-invoice-meta > span { display:grid;gap:4px;min-width:0;font-size:12px;color:var(--color-muted);padding:0;background:transparent; }
+.supplier-invoice-compact .supplier-invoice-meta strong { color:var(--color-ink);font-size:14px;font-weight:500;overflow-wrap:anywhere;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.5; }
+.supplier-invoice-compact .supplier-invoice-document { padding:14px;border:1px solid var(--color-rule);border-radius:10px;margin:12px 0; }
+.supplier-invoice-compact .supplier-invoice-file { display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap;padding:0;background:transparent;border:0; }
+.supplier-invoice-compact .supplier-invoice-file > svg { flex-shrink:0; }
+.supplier-invoice-compact .supplier-invoice-file > div { flex:1 1 180px;min-width:0;display:grid;gap:4px;overflow-wrap:anywhere; }
+.supplier-invoice-compact .supplier-invoice-file > div > span { font-size:12px;color:var(--color-muted);white-space:normal;overflow:visible;text-overflow:clip; }
+.supplier-invoice-compact .supplier-invoice-file .status { white-space:normal; }
+.supplier-invoice-compact .supplier-invoice-upload .form-grid { grid-template-columns:repeat(4,minmax(0,1fr));gap:12px; }
+.supplier-invoice-compact .field { min-width:0; }
+.supplier-invoice-compact .field input { min-width:0;width:100%;font-size:14px;min-height:42px; }
+.supplier-invoice-compact .field > label { font-size:12px; }
+.supplier-invoice-compact .section-note { font-size:12px;line-height:1.5;margin:8px 0 12px; }
+.supplier-invoice-compact .supplier-invoice-file-input { display:grid;gap:8px;font-size:12px;margin:12px 0;overflow-wrap:anywhere; }
+.supplier-invoice-compact input[type=file] { width:100%;min-width:0;max-width:100%; }
+@media(max-width:800px) {
+ .invoice-review-layout > .invoice-record-details { grid-row:1; }
+ .request-quote-summary { gap:10px;padding:12px; }
+}
+@media(max-width:360px) {
+ .pharmacy-queue .pharmacy-queue-filters .field:has(input[type=date]) { grid-column:1/-1; }
+}
+@media(max-width:700px) {
+ .supplier-invoice-compact .supplier-invoice-meta,.supplier-invoice-compact .supplier-invoice-upload .form-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .supplier-invoice-compact .field input { font-size:16px;min-height:44px; }
+ .supplier-invoice-compact .button { min-height:44px; }
+ .pharmacy-queue .data-table-panel { padding:12px; }
+ .pharmacy-queue .pharmacy-queue-filters { grid-template-columns:repeat(2,minmax(0,1fr));gap:10px; }
+ .pharmacy-queue .pharmacy-queue-filters .field:first-of-type,.pharmacy-queue .pharmacy-queue-filters .field:nth-of-type(2) { grid-column:auto; }
+ .pharmacy-queue .pharmacy-queue-filters input,.pharmacy-queue .pharmacy-queue-filters select { font-size:16px;min-height:44px; }
+ .pharmacy-queue .pharmacy-queue-filters input,.pharmacy-queue .pharmacy-queue-filters select { width:100%;min-width:0;max-width:100%;box-sizing:border-box; }
+ .pharmacy-queue .pharmacy-queue-filters .button { width:100%;min-height:44px; }
+ .pharmacy-queue .ohc-table,.request-order .ohc-table,.pharmacy-request-detail > .ohc-data-table .ohc-table { min-width:0;width:100%; }
+ .pharmacy-queue .ohc-table thead,.request-order .ohc-table thead,.pharmacy-request-detail > .ohc-data-table .ohc-table thead { position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden; }
+ .pharmacy-queue .ohc-table tbody,.request-order .ohc-table tbody,.pharmacy-request-detail > .ohc-data-table .ohc-table tbody { display:block; }
+ .pharmacy-queue .ohc-table tbody tr,.request-order .ohc-table tbody tr,.pharmacy-request-detail > .ohc-data-table .ohc-table tbody tr { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:10px 0;border-bottom:1px solid var(--color-rule); }
+ .pharmacy-queue .ohc-table-cell,.request-order .ohc-table-cell,.pharmacy-request-detail > .ohc-data-table .ohc-table-cell { display:block;min-width:0;padding:6px 10px;border:0;overflow-wrap:anywhere;white-space:normal; }
+ .pharmacy-queue .ohc-table-cell::before,.request-order .ohc-table-cell::before,.pharmacy-request-detail > .ohc-data-table .ohc-table-cell::before { content:attr(data-label);display:block;font-size:11px;color:var(--color-muted);margin-bottom:4px; }
+ .pharmacy-queue .ohc-table-cell:last-child,.pharmacy-queue .data-table-state,.request-order .data-table-state { grid-column:1/-1; }
+ .pharmacy-queue .ohc-table-cell .button,.request-section-nav .button,.request-order .button,.request-invoice-record .button { min-height:44px;white-space:normal; }
+ .pharmacy-queue .status { white-space:normal;max-width:100%;overflow-wrap:anywhere; }
+ .pharmacy-queue .queue-money,.pharmacy-queue .ohc-table-cell:last-child { text-align:left; }
+ .pharmacy-queue .queue-row-actions { flex-wrap:wrap;justify-content:flex-start; }
+ .pharmacy-queue-quotations .ohc-table { min-width:0; }
+ .pharmacy-queue-quotations .queue-outcome { justify-items:start; }
+ .pharmacy-queue .data-table-scroll-hint,.request-order .data-table-scroll-hint,.pharmacy-request-detail > .ohc-data-table .data-table-scroll-hint { display:none; }
+ .request-next-step { flex-direction:row;align-items:center;flex-wrap:wrap;padding:12px; }
+ .request-next-step > div { flex:1 1 200px; }
+ .request-next-step > .button { min-height:44px; }
+ .request-section-nav .button { flex:1 1 calc(50% - 4px);justify-content:flex-start;font-size:12px; }
+ .request-quote-heading { flex-direction:row;gap:10px; }
+ .request-quote-heading p { line-height:1.5; }
+ .request-quote-summary { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .request-quote-summary > div:first-child { grid-column:1/-1; }
+ .request-quote-summary > div:first-child strong { font-size:18px; }
+ .request-order > header { gap:10px; }
+ .request-order .order-financial-summary { grid-template-columns:repeat(2,minmax(0,1fr));gap:10px; }
+ .request-order .order-financial-summary > div:last-child { text-align:left; }
+ .supplier-invoice-workspace .record-dialog-heading,.supplier-invoice-workspace .form-dialog-body { padding:14px; }
+}
+@media(max-width:360px) {
+ .supplier-invoice-compact .supplier-invoice-upload .form-grid { grid-template-columns:minmax(0,1fr); }
+}

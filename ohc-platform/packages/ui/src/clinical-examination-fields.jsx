@@ -1,0 +1,74 @@
+import { useState } from 'react';
+import { Check, FilePenLine } from 'lucide-react';
+import { Button, Field } from './components.jsx';
+import { ExaminationWording } from './examination-wording.jsx';
+import './clinical-capture.css';
+
+export const preemploymentVitals = [
+  ['temperature', 'Temperature (°F)', 0.1, 150], ['height', 'Height (cm)', 0.1, 300], ['weight', 'Weight (kg)', 0.1, 500],
+  ['pulse', 'Pulse (beats/min)', 0.1, 400], ['systolic', 'Systolic BP (mmHg)', 0.1, 400], ['diastolic', 'Diastolic BP (mmHg)', 0.1, 300],
+  ['respiratory_rate', 'Respiratory rate (/min)', 0.1, 150], ['spo2', 'SpO₂ (%)', 0.1, 100],
+  ['chest_inspiration', 'Chest inspiration (cm)', 0.1, 250], ['chest_expiration', 'Chest expiration (cm)', 0.1, 250],
+];
+
+export const visionFields = [
+  ['far_left_wo', 'Distance left without glasses'], ['far_right_wo', 'Distance right without glasses'],
+  ['near_left_wo', 'Near left without glasses'], ['near_right_wo', 'Near right without glasses'],
+  ['far_left_w', 'Distance left with glasses'], ['far_right_w', 'Distance right with glasses'],
+  ['near_left_w', 'Near left with glasses'], ['near_right_w', 'Near right with glasses'],
+  ['color_perception', 'Colour perception'], ['without_glasses_diagnosis', 'Without glasses diagnosis'], ['with_glasses_diagnosis', 'With glasses diagnosis'],
+];
+export const renewalMeasurements = [
+  ['pulse', 'Pulse (beats/min)', 400], ['systolic', 'Systolic BP (mmHg)', 400], ['diastolic', 'Diastolic BP (mmHg)', 300],
+  ['spo2', 'SpO₂ (%)', 100], ['height', 'Height (cm)', 300], ['weight', 'Weight (kg)', 500],
+];
+
+export function VisionFields({ vision = {} }) {
+  const [values, setValues] = useState(() => Object.fromEntries(visionFields.map(([key]) => [key, vision[key] || ''])));
+  const [replacement, setReplacement] = useState(null);
+  const correctedShortcut = () => setValues(old => ({ ...old, ...Object.fromEntries(['far_right_w', 'far_left_w', 'near_right_w', 'near_left_w'].filter(key => !old[key].trim()).map(key => [key, key.startsWith('far') ? '6/6' : 'N6'])) }));
+  const visionNote = suffix => {
+    const keys = [`far_right_${suffix}`, `far_left_${suffix}`, `near_right_${suffix}`, `near_left_${suffix}`];
+    return keys.every(key => values[key].trim()) ? `Distance: right ${values[keys[0]].trim()}, left ${values[keys[1]].trim()}. Near: right ${values[keys[2]].trim()}, left ${values[keys[3]].trim()}.` : '';
+  };
+  const fillNotes = () => setValues(old => ({ ...old, without_glasses_diagnosis: old.without_glasses_diagnosis.trim() ? old.without_glasses_diagnosis : visionNote('wo'), with_glasses_diagnosis: old.with_glasses_diagnosis.trim() ? old.with_glasses_diagnosis : visionNote('w') }));
+  const apply = (keys, value) => {
+    if (keys.some(key => values[key].trim() && values[key].trim() !== value)) { setReplacement({ keys, value }); return; }
+    setValues(old => ({ ...old, ...Object.fromEntries(keys.map(key => [key, value])) }));
+  };
+  const input = key => <Field key={key} name={key} label={visionFields.find(([name]) => name === key)[1]} value={values[key]} multiline={key.includes('diagnosis')} rows={3} onChange={event => { setReplacement(null); setValues(old => ({ ...old, [key]: event.target.value })); }} required={key.endsWith('_wo') || key === 'color_perception'} maxLength={key.includes('diagnosis') ? 1000 : key === 'color_perception' ? 200 : 30} />;
+  const pair = (title, right, left, action) => <div className="capture-vision-row"><strong>{title}</strong>{input(right)}{input(left)}{action && <div className="capture-vision-row-actions">{action}</div>}</div>;
+  const heading = <div className="capture-vision-columns" aria-hidden="true"><span>Test</span><span>Right eye</span><span>Left eye</span><span>Tested result</span></div>;
+  return <div className="capture-vision-fields">
+    {replacement && <div className="capture-replace" role="status"><p>A different result is already entered. Replace {replacement.keys.map(key => visionFields.find(([name]) => name === key)[1].toLowerCase()).join(' and ')} with {replacement.value}?</p><div className="worker-actions"><Button variant="secondary" onClick={() => setReplacement(null)}>Keep current results</Button><Button onClick={() => { setValues(old => ({ ...old, ...Object.fromEntries(replacement.keys.map(key => [key, replacement.value])) })); setReplacement(null); }}>Replace results</Button></div></div>}
+    <section className="capture-vision-matrix" aria-label="Vision without glasses"><h3>Without glasses</h3>{heading}
+      {pair('Distance','far_right_wo','far_left_wo',<Button variant="secondary" aria-label="Tested: both eyes 6/6" onClick={() => apply(['far_right_wo','far_left_wo'],'6/6')}><Check size={14} aria-hidden="true" />Tested: 6/6</Button>)}
+      {pair('Near','near_right_wo','near_left_wo',<Button variant="secondary" aria-label="Tested: both eyes N6" onClick={() => apply(['near_right_wo','near_left_wo'],'N6')}><Check size={14} aria-hidden="true" />Tested: N6</Button>)}
+      <div className="capture-vision-row capture-vision-colour"><strong>Colour</strong>{input('color_perception')}<div className="capture-vision-row-actions"><Button variant="secondary" aria-label="Tested: normal colour perception" onClick={() => apply(['color_perception'],'Normal')}><Check size={14} aria-hidden="true" />Tested: normal</Button><Button variant="ghost" onClick={() => apply(['color_perception'],'Not tested')}>Not tested</Button></div></div>
+      <p className="section-note">Distance: e.g. 6/6 or 6/9 · Near: e.g. N6 or N8. Use shortcuts only after testing.</p>
+    </section>
+    <details className="clinical-reference" open={Object.entries(vision).some(([key,value]) => key.endsWith('_w') && value) || undefined}><summary>With glasses · if tested</summary><div className="capture-shortcuts"><Button variant="secondary" aria-label="Tested with glasses: both eyes 6/6 and N6" onClick={correctedShortcut}><Check size={14} aria-hidden="true" />Tested: 6/6 + N6</Button><span className="section-note">Fills empty fields only.</span></div><div className="capture-vision-matrix">{heading}{pair('Distance','far_right_w','far_left_w')}{pair('Near','near_right_w','near_left_w')}</div><p className="section-note">Enter all four corrected results or leave all four blank.</p></details>
+    <details className="clinical-reference"><summary>Vision notes</summary><div className="capture-shortcuts"><Button variant="secondary" aria-label="Fill vision wording from entered results" disabled={!((visionNote('wo') && !values.without_glasses_diagnosis.trim()) || (visionNote('w') && !values.with_glasses_diagnosis.trim()))} onClick={fillNotes}><FilePenLine size={14} aria-hidden="true" />Wording shortcut</Button><span className="section-note">Uses the entered readings. Your notes are kept.</span></div><div className="form-grid">{input('without_glasses_diagnosis')}{input('with_glasses_diagnosis')}</div></details>
+  </div>;
+}
+
+export function RenewalFields({ findings = {} }) {
+  const blood = findings.blood ? findings.blood.group + (findings.blood.rh_factor === 'POSITIVE' ? '+' : '-') : '';
+  return <><div className="form-grid clinical-findings"><ExaminationWording label="General condition" name="general_condition" defaultValue={findings.general_condition || ''} /></div><div className="form-grid clinical-measurements">
+    {renewalMeasurements.map(([key, label, max]) => <Field key={key} name={key} label={label} type="number" min="0.1" max={max} step="0.1" required defaultValue={findings[key] ?? ''} />)}</div><div className="form-grid clinical-findings">
+    <Field label="Blood group" name="exam_blood" defaultValue={blood} hint="An unrecorded result does not erase a known worker blood group."><option value="">Not recorded</option>{['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map(group => <option key={group}>{group}</option>)}</Field>
+    <Field label="Vertigo test" name="vertigo_test_passed" defaultValue={findings.vertigo_test_passed || ''} required><option value="">Select test status</option><option>Passed</option><option>Failed</option><option>Not Done</option></Field>
+    <Field label="Remarks" name="remarks" multiline rows={3} maxLength={5000} defaultValue={findings.remarks || ''} />
+  </div></>;
+}
+
+export function renewalFindings(form, vision) {
+  const data = new FormData(form);
+  const blood = data.get('exam_blood');
+  return {
+    general_condition: data.get('general_condition'), remarks: data.get('remarks'), vertigo_test_passed: data.get('vertigo_test_passed'),
+    ...Object.fromEntries(renewalMeasurements.map(([key]) => [key, data.get(key) ? Number(data.get(key)) : null])),
+    blood: blood ? { group: blood.slice(0, -1), rh_factor: blood.endsWith('+') ? 'POSITIVE' : 'NEGATIVE' } : null,
+    vision,
+  };
+}

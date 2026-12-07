@@ -1,0 +1,36 @@
+.responsive-comparison { min-width: 0; }
+.comparison-mobile { display: none; }
+@media (max-width: 800px) {
+  .responsive-comparison .comparison-desktop { display: none; }
+  .comparison-mobile { display: block; min-width: 0; color: var(--color-text, #172534); }
+  .comparison-mobile h3 { margin: 16px 0 8px; font-size: 16px; font-weight: 600; }
+  .comparison-mobile h3:first-child { margin-top: 0; }
+  .comparison-mobile-note { margin: 0 0 12px; color: var(--color-muted, #596879); font-size: 12px; line-height: 1.5; }
+  .comparison-supplier-list { display: grid; gap: 8px; }
+  .comparison-supplier-card, .comparison-item-card { min-width: 0; border: 1px solid #DCE2E9; border-radius: 6px; background: #fff; }
+  .comparison-supplier-card { padding: 12px; }
+  .comparison-card-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; margin-bottom: 8px; }
+  .comparison-mobile h4, .comparison-mobile h5 { margin: 0; min-width: 0; flex: 1 1 150px; font-size: 14px; line-height: 1.4; font-weight: 600; overflow-wrap: anywhere; }
+  .comparison-rank { flex: 0 1 auto; font-size: 12px; font-weight: 600; color: #596879; }
+  .comparison-rank-first { color: #176648; }
+  .comparison-price-list { margin: 0; font-size: 13px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+  .comparison-price-list > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; padding: 3px 0; }
+  .comparison-price-list dt { color: #596879; overflow-wrap: anywhere; }
+  .comparison-price-list dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+  .comparison-price-list .comparison-total { margin-bottom: 4px; padding-bottom: 8px; border-bottom: 1px solid #DCE2E9; }
+  .comparison-total dd { font-size: 18px; font-weight: 600; color: #0A1F44; }
+  .comparison-offer-status { margin: 8px 0 0; font-size: 12px; line-height: 1.5; color: #596879; overflow-wrap: anywhere; }
+  .comparison-mobile details { margin-top: 8px; }
+  .comparison-mobile summary { min-height: 40px; display: flex; align-items: center; cursor: pointer; color: #1554C0; font-size: 12px; }
+  .comparison-mobile summary::before { content: '+'; margin-right: 8px; font-size: 16px; }
+  .comparison-mobile details[open] > summary::before { content: '−'; }
+  .comparison-item-card { margin-bottom: 12px; }
+  .comparison-item-card > header { padding: 12px; border-bottom: 1px solid #DCE2E9; background: #F7F8FA; }
+  .comparison-item-card > header p { margin: 4px 0 0; font-size: 12px; overflow-wrap: anywhere; }
+  .comparison-item-offer { padding: 12px; border-bottom: 1px solid #DCE2E9; }
+  .comparison-item-offer:last-child { border-bottom: 0; }
+}
+@media print {
+  .comparison-mobile { display: none !important; }
+  .responsive-comparison .comparison-desktop { display: block !important; }
+}

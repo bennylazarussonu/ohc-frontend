@@ -1,0 +1,41 @@
+.clinical-measurement-reuse { min-width: 0; margin: 14px 0 18px; padding: 16px; border: 1px solid var(--line, #dfd1bd); border-radius: 12px; background: var(--paper, #fffaf3); }
+.measurement-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 10px; }
+.measurement-heading > div { flex: 1 1 180px; min-width: 0; }
+.measurement-heading h3 { display: flex; align-items: center; gap: 7px; margin: 0 0 4px; font-size: 15px; }
+.measurement-heading p, .measurement-update, .measurement-review > p { margin: 0; font-size: 12px; line-height: 1.6; color: var(--muted, #77718f); }
+.measurement-heading .button { flex-shrink: 0; min-height: 36px; padding: 6px 8px; }
+.measurement-record { min-width: 0; }
+.measurement-source { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; font-size: 12px; }
+.measurement-source > span { color: var(--muted, #77718f); }
+.measurement-recorder { display: flex; align-items: baseline; gap: 4px 8px; flex-wrap: wrap; font-size: 12px; margin: 5px 0; overflow-wrap: anywhere; }
+.measurement-recorder > span { color: var(--muted, #77718f); }
+.measurement-values { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
+.measurement-values > div { min-width: 0; padding: 8px 10px; border-radius: 8px; background: var(--sand, #f4edde); }
+.measurement-values dt { font-size: 11px; color: var(--muted, #77718f); }
+.measurement-values dd { margin: 4px 0 0; font-size: 16px; font-weight: 600; }
+.measurement-values small { font-size: 10px; font-weight: 400; }
+.measurement-review { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line, #dfd1bd); }
+.measurement-review h4 { margin: 0 0 4px; font-size: 14px; }
+.measurement-options { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; margin: 12px 0; }
+.measurement-options label { display: flex; align-items: flex-start; gap: 8px; min-width: 0; padding: 9px; border: 1px solid var(--line, #dfd1bd); border-radius: 8px; cursor: pointer; }
+.measurement-options input { flex: 0 0 18px; height: 18px; width: 18px; margin: 2px 0 0; accent-color: var(--coral, #ff655c); }
+.measurement-options label > span { min-width: 0; }
+.measurement-options strong, .measurement-options span span { display: block; font-size: 12px; overflow-wrap: anywhere; }
+.measurement-options span span { color: var(--muted, #77718f); margin-top: 3px; }
+.measurement-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.measurement-error { color: #9b2c2c; font-size: 12px; line-height: 1.6; }
+.measurement-applied { font-size: 12px; color: var(--ink, #141333); }
+.measurement-history { border-top: 1px solid var(--line, #dfd1bd); margin-top: 12px; padding-top: 10px; }
+.measurement-history > summary { display: flex; align-items: center; gap: 7px; cursor: pointer; font-size: 12px; }
+.measurement-history .measurement-record { margin-top: 12px; padding: 10px; border: 1px solid var(--line, #dfd1bd); border-radius: 8px; }
+@media (max-width: 680px) {
+  .clinical-measurement-reuse { padding: 12px; }
+  .measurement-heading > div { flex-basis: 140px; }
+  .measurement-heading .button { min-width: 40px; min-height: 40px; }
+  .measurement-heading .button span { display: none; }
+  .measurement-values { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .measurement-options { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .measurement-actions { flex-direction: column-reverse; }
+  .measurement-actions .button { width: 100%; min-width: 0; white-space: normal; }
+  .clinical-measurement-reuse > .button { width: 100%; white-space: normal; }
+}

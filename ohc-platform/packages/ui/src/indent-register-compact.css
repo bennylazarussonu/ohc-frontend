@@ -1,0 +1,62 @@
+/* OHC indents use the same compact heading, controls and ruled grid as Workers. */
+.ohc-indents-register { min-width:0; }
+.dispensary-workspace[data-section="indents"] > .ohc-section-navigation { margin-bottom:8px; }
+.app-layout .ohc-indents-register > .indent-register-header { margin:0 0 8px;min-height:40px;gap:8px 12px;align-items:center; }
+.ohc-indents-register > .indent-register-header h1 { margin:0;font-size:22px;line-height:28px; }
+.ohc-indents-register > .indent-register-header .button { min-height:40px;padding:8px 12px;font-size:14px; }
+.app-layout .ohc-indents-register > .pharmacy-inbox { margin:0 0 8px;padding:4px 8px;font-size:13px;line-height:20px; }
+.app-layout .ohc-indents-register > .data-table-panel { margin:0;padding:0;border:0;background:transparent;box-shadow:none; }
+.app-layout .ohc-indents-register .data-table-toolbar { margin-bottom:8px; }
+.ohc-indents-register .pharmacy-request-filters:not(:has(select[name="buyer_id"])) { grid-template-columns:minmax(180px,1fr) repeat(2,minmax(140px,180px)) auto;gap:8px;align-items:end;margin:0; }
+.ohc-indents-register .pharmacy-request-filters .field { margin:0;gap:4px; }
+.ohc-indents-register .pharmacy-request-filters label { font-size:12px;line-height:16px; }
+.ohc-indents-register .pharmacy-request-filters input { width:100%;height:40px;min-height:40px;padding:8px 12px;font-size:14px; }
+.ohc-indents-register .pharmacy-request-filters .button { height:40px;min-height:40px;padding:8px 12px;font-size:14px; }
+.ohc-indents-register .data-table-scroll { border-radius:6px;background:var(--color-cotton); }
+.ohc-indents-register .ohc-indent-table { width:100%;min-width:0;table-layout:fixed; }
+.app-layout .ohc-indents-register .ohc-indent-table :is(th,td) { height:auto;padding:6px 8px;line-height:20px;vertical-align:middle;white-space:normal;overflow-wrap:anywhere; }
+.ohc-indents-register .ohc-indent-table th { font-size:12px;font-weight:500; }
+.ohc-indents-register .ohc-indent-table td { font-size:14px; }
+.ohc-indents-register .ohc-indent-table :is(th,td):not(:last-child) { border-right:1px solid var(--color-rule); }
+.ohc-indents-register .indent-register-code { width:12%; }
+.ohc-indents-register .indent-register-company { width:26%; }
+.ohc-indents-register .indent-register-items { width:9%;font-variant-numeric:tabular-nums; }
+.ohc-indents-register .indent-register-received { width:19%; }
+.ohc-indents-register .indent-register-stage { width:20%; }
+.ohc-indents-register .indent-register-action { width:14%; }
+.ohc-indents-register .cell-subtitle { display:block;margin:0;font-size:12px;line-height:18px;color:var(--color-muted); }
+.ohc-indents-register .pharmacy-request-received { gap:2px;white-space:normal;font-variant-numeric:tabular-nums; }
+.ohc-indents-register .ohc-indent-table .status { padding:2px 6px;font-size:12px;line-height:18px;white-space:normal; }
+.ohc-indents-register .ohc-indent-table .button { min-height:32px;padding:4px 8px;font-size:13px;line-height:20px;white-space:normal;text-align:center; }
+.ohc-indents-register .data-table-scroll-hint { display:none; }
+.app-layout .ohc-indents-register .data-table-pagination { margin:8px 0 0;padding:0;gap:8px; }
+.ohc-indents-register .data-table-pagination .pagination { margin:0;padding:0;gap:8px; }
+.ohc-indents-register .data-table-pagination .button { min-height:36px;padding:6px 12px;font-size:13px; }
+@media(max-width:700px) {
+ .app-layout .ohc-indents-register > .indent-register-header { flex-direction:row;align-items:center; }
+ .ohc-indents-register > .indent-register-header .ohc-page-actions { width:auto;margin-left:auto; }
+ .ohc-indents-register > .indent-register-header .button { min-height:44px;white-space:nowrap; }
+ .ohc-indents-register .pharmacy-request-filters:not(:has(select[name="buyer_id"])) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .ohc-indents-register .pharmacy-request-filters .field:has(input[type="search"]) { grid-column:1/-1; }
+ .ohc-indents-register .pharmacy-request-filters .button { grid-column:1/-1;min-height:44px; }
+ .ohc-indents-register .pharmacy-request-filters input { min-width:0;height:44px;min-height:44px;font-size:16px;padding:8px; }
+ .ohc-indents-register .data-table-scroll { border:0;background:transparent;overflow:visible; }
+ .ohc-indents-register .ohc-indent-table,.ohc-indents-register .ohc-indent-table tbody { display:block; }
+ .ohc-indents-register .ohc-indent-table thead { position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%); }
+ .ohc-indents-register .ohc-indent-table tbody { display:grid;gap:8px; }
+ .ohc-indents-register .ohc-indent-table tbody tr { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--color-rule);border-radius:6px;background:var(--color-cotton);overflow:hidden; }
+ .app-layout .ohc-indents-register .ohc-indent-table tbody td { display:block;width:auto;min-width:0;padding:6px 8px;border:0; }
+ .ohc-indents-register .ohc-indent-table .indent-register-code { grid-column:1;grid-row:1;align-self:center; }
+ .ohc-indents-register .ohc-indent-table .indent-register-action { grid-column:2;grid-row:1;justify-self:end; }
+ .ohc-indents-register .ohc-indent-table .indent-register-company { grid-column:1;grid-row:2; }
+ .ohc-indents-register .ohc-indent-table .indent-register-stage { grid-column:2;grid-row:2;align-self:center; }
+ .ohc-indents-register .ohc-indent-table .indent-register-items { grid-column:1;grid-row:3; }
+ .ohc-indents-register .ohc-indent-table .indent-register-received { grid-column:2;grid-row:3; }
+ .ohc-indents-register .ohc-indent-table .indent-register-items::before,.ohc-indents-register .ohc-indent-table .indent-register-received::before { display:block;font-size:12px;line-height:16px;color:var(--color-muted); }
+ .ohc-indents-register .ohc-indent-table .indent-register-items::before { content:'Items'; }
+ .ohc-indents-register .ohc-indent-table .indent-register-received::before { content:'Received'; }
+ .ohc-indents-register .ohc-indent-table .button { min-height:44px; }
+ .ohc-indents-register .data-table-pagination { flex-wrap:wrap; }
+ .ohc-indents-register .data-table-pagination .button { min-height:44px; }
+ .ohc-indents-register .ohc-indent-table .data-table-state { grid-column:1/-1; }
+}

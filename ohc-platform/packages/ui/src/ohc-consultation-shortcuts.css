@@ -1,0 +1,46 @@
+.ohc-consultation-shortcut-toolbar { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--color-rule); }
+.ohc-consultation-shortcut-title, .ohc-consultation-shortcut-settings, .ohc-consultation-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.ohc-consultation-shortcut-title { font-size: 13px; }
+.ohc-consultation-shortcut-title strong { font-weight: 500; }
+.ohc-consultation-shortcut-title > span, .ohc-consultation-help { color: var(--color-muted); font-size: 11px; }
+.ohc-consultation-shortcut-settings > .field { width: min(340px, 100%); }
+.ohc-consultation-shortcut-settings .field { display: flex; align-items: center; gap: 7px; }
+.ohc-consultation-shortcut-settings .field label { margin: 0; white-space: nowrap; font-size: 11px; }
+.ohc-consultation-shortcut-settings .field select { font-size: 12px; }
+.ohc-consultation-group-row, .ohc-consultation-chip-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.ohc-consultation-group-row { flex-basis: 100%; }
+.ohc-consultation-group-row .button, .ohc-consultation-chip-row .button, .ohc-consultation-shortcut-settings > .button, .ohc-consultation-feedback .button { padding: 7px 9px; min-height: 34px; font-size: 12px; white-space: normal; text-align: left; border-radius: 7px; }
+.ohc-consultation-group-row .button[aria-pressed='true'], .ohc-consultation-chip-row .button[aria-pressed='true'] { background: var(--color-settings-active); color: var(--color-ink); border-color: var(--color-accent); }
+.ohc-consultation-complaint, .ohc-consultation-assessment { min-width: 0; container-type: inline-size; container-name: ohc-consultation-column; }
+.ohc-consultation-complaint textarea, .ohc-consultation-assessment textarea { field-sizing: content; min-height: 92px; max-height: 300px; }
+.ohc-consultation-quick-section { padding: 12px; margin-bottom: 12px; background: var(--color-cotton); border: 1px solid var(--color-rule); border-radius: 10px; }
+.ohc-consultation-heading { justify-content: space-between; margin-bottom: 9px; min-height: 30px; }
+.ohc-consultation-heading h3 { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; margin: 0; }
+.ohc-consultation-heading > .button { padding: 5px 7px; min-height: 30px; }
+.ohc-consultation-heading > .button[aria-pressed='true'] { color: var(--color-accent-2); }
+.ohc-consultation-prompt-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-top: 12px; }
+.ohc-consultation-assessment .ohc-consultation-quick-section > .field { margin-top: 10px; }
+.ohc-consultation-assessment .ohc-consultation-quick-section > .button { margin-top: 10px; font-size: 12px; padding: 7px 10px; }
+.ohc-consultation-help { display: block; margin-top: 7px; }
+.ohc-consultation-held { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-top: 10px; font-size: 12px; }
+.ohc-consultation-held small { flex-basis: 100%; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--color-muted); }
+.ohc-consultation-held .button { font-size: 12px; padding: 7px 9px; }
+.ohc-consultation-kept-assessments { margin-top: 7px; }
+.ohc-consultation-feedback { grid-column: 1 / -1; }
+@container ohc-consultation-column (max-width: 340px) {
+  .ohc-consultation-prompt-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 700px) {
+  .ohc-consultation-shortcut-settings { width: 100%; justify-content: space-between; }
+  .ohc-consultation-shortcut-settings > .field { flex: 1; width: auto; }
+  .ohc-consultation-shortcut-settings .field select { min-width: 0; }
+  .ohc-consultation-group-row .button, .ohc-consultation-chip-row .button, .ohc-consultation-heading > .button, .ohc-consultation-held .button, .ohc-consultation-feedback .button, .ohc-consultation-shortcut-settings > .button { min-height: 44px; }
+  .ohc-consultation-quick-section { padding: 10px; }
+}
+@media (max-width: 400px) {
+  .ohc-consultation-prompt-grid { grid-template-columns: minmax(0, 1fr); }
+  .ohc-consultation-shortcut-settings { align-items: stretch; flex-direction: column; }
+  .ohc-consultation-shortcut-settings > .button { align-self: flex-end; }
+  .ohc-consultation-shortcut-settings .field { display: block; }
+  .ohc-consultation-shortcut-settings .field label { display: block; margin-bottom: 5px; }
+}
