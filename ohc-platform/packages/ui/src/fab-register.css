@@ -166,3 +166,8 @@
  .fab-register-date-fields { grid-template-columns:1fr; gap:0; }
  .fab-register-dialog .form-actions .button { min-height:44px; font-size:13px; padding:6px 10px; white-space:normal; }
 }
+.fab-approved-history { min-width:0; }
+.fab-approved-history h3 { margin:8px 0 12px;font-size:16px; }
+.fab-approved-history table { border-collapse:collapse;font-size:13px; }
+.fab-approved-history :is(th,td) { border:1px solid #DCE2E9;padding:6px 8px;line-height:1.4; }
+.fab-approved-history .form-actions { margin:8px 0; }
