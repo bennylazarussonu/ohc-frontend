@@ -13,3 +13,9 @@ Stock, Supply requests and Inspections share a compact tab row. Save changes now
 - All test writes were handled by dummy APIs. No real stock, clinical or password updates were used.
 
 The release changes only `packages/ui/src/fab.jsx` and its scoped `fab-density.css`. The organisation web container is the only service to replace; the API, database and other projects stay running.
+
+## Live verification
+
+Published to `https://rx10.app/ohc/` as `ohc-fab-density-web-org:20261209`. The public index matches the built release and the readiness endpoint returns HTTP 200. Browser checks against the published assets, with every API request intercepted by dummy fixtures, passed for Doctor (1600/390px), Administrator (1280px) and Custodian (390px). No unexpected requests, browser errors or horizontal page overflow occurred.
+
+Before/after fingerprints of all 61 checked OHC collections match. The API and all 31 other running containers remained unchanged, including Akshar. A source backup and the previous image are retained under `/opt/ohc-rx10/backups/fab-density-20261209` for rollback. No database migration was run.
