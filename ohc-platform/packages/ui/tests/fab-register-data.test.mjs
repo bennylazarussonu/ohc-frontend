@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fetchRegisterHistory, registerRows, registerSheets, reportPeriod } from '../src/fab-register-data.js';
+import { fetchRegisterHistory, registerDetails, registerHeaders, registerRows, registerSheets, reportPeriod } from '../src/fab-register-data.js';
 import { registerWorkbook } from '../src/fab-register-workbook.js';
 
 const item = { template_id: 't1', medicine_name: 'Paracetamol', unit: 'tablets', required_quantity: 10, current_quantity: 11, available_quantity: 9, expired_quantity: 2, batches: [{ id: 'b1' }, { id: 'b2' }] };
@@ -26,11 +26,12 @@ test('month / fortnight boundaries include month-end leap days and cap the curre
 });
 test('export reconstructs end-of-period balances, includes zeros, and separates initial stock', () => {
   const sheets = registerSheets(args), row = sheets[0].rows[11];
-  assert.deepEqual(row.slice(5, 10), [14, 12, 0, 4, '2026-12-09']);
-  assert.equal(sheets[0].rows[12][5], 0);
+  assert.equal(row[5], 10); assert.equal(row[6], '2026-12-09');
+  assert.deepEqual(sheets[0].rows[10], registerHeaders); assert.equal(sheets[0].rows[12][5], 10);
   const replacement = sheets[1]; assert.deepEqual(replacement.rows[10].slice(3), ['2026-12-02', '2026-12-09', 'Period total']);
   assert.deepEqual(replacement.rows[11].slice(3), [4, 4, 8]);
-  assert.match(sheets[0].rows[8][0], /current saved values/);
+  assert.match(sheets[0].rows[8][0], /current saved details/);
+  assert.doesNotMatch(JSON.stringify(sheets), /Not recorded/);
 });
 test('historical-only items are retained in the replacement export', () => {
   const old = event('old', '2026-12-05', 'FAB_ALLOCATION', 3, 'old-batch'); old.stock.item_name = 'Previous item';
@@ -39,6 +40,16 @@ test('historical-only items are retained in the replacement export', () => {
 });
 test('period export rejects missing movements instead of inventing a zero historical balance', () => {
   assert.throws(() => registerSheets({ ...args, history: [] }), /does not reconcile/);
+});
+test('category reuses the saved medicine; only verified checks contribute to the last checked date', async () => {
+  const calls=[];
+  const api={post:async()=>({total:history.length,items:history}),request:async path=>{calls.push(path);return path.endsWith('/inspections')?{items:[{status:'Pending',submitted_at:'2026-12-20T08:00:00Z',items:[{template_id:'t1'}]},{status:'Verified',submitted_at:'2026-12-10T22:00:00Z',items:[{template_id:'t1'}]}]}:{category:'Saved category'};}};
+  const loaded=await registerDetails(api,{zone:{id:'z'},inventory:[{...item,medicine_id:'m'}]},true);
+  const [row]=registerRows(loaded.inventory,loaded.history);
+  assert.equal(row.category,'Saved category');assert.equal(row.checkedDate,'2026-12-11');assert.equal(row.lastDate,'2026-12-09');
+  assert.ok(calls.includes('/medicines/m'));
+  const limited=await registerDetails(api,{zone:{id:'z'},inventory:[{...item,medicine_id:'m'}]},false);
+  assert.equal(limited.inventory[0].category,'');
 });
 test('history fetch reads all pages and refuses duplicates, changed totals and truncated ledgers', async () => {
   const calls = [];

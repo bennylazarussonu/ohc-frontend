@@ -1,4 +1,27 @@
 export const registerToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+export const registerHeaders = ['S.NO.', 'ITEM', 'CATEGORY', 'EXPIRY DATE', 'UNIT', 'QTY', 'DATE ON WHICH LAST-CHECKED/ REPLACED'];
+
+export async function registerDetails(api, data, canReadCatalogue, cancelled = () => false) {
+  const [history, checks] = await Promise.all([
+    fetchRegisterHistory(api, data.zone.id, cancelled), api.request(`/fab/zones/${data.zone.id}/inspections`),
+  ]);
+  if (cancelled() || !history) return null;
+  const catalogue = new Map(), ids = [...new Set(data.inventory.map(row => row.medicine_id))];
+  let next = 0;
+  if (canReadCatalogue) await Promise.all(Array.from({ length: Math.min(4, ids.length) }, async () => {
+    while (next < ids.length && !cancelled()) {
+      const id = ids[next++];
+      try { catalogue.set(id, await api.request(`/medicines/${id}`)); }
+      catch (error) { if (![403,404].includes(error.status)) throw error; }
+    }
+  }));
+  const checked = new Map();
+  for (const inspection of checks.items || []) if (inspection.status === 'Verified' && inspection.submitted_at) {
+    const date = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(inspection.submitted_at));
+    for (const item of inspection.items) checked.set(item.template_id, [...(checked.get(item.template_id) || []), date]);
+  }
+  return { history, inventory: data.inventory.map(row => ({ ...row, category: row.category || catalogue.get(row.medicine_id)?.category || '', check_dates: checked.get(row.template_id) || [] })) };
+}
 
 export function reportPeriod(mode, month, from, to, today = registerToday()) {
   if (mode === 'month') {
@@ -46,7 +69,10 @@ export function registerRows(inventory, history) {
     const ids = new Set(item.batches.map(batch => batch.id));
     const events = history.filter(event => ids.has(event.batch_id));
     const [lastDate, lastQuantity] = supplyByDate(events)[0] || [];
-    return { ...item, events, unit: item.unit || 'units', lastDate, lastQuantity, pending: Math.max(0, item.required_quantity - item.available_quantity) };
+    const opening = events.filter(event=>event.kind==='FAB_OPENING').map(event=>event.effective_date);
+    const checkedDate = [item.last_checked, ...(item.check_dates || []), lastDate, ...opening].filter(Boolean).sort().at(-1) || '';
+    const expiryDates = [...new Set(item.batches.filter(batch=>batch.quantity>0 && batch.expiry_date).map(batch=>batch.expiry_date))].sort();
+    return { ...item, events, unit: item.unit || 'NO.', lastDate, lastQuantity, checkedDate, expiryDates, pending: Math.max(0, item.required_quantity - item.available_quantity) };
   });
 }
 
@@ -78,22 +104,20 @@ export function registerSheets({ inventory, history, zone, organisation, period,
   const code = zone.box_code || `FAB-${String(zone.number).padStart(5, '0')}`;
   const metadata = [
     ['First Aid Box Register', code],
-    ['Organisation', organisation?.name || 'Not recorded'],
-    ['Project (current details)', organisation?.project_name || organisation?.project || 'Not recorded'],
-    ['Box (current details)', zone.zone_name], ['Location (current details)', zone.location || 'Not recorded'],
-    ['Holder (current details)', zone.holder_name || zone.custodian?.name || 'Not assigned'],
+    ['Organisation', organisation?.name || ''],
+    ['Project (current details)', organisation?.project_name || organisation?.project || ''],
+    ['Box (current details)', zone.zone_name], ['Location (current details)', zone.location || ''],
+    ['Holder (current details)', zone.holder_name || zone.custodian?.name || ''],
     ['Reporting period', `${period.from} to ${period.to}`], ['Generated', generated],
   ];
   const contents = rows.map((row, i) => {
     const batches = historicalBatches(row.events, period.to);
-    const quantity = sum(batches, batch => batch.quantity);
-    const usable = sum(batches, batch => batch.expiry_date && batch.expiry_date < period.to ? 0 : batch.quantity);
-    const [lastDate, lastQuantity] = supplyByDate(row.events.filter(event => event.effective_date <= period.to))[0] || [];
-    return [i + 1, row.medicine_name, row.category || 'Not recorded', row.unit, row.required_quantity, quantity, usable, Math.max(0, row.required_quantity - usable), lastQuantity ?? '', lastDate || '', [...new Set(batches.filter(batch => batch.quantity > 0).map(batch => batch.expiry_date || 'Not recorded'))].join('; '), usable < row.required_quantity ? 'Needs refill' : 'At / above target'];
+    const checked = registerRows([{...row,batches:row.batches,last_checked:row.last_checked<=period.to?row.last_checked:'',check_dates:(row.check_dates || []).filter(date=>date<=period.to)}], row.events.filter(event=>event.effective_date<=period.to))[0].checkedDate;
+    return [i + 1, row.medicine_name, row.category || '', [...new Set(batches.filter(batch => batch.quantity > 0 && batch.expiry_date).map(batch => batch.expiry_date))].sort().join('; '), row.unit, row.required_quantity, checked];
   });
-  const note = ['Standard quantities and organisation / holder details are current saved values; historical versions are not available. Balances use recorded batch movements through the period end.'];
+  const note = ['QTY is the standard required quantity. Project, holder, category and standard quantities use current saved details. Dates are taken from saved stock entries and verified checks.'];
   return [
-    { name: 'Box contents', rows: [...metadata, note, [], ['S.No.', 'Item', 'Category', 'Unit', 'Standard QTY (current)', 'Recorded balance at period end', 'Usable at period end', 'Refill shortfall vs current standard', 'Last supplied', 'Last supply date', 'Expiry dates', 'Remarks'], ...contents], headerRow: 11, widths: [8, 42, 18, 12, 16, 20, 18, 22, 16, 18, 28, 22] },
+    { name: 'Box contents', rows: [...metadata, note, [], registerHeaders, ...contents], headerRow: 11, widths: [8, 48, 20, 24, 12, 10, 34] },
     { name: 'Replacement register', rows: [...metadata, ['Completed supplies only. Opening stock is excluded. Transfers are not treated as consumption.'], [], ['Item', 'Unit', 'Standard QTY (current)', ...dates, 'Period total'], ...allRows.map(row => {
       const byDate = new Map(supplyByDate(row.events.filter(event => event.effective_date >= period.from && event.effective_date <= period.to)));
       return [row.medicine_name, row.unit, row.required_quantity ?? 'Historical item', ...dates.map(date => byDate.get(date) || 0), sum([...byDate.values()], value => value)];
