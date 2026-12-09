@@ -14,3 +14,9 @@ Historical project/holder/target versions do not exist in the current API. The d
 - Desktop/mobile browser journeys pass at 1600, 1280, 390 and 320px. Latest quantities, preview-only behaviour, monthly/fortnightly downloads, retained Box contents and handover history, role visibility and history-failure recovery were checked. No browser errors or horizontal page overflow occurred.
 - Eight downloaded workbooks were independently read with openpyxl and ZIP CRC validation. Sheet names, headers, frozen rows, balances, date columns and totals matched the dummy source data.
 - ESLint and the organisation production build pass.
+
+## Live verification
+
+Published to `https://rx10.app/ohc/` as `ohc-fab-register-export-web-org:20261209`. The public index matches the final local build and readiness returns HTTP 200. Published-asset browser journeys passed for Doctor (1600/390px), Administrator (1280px) and Custodian (390px), with every API call intercepted by dummy fixtures. The four resulting XLSX files were independently opened and checked for two sheets, readable merged headings/metadata, date columns, balances, supply totals and ZIP integrity. No browser errors, unexpected API requests or horizontal page overflow occurred.
+
+All 61 checked OHC collection fingerprints match before and after the complete release. The API and all 31 other containers, including Akshar, remained unchanged. No database migration or password change was performed. Rollback artifacts are retained under `/opt/ohc-rx10/backups/fab-register-ui-20261209` and `/opt/ohc-rx10/backups/fab-register-export-20261209`.
