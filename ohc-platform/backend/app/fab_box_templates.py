@@ -10,6 +10,7 @@ from .fab import FAB, public_zone
 from .fab_documents import TemplateDocument, ZoneDocument
 from .fab_opening import FABOpening, OpeningDetails, validate_counts
 from .fab_schemas import ZoneCreate
+from .fab_standard_contents import COMPANY_ID, CONTENTS
 from .medicine_schemas import medicine_key
 from .schemas import Input
 
@@ -77,6 +78,8 @@ class FABBoxTemplates:
     def suggestion(self, principal, source_zone_id=None):
         self.check(principal)
         query = self.fab.query(principal)
+        if not source_zone_id and str(principal["membership"]["organisation_id"]) == COMPANY_ID:
+            return self.company_standard(principal)
         if source_zone_id:
             source = self.fab.zone(principal, source_zone_id)
         else:
@@ -117,6 +120,33 @@ class FABBoxTemplates:
         return {
             "source": "Suggested first-aid supplies",
             "kind": "starter",
+            "items": items,
+            "unmatched": unmatched,
+        }
+
+    def company_standard(self, principal):
+        """Resolve live catalogue identities; never write a target or stock record."""
+        masters = {}
+        for master in self.db.medicines.find(self.service.medicines.query(principal)):
+            masters.setdefault(normalise(master["drug_name_and_dose"]), []).append(master)
+        targets = {}
+        for name, _category, quantity in CONTENTS:
+            key = normalise(name)
+            if key not in targets:
+                targets[key] = {"name": name, "quantity": 0}
+            targets[key]["quantity"] += quantity
+        items, unmatched = [], []
+        for key, target in targets.items():
+            matches = masters.get(key, [])
+            if len(matches) != 1:
+                unmatched.append(target["name"])
+                continue
+            master = matches[0]
+            items.append({**self.line(master, target["quantity"]), "category": master.get("category", ""), "unit": "NO."})
+        return {
+            "source": "Company standard contents",
+            "kind": "company_standard",
+            "standard_rows": len(CONTENTS),
             "items": items,
             "unmatched": unmatched,
         }
