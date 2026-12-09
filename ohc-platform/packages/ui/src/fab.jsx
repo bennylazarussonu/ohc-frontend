@@ -2,6 +2,7 @@ import { ChevronDown, ArrowLeft, ClipboardCheck, Pencil, History, Save, Plus, Sc
 import { useEffect, useId, useRef, useState } from 'react';
 import { Button, Empty, Field, Loading, Notice, PageTitle, StatusBadge, SurfacePanel, TableScroll } from './components.jsx';
 import { MedicinePicker } from './medicine-picker.jsx';
+import { FABRegister } from './fab-register.jsx';
 import { FABHistoryPanel } from './fab-history.jsx';
 import { StockPicker } from './dispensing.jsx';
 import { RecordDialog } from './record-dialog.jsx';
@@ -31,7 +32,7 @@ export function FABPage({ api, embedded = false, initialZoneId }) {
   const inventoryFormId = useId();
   const requestedZone = useRef(null);
   const detailAnchor = useRef(null);
-  const [detailTab, setDetailTab] = useState('stock');
+  const [detailTab, setDetailTab] = useState('register');
   const [pickerOpen, setPickerOpen] = useState(false);
   const [assignmentOpen, setAssignmentOpen] = useState(false);
   const [handoverOpen, setHandoverOpen] = useState(false);
@@ -59,7 +60,7 @@ export function FABPage({ api, embedded = false, initialZoneId }) {
   useEffect(() => {
     if (!initialZoneId) { if (requestedZone.current) setPickerOpen(true); requestedZone.current = null; return; }
     if (blocked || zoneNavigationBlocked || requestedZone.current === initialZoneId) return;
-    requestedZone.current = initialZoneId; setSelected(initialZoneId);setDetailTab('stock');setPickerOpen(false);
+    requestedZone.current = initialZoneId; setSelected(initialZoneId);setDetailTab('register');setPickerOpen(false);
   }, [initialZoneId, blocked, zoneNavigationBlocked]);
   useEffect(() => {
     if (!selected) return;
@@ -83,7 +84,7 @@ export function FABPage({ api, embedded = false, initialZoneId }) {
     try {
       const result = await api.post(attempt.path, attempt.payload);
       setOperation(null); setRevision(value => value + 1);
-      if (attempt.kind === 'zone') { setSelected(result.zone.id); openBoxLocation(result.zone.id); setDetailTab('stock'); setPickerOpen(false); setZoneForm(false); setZoneFields({ zone_name: '', location: '' }); setZoneItems([]); zones.reload(); setNotice('Box created'); }
+      if (attempt.kind === 'zone') { setSelected(result.zone.id); openBoxLocation(result.zone.id); setDetailTab('register'); setPickerOpen(false); setZoneForm(false); setZoneFields({ zone_name: '', location: '' }); setZoneItems([]); zones.reload(); setNotice('Box created'); }
       if (attempt.kind === 'template') { setTemplateForm(false); setMedicine(null); setTemplate(emptyTemplate()); setNotice('FAB template item created successfully.'); }
       if (attempt.kind === 'details') { setDetailsForm(null); zones.reload(); setNotice('Box details updated'); }
       if (['open', 'close'].includes(attempt.kind)) { setDrafts({}); setCounts({}); setCountVersion(null); setNotice(attempt.kind === 'open' ? 'FAB visit opened successfully.' : 'FAB visit closed successfully.'); }
@@ -123,13 +124,13 @@ export function FABPage({ api, embedded = false, initialZoneId }) {
       <FABDirectory approvals={zones.data && !zones.data.assigned_only && <FABReviewPanel api={api} revision={revision} blocked={blocked || !!extra || !!zoneForm || !!templateForm || !!reconcile || !!deleting || Object.keys(drafts).length>0 || Object.keys(counts).length>0} onChanged={() => setRevision(value => value+1)} onReview={target => {requestedZone.current=target;reviewTarget.current=target;setDetailTab('requests');setPickerOpen(false);setSelected(target);openBoxLocation(target);setRevision(value=>value+1);}} />} api={api} directory={directory} blocked={blocked || hasUnsavedCounts} onAdd={()=>{setZoneFields(emptyBoxDetails());setZoneItems([]);setOpeningEnabled(false);setOpeningConfirmed(false);setZoneForm(true);}} onSelect={zone=>{
         if(selected===zone.id){requestedZone.current=zone.id;setRevision(value=>value+1);setNotice('');openBoxLocation(zone.id);setPickerOpen(false);return;}
         if(hasUnsavedCounts || templateForm || openingForm || assignmentOpen || detailsForm){setOperation({error:'Finish or cancel your entries before changing boxes.'});return;}
-        requestedZone.current=zone.id;setSelected(zone.id);openBoxLocation(zone.id);setDetailTab(['due','pending','not_inspected'].includes(directory.criteria.attention)||zone.inspection_status==='Pending verification'?'inspections':'stock');setPickerOpen(false);setCounts({});setDrafts({});setExpanded(null);setCountVersion(null);setTemplateForm(false);setMedicine(null);setTemplate(emptyTemplate());setReconcile(false);setDeleting(false);setOperation(null);setNotice('');reviewTarget.current=zone.id;
+        requestedZone.current=zone.id;setSelected(zone.id);openBoxLocation(zone.id);setDetailTab(['due','pending','not_inspected'].includes(directory.criteria.attention)||zone.inspection_status==='Pending verification'?'inspections':'register');setPickerOpen(false);setCounts({});setDrafts({});setExpanded(null);setCountVersion(null);setTemplateForm(false);setMedicine(null);setTemplate(emptyTemplate());setReconcile(false);setDeleting(false);setOperation(null);setNotice('');reviewTarget.current=zone.id;
       }}/>
     </aside><main className="fab-box-detail" aria-label="Selected box" hidden={!selected || pickerOpen}>
     {selected && (!data || data.zone.archived_at) && allBoxesButton}
     {selected && <div ref={detailAnchor} className="fab-replenishment-anchor" />}
     {selected && (state.key !== key ? <Loading /> : state.error ? <><Notice>{state.error}</Notice><Button onClick={reload}>Retry FAB inventory</Button></> : data && (data.zone.archived_at?<FABArchivedBox api={api} data={data} blocked={blocked} onRestore={canLifecycle?()=>setLifecycleForm({action:'restore',reason:'Box returned to service'}):null} onHistory={()=>setHistory(selected)} onHandovers={()=>setHandoverOpen(true)}/>:<SurfacePanel className="fab-detail-panel" title={<span className="fab-detail-title"><span>{data.zone.zone_name}</span><span className="fab-detail-code">{boxCode(data.zone)}</span></span>} action={<div className="fab-detail-actions">{allBoxesButton}
-      {data.opening_stock?.eligible ? <Button permission="fab:manage" disabled={blocked||hasUnsavedCounts} onClick={()=>setOpeningForm(true)}><ClipboardCheck size={16} strokeWidth={1.5} aria-hidden="true" />Record opening stock</Button> : <Button permission="fab:manage" variant={data.visit ? 'secondary' : 'primary'} disabled={blocked || (data.visit && hasUnsavedCounts)} onClick={() => run(data.visit ? 'close' : 'open', `${base}/zones/${selected}/visits/${data.visit ? 'close' : 'open'}`, { zone_version: data.zone.version, ...(data.visit ? { visit_id: data.visit.id } : {}) })}><ClipboardCheck size={16} strokeWidth={1.5} aria-hidden="true" />{data.visit ? 'Finish stock check' : 'Start stock check'}</Button>}
+      {detailTab==='stock' && (data.opening_stock?.eligible ? <Button permission="fab:manage" disabled={blocked||hasUnsavedCounts} onClick={()=>setOpeningForm(true)}><ClipboardCheck size={16} strokeWidth={1.5} aria-hidden="true" />Record opening stock</Button> : <Button permission="fab:manage" variant={data.visit ? 'secondary' : 'primary'} disabled={blocked || (data.visit && hasUnsavedCounts)} onClick={() => run(data.visit ? 'close' : 'open', `${base}/zones/${selected}/visits/${data.visit ? 'close' : 'open'}`, { zone_version: data.zone.version, ...(data.visit ? { visit_id: data.visit.id } : {}) })}><ClipboardCheck size={16} strokeWidth={1.5} aria-hidden="true" />{data.visit ? 'Finish stock check' : 'Start stock check'}</Button>)}
       <details className="fab-box-actions" onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget))event.currentTarget.open=false;}} onKeyDown={event=>{if(event.key==='Escape'){event.currentTarget.open=false;event.currentTarget.querySelector('summary')?.focus();}}}><summary>More actions<ChevronDown size={16} strokeWidth={1.5} aria-hidden="true" /></summary><div>
         {data.opening_stock?.eligible && <Button permission="fab:manage" variant="ghost" disabled={blocked||hasUnsavedCounts} onClick={()=>run('open', `${base}/zones/${selected}/visits/open`, {zone_version:data.zone.version})}>Start stock check</Button>}
         <Button variant="ghost" disabled={blocked} onClick={reload}>{zones.data?.assigned_only ? 'Refresh box' : 'Reset entries'}</Button>
@@ -154,7 +155,13 @@ export function FABPage({ api, embedded = false, initialZoneId }) {
           <Button variant="ghost" onClick={()=>setHandoverOpen(true)}><History size={16} aria-hidden="true" />Handover history</Button>
         </div>
       </div>
-      <div className="fab-view-switch" role="group" aria-label="Box views"><Button variant={detailTab==='stock'?'primary':'ghost'} aria-pressed={detailTab==='stock'} onClick={() => setDetailTab('stock')}><Package size={16} aria-hidden="true" />Stock</Button><Button variant={detailTab==='requests'?'primary':'ghost'} aria-pressed={detailTab==='requests'} onClick={() => setDetailTab('requests')}><PackagePlus size={16} aria-hidden="true" />Supply requests</Button><Button variant={detailTab==='inspections'?'primary':'ghost'} aria-pressed={detailTab==='inspections'} onClick={()=>setDetailTab('inspections')}><ClipboardCheck size={16} aria-hidden="true" />Inspections</Button></div>
+      <div className="fab-view-switch fab-register-views" role="group" aria-label="Box views">
+        <Button variant={detailTab==='register'?'primary':'ghost'} aria-pressed={detailTab==='register'} disabled={hasUnsavedCounts} onClick={() => setDetailTab('register')}><History size={16} aria-hidden="true" />Register</Button>
+        <Button variant={detailTab==='stock'?'primary':'ghost'} aria-pressed={detailTab==='stock'} onClick={() => setDetailTab('stock')}><Package size={16} aria-hidden="true" />Box contents</Button>
+        <Button variant={detailTab==='requests'?'primary':'ghost'} aria-pressed={detailTab==='requests'} disabled={hasUnsavedCounts} onClick={() => setDetailTab('requests')}><PackagePlus size={16} aria-hidden="true" />Supply requests</Button>
+        <Button variant={detailTab==='inspections'?'primary':'ghost'} aria-pressed={detailTab==='inspections'} disabled={hasUnsavedCounts} onClick={()=>setDetailTab('inspections')}><ClipboardCheck size={16} aria-hidden="true" />Inspections</Button>
+      </div>
+      {detailTab==='register' && <FABRegister key={`${selected}:${data.zone.version}`} api={api} data={data} blocked={blocked || hasUnsavedCounts} onContents={()=>setDetailTab('stock')} onRefresh={reload}/>}
       {detailTab==='inspections' && <FABInspectionPanel api={api} zone={data.zone} inventory={data.inventory} blocked={blocked || hasUnsavedCounts} onChanged={()=>{setRevision(value=>value+1);zones.reload();setNotice('Inspection updated. Stock balances were not changed.');}}/>}
       <div hidden={detailTab!=='requests'}><FABReplenishment key={selected} api={api} zone={data.zone} inventory={data.inventory} onChanged={() => setRevision(value => value + 1)} /></div>
       <div hidden={detailTab!=='stock'} className="fab-stock-view">
