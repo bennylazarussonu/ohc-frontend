@@ -18,6 +18,16 @@ The form uses standard targets only by default. Opening stock requires the separ
 
 ## Release status
 
-Prepared on branch ohc-platform/fab-standard-contents. The existing OHC database, API and both web services were found stopped together at approximately 14:23 IST on 9 December 2026; both public readiness and organisation URLs returned 502. A clarification is pending about this shutdown. No existing services were restarted. The isolated release package and images are prepared without activating them or changing live source files. Akshar services and data are outside this release.
+Published at https://itrosh.com on the replacement server provided by the owner. The root address opens /ohc/; the administrator interface remains at /ohc-admin/. Both www and plain HTTP redirect to the HTTPS canonical address. OHC UI links received by the replacement server on the previous host redirect to the new domain; other application routes are unchanged.
 
-Local verification evidence: D:/CodexReleases/ohc-fab-density-tools/standard-contents/browser-result.json and new-box-1600.png / new-box-390.png. Prepared release: /opt/ohc-rx10/backups/fab-standard-contents-20261209 (activation pending).
+The existing OHC installation and database were already running on the replacement server. No database migration or password reset was performed. The API and organisation frontend were updated from their exact existing image bases with the five scoped source changes. The API's organisation and platform origins now use https://itrosh.com. The migrated Docker network is declared external in the release override, preserving the existing network and other services. Both services passed readiness checks.
+
+HTTPS certificates cover itrosh.com and www.itrosh.com. A separate certificate-renewal timer is active, and its renewal dry run passed. Existing certificate renewal jobs were preserved. The domain's A record points to the owner-provided replacement server, and www is a CNAME to itrosh.com.
+
+Public deployment validation passed: organisation and administrator pages return 200; anonymous sign-in is visible on mobile; valid new-domain CSRF checks succeed while unrelated origins are rejected. Published assets were tested with intercepted dummy APIs for Doctor desktop (1600px) and Administrator mobile (390px), including all default contents, quantity edits, a dummy creation payload and no horizontal overflow. No real registration or clinical write was made. A direct read-only runtime check resolved all 33 distinct catalogue items from the supplied 34 rows.
+
+Before-and-after canonical hashes and counts match across all 61 clinical, catalogue, user and configuration record collections (excluding request/session/audit telemetry). Nine unrelated containers retained their original IDs, images and running states. Akshar services and data were not modified.
+
+SSH credentials are stored only in the ignored local .env and were not committed or pushed. The credential file is not part of any release artifact or container image.
+
+Release backup and rollback files: /opt/ohc-rx10/backups/fab-standard-contents-20261209 on the replacement server. Local verification evidence: D:/CodexReleases/ohc-fab-density-tools/standard-contents/itrosh-live-browser-result.json, itrosh-public-http.json, itrosh-records.before.json, itrosh-records.after.json and itrosh-final-verification.json. Production image tags: ohc-fab-standard-api:20261209 and ohc-fab-standard-web-org:20261209.
