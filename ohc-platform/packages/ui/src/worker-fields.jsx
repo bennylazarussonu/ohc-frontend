@@ -6,6 +6,7 @@ import { AadhaarCapture } from './aadhaar-capture.jsx';
 import { ageFromDateOfBirth, clinicalDate } from './worker-age.js';
 import './clinical-compact-layout.css';
 import { WorkerIdentityCheck } from './worker-identity-check.jsx';
+import { ContractorTypeahead } from './worker-contractor-picker.jsx';
 
 export const workerTextFields = [
   ['name', 'Name', 120], ['employee_id', 'Employee ID', 64], ['fathers_name', "Father’s Name", 120],
@@ -15,7 +16,8 @@ export const workerTextFields = [
 export const dateOnly = value => value ? value.split('-').reverse().join('/') : '—';
 export const bloodLabel = blood => blood ? `${blood.group}${blood.rh_factor === 'POSITIVE' ? '+' : '-'}` : '—';
 
-function WorkerTextField({ entry: [key, label, maxLength], worker, candidate, focusName = false }) {
+function WorkerTextField({ entry: [key, label, maxLength], worker, candidate, api, disabled, focusName = false }) {
+  if (key === 'contractor_name') return <ContractorTypeahead api={api} name={key} label={label} defaultValue={worker[key] || ''} allowCustom disabled={disabled} />;
   return <Field label={label} name={key} defaultValue={worker[key] || ''} maxLength={maxLength} required={key === 'name' || (candidate && key === 'designation')} autoFocus={focusName && key === 'name'} autoComplete="off" inputMode={key === 'aadhar_no' ? 'numeric' : key === 'phone_no' ? 'tel' : undefined} />;
 }
 
@@ -45,8 +47,8 @@ function WorkerBirthAgeFields({ worker }) {
   </>;
 }
 
-function WorkerFieldContents({ worker, candidate = false, includeClinical = true, registration = false, candidateRegistration = false, compact = false }) {
-  const textFields = fields => fields.map(entry => <WorkerTextField key={entry[0]} entry={entry} worker={worker} candidate={candidate} focusName={registration} />);
+function WorkerFieldContents({ worker, api, captureDisabled, candidate = false, includeClinical = true, registration = false, candidateRegistration = false, compact = false }) {
+  const textFields = fields => fields.map(entry => <WorkerTextField key={entry[0]} entry={entry} worker={worker} candidate={candidate} api={api} disabled={captureDisabled} focusName={registration} />);
   if (compact) return <div className="worker-compact-grid">
     {textFields(['name', 'employee_id', 'fathers_name', 'phone_no'].map(key => workerTextFields.find(entry => entry[0] === key)))}
     {textFields(workerTextFields.filter(entry => entry[0] === 'aadhar_no'))}
