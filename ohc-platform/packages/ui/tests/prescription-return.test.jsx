@@ -6,7 +6,7 @@ import { DispensingPage } from '../src/dispensing.jsx';
 const record = { id: 'a'.repeat(24), number: 7, kind: 'OPD_PRESCRIPTION', worker: { name: 'DEMO Return Worker' }, items: [{ item_name: 'Test medicine', brand: 'Brand', batch_number: 3, units: 6, returned_units: 1, net_units: 5, per_unit_cost: '1.25' }], handler: { name: 'Staff', username: 'staff' }, created_at: '2026-11-16T10:00:00Z' };
 const preview = { dispense_id: record.id, number: 7, worker: record.worker, rows: [{ allocation_index: 0, medicine_name: 'Test medicine', brand: 'Brand', batch_number: 3, expiry_date: '2028-11-30', dispensed_units: 6, returned_units: 1, net_units: 5, returnable_units: 5, eligible: true, batch_version: 4 }], returns: [], return_count: 0 };
 function server(shown = preview) {
-  return { request: vi.fn().mockResolvedValue(shown), post: vi.fn(async path => path.endsWith('/history/search') ? { items: [record], total: 1 } : { id: 'returned', number: 2 }) };
+  return { request: vi.fn().mockResolvedValue(shown), post: vi.fn(async path => path.endsWith('/history/search') ? { items: [record], total: 1 } : path.endsWith('/prescriptions/search') ? { items: [], total: 0 } : { id: 'returned', number: 2 }) };
 }
 async function open(api) {
   render(<DispensingPage api={api} canReturn />);

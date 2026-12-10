@@ -13,3 +13,68 @@
 .prescription-supply-result { display:grid; gap:4px; margin:12px 0; padding:12px 16px; border:1px solid var(--color-border, #DCE2E9); border-left:3px solid #176648; border-radius:6px; background:#E6F3ED; color:#172534; overflow-wrap:anywhere; }
 .prescription-supply-result strong { font-weight:600; }
 .prescription-supply-result span { font-size:13px; line-height:1.5; }
+
+.dispense-workspace-heading h1 { margin: 0 0 5px; font-size: 23px; line-height: 1.2; }
+.dispense-workspace-tabs { display: flex; flex-wrap: wrap; gap: 0 12px; margin-bottom: 9px; border-bottom: 1px solid var(--color-rule); }
+.dispense-workspace-tabs a { display: inline-flex; align-items: center; min-height: 36px; border-bottom: 2px solid transparent; padding: 3px 4px; color: var(--color-ink-2); font-size: 13px; }
+.dispense-workspace-tabs a[aria-current="page"] { color: var(--color-accent); border-color: currentColor; font-weight: 600; }
+.dispense-queue, .dispense-search { min-width: 0; }
+.dispense-queue-toolbar { display: flex; align-items: end; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 9px; }
+.dispense-search { position: relative; flex: 0 1 420px; }
+.dispense-search > svg { position: absolute; bottom: 10px; left: 10px; color: var(--color-muted); pointer-events: none; }
+.dispense-queue .dispense-search input { min-height: 38px; padding-left: 34px; }
+.dispense-queue-toolbar .field { margin: 0; }
+.dispense-queue-count { margin-left: auto; padding: 7px 0; color: var(--color-muted); font-size: 13px; }
+.dispense-filters > summary { min-height: 38px; padding: 8px 0; color: var(--color-accent); cursor: pointer; }
+.dispense-filters[open] { flex-basis: 100%; }
+.dispense-filters[open] .form-actions { margin-top: 6px; }
+.dispense-queue .table-hint, .dispense-fill-compact .table-hint { display: none; }
+.dispense-queue .table-scroll, .dispense-fill-compact .table-scroll { overflow: visible; }
+.dispense-queue .dispense-queue-table, .dispense-fill-compact .dispense-quantities { width: 100%; min-width: 0; }
+.dispense-queue-table .dispense-worker { width: 40%; }
+.dispense-queue-table .dispense-state .status { white-space: normal; }
+.dispense-queue-table .dispense-action, .dispense-queue-table th:last-child { text-align: right; }
+.dispense-queue .dispense-queue-table :is(th,td), .dispense-fill-compact .dispense-quantities :is(th,td) { padding: 6px 10px; overflow-wrap: anywhere; }
+.dispense-queue-table .dispense-action .button { min-height: 36px; padding: 4px 0 4px 4px; color: var(--color-accent); font-size: 13px; white-space: normal; }
+.dispense-queue-table .dispense-action svg { flex: 0 0 auto; }
+.dispense-fill-compact .worker-fieldset { min-width: 0; }
+.dispense-fill-compact .dispense-quantities { table-layout: fixed; }
+.dispense-quantities th:first-child { width: 31%; }
+.dispense-quantities th:last-child { width: 26%; }
+.dispense-quantities td[data-label="Pending"] { font-weight: 600; }
+.dispense-quantities td[data-label] { font-variant-numeric: tabular-nums; }
+.dispense-quantities .dispense-now input { width: min(100%, 88px); min-height: 36px; padding: 4px 8px; }
+.dispense-now .cell-subtitle { margin-top: 3px; }
+.dispense-quantities :is(.dispense-directions,.dispense-stock-options) { margin-top: 4px; font-size: 12px; }
+.dispense-quantities details > summary { color: var(--color-accent); cursor: pointer; white-space: normal; }
+.dispense-quantities details select { width: 100%; max-width: 100%; min-width: 0; margin-top: 4px; }
+.dispense-quantities .dispense-manual-total input { width: 100%; min-width: 0; }
+.dispense-quantities .dispense-manual-total .button { width: 100%; min-width: 0; margin-top: 4px; padding: 4px 6px; white-space: normal; font-size: 12px; line-height: 1.4; }
+.dispense-unavailable { color: var(--color-warning-ink); }
+
+@media (max-width: 760px) {
+  .dispense-workspace-tabs { gap: 0 7px; }
+  .dispense-workspace-tabs a { min-height: 44px; padding-inline: 1px; font-size: 12px; }
+  .dispense-search { flex-basis: 100%; }
+  .dispense-queue .dispense-search input { min-height: 44px; font-size: 16px; }
+  .dispense-search > svg { bottom: 14px; }
+  .dispense-filters > summary { min-height: 44px; }
+  .dispense-queue .dispense-queue-table, .dispense-fill-compact .dispense-quantities,
+  .dispense-queue-table tbody, .dispense-quantities tbody { display: block; }
+  .dispense-queue-table thead, .dispense-quantities thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .dispense-queue-table tbody tr, .dispense-quantities tbody tr { display: grid; align-items: center; gap: 3px 8px; padding: 7px 8px; }
+  .dispense-queue-table tbody tr + tr, .dispense-quantities tbody tr + tr { border-top: 1px solid var(--color-rule); }
+  .dispense-queue .dispense-queue-table td, .dispense-fill-compact .dispense-quantities td { position: static; min-width: 0; width: auto; height: auto; padding: 0; border: 0; white-space: normal; }
+  .dispense-queue-table tbody tr { grid-template-columns: minmax(0,1.15fr) minmax(0,1fr); grid-template-areas: "worker action" "date status"; }
+  .dispense-queue-table .dispense-worker { grid-area: worker; }
+  .dispense-queue-table .dispense-action { grid-area: action; }
+  .dispense-queue-table .dispense-action .button { min-height: 44px; line-height: 1.25; text-align: right; }
+  .dispense-queue-table .dispense-date { grid-area: date; color: var(--color-muted); font-size: 12px; }
+  .dispense-queue-table .dispense-state { grid-area: status; justify-self: end; }
+  .dispense-quantities tbody tr { grid-template-columns: repeat(3,minmax(0,1fr)); row-gap: 5px; align-items: start; }
+  .dispense-quantities td:is(.dispense-medicine,.dispense-now,.dispense-manual-total) { grid-column: 1 / -1; }
+  .dispense-quantities td[data-label]::before { content: attr(data-label); display: block; color: var(--color-muted); font-size: 12px; font-weight: 400; }
+  .dispense-fill-compact .dispense-quantities .dispense-now { padding-top: 5px; border-top: 1px solid var(--color-rule); }
+  .dispense-fill-compact .dispense-quantities :is(input,select) { min-height: 44px; font-size: 16px; }
+  .dispense-quantities details > summary { padding-block: 8px; }
+}
