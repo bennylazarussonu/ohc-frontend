@@ -29,7 +29,7 @@
 .dispense-filters[open] { flex-basis: 100%; }
 .dispense-filters[open] .form-actions { margin-top: 6px; }
 .dispense-queue .table-hint, .dispense-fill-compact .table-hint { display: none; }
-.dispense-queue .table-scroll, .dispense-fill-compact .table-scroll { overflow: visible; }
+.dispense-queue .table-scroll { overflow: visible; }
 .dispense-queue .dispense-queue-table, .dispense-fill-compact .dispense-quantities { width: 100%; min-width: 0; }
 .dispense-queue-table .dispense-worker { width: 40%; }
 .dispense-queue-table .dispense-state .status { white-space: normal; }
@@ -37,15 +37,37 @@
 .dispense-queue .dispense-queue-table :is(th,td), .dispense-fill-compact .dispense-quantities :is(th,td) { padding: 6px 10px; overflow-wrap: anywhere; }
 .dispense-queue-table .dispense-action .button { min-height: 36px; padding: 4px 0 4px 4px; color: var(--color-accent); font-size: 13px; white-space: normal; }
 .dispense-queue-table .dispense-action svg { flex: 0 0 auto; }
-.dispense-fill-compact .worker-fieldset { min-width: 0; }
+.record-dialog.dispense-fill-compact { width: min(990px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); margin: 12px auto auto; padding: 0; overflow: hidden; }
+.record-dialog.dispense-fill-compact[open] { display: flex; flex-direction: column; }
+.dispense-fill-compact > .record-dialog-heading { align-items: center; flex-shrink: 0; margin: 0; padding: 0 14px; border-bottom: 1px solid var(--color-rule); }
+.dispense-fill-compact > .record-dialog-heading h2 { font-size: 18px; }
+.dispense-fill-compact > .prescription-fill-summary { display: flex; flex-wrap: wrap; flex-shrink: 0; align-items: baseline; gap: 0 10px; margin: 0; padding: 6px 14px; }
+.dispense-fill-compact > .prescription-fill-summary .cell-subtitle { margin: 0; }
+.dispense-fill-compact > .prescription-supply-result { min-height: 0; max-height: 24dvh; overflow-y: auto; margin: 0 14px 8px; padding: 6px 10px; }
+.dispense-fill-compact > :is(.notice, .loading-region, .button), .dispense-fill-compact form > :is(.notice, .section-note) { margin: 4px 14px; }
+.dispense-fill-compact > form { display: flex; flex-direction: column; min-height: 0; margin: 0; overflow: hidden; }
+.dispense-fill-lines { position: relative; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.dispense-fill-compact .table-scroll { overflow: visible; padding: 0; border: 0; border-radius: 0; box-shadow: none; }
+.dispense-fill-compact form > .form-actions { position: static; display: flex; flex-shrink: 0; justify-content: flex-end; gap: 6px; padding: 8px 14px; }
+.dispense-fill-compact form > .form-actions > .button { width: auto; min-height: 36px; margin: 0; padding: 4px 12px; }
 .dispense-fill-compact .dispense-quantities { table-layout: fixed; }
-.dispense-quantities th:first-child { width: 31%; }
-.dispense-quantities th:last-child { width: 26%; }
+.dispense-fill-compact .dispense-quantities th { position: sticky; top: 0; z-index: 1; background: var(--color-paper); box-shadow: 0 1px var(--color-rule); }
+.dispense-fill-compact .dispense-quantities td { height: auto; padding-block: 4px; }
+.dispense-quantities th:first-child { width: 43%; }
+.dispense-quantities th:last-child { width: 23%; }
+.dispense-quantities :is(th,td):nth-child(n+2):nth-child(-n+4) { text-align: center; }
 .dispense-quantities td[data-label="Pending"] { font-weight: 600; }
 .dispense-quantities td[data-label] { font-variant-numeric: tabular-nums; }
-.dispense-quantities .dispense-now input { width: min(100%, 88px); min-height: 36px; padding: 4px 8px; }
-.dispense-now .cell-subtitle { margin-top: 3px; }
-.dispense-quantities :is(.dispense-directions,.dispense-stock-options) { margin-top: 4px; font-size: 12px; }
+.dispense-quantities .dispense-now { text-align: left; }
+.dispense-medicine-name { display: flex; align-items: center; gap: 5px 10px; flex-wrap: wrap; }
+.dispense-now-entry { display: flex; align-items: center; gap: 2px 8px; flex-wrap: wrap; }
+.dispense-fill-compact .dispense-quantities .dispense-now input { width: min(100%, 66px); min-height: 32px; padding: 3px 6px; }
+.dispense-quantities .dispense-now .cell-subtitle { margin: 0; }
+.dispense-medicine-details { flex-shrink: 0; font-size: 12px; }
+.dispense-medicine-details[open] { flex-basis: 100%; }
+.dispense-medicine-details > summary { min-height: 24px; padding: 2px 0; }
+.dispense-medicine-detail-body { padding: 0 0 4px 8px; border-left: 1px solid var(--color-rule); }
+.dispense-stock-options { margin-top: 4px; }
 .dispense-quantities details > summary { color: var(--color-accent); cursor: pointer; white-space: normal; }
 .dispense-quantities details select { width: 100%; max-width: 100%; min-width: 0; margin-top: 4px; }
 .dispense-quantities .dispense-manual-total input { width: 100%; min-width: 0; }
@@ -71,10 +93,17 @@
   .dispense-queue-table .dispense-action .button { min-height: 44px; line-height: 1.25; text-align: right; }
   .dispense-queue-table .dispense-date { grid-area: date; color: var(--color-muted); font-size: 12px; }
   .dispense-queue-table .dispense-state { grid-area: status; justify-self: end; }
-  .dispense-quantities tbody tr { grid-template-columns: repeat(3,minmax(0,1fr)); row-gap: 5px; align-items: start; }
-  .dispense-quantities td:is(.dispense-medicine,.dispense-now,.dispense-manual-total) { grid-column: 1 / -1; }
-  .dispense-quantities td[data-label]::before { content: attr(data-label); display: block; color: var(--color-muted); font-size: 12px; font-weight: 400; }
-  .dispense-fill-compact .dispense-quantities .dispense-now { padding-top: 5px; border-top: 1px solid var(--color-rule); }
-  .dispense-fill-compact .dispense-quantities :is(input,select) { min-height: 44px; font-size: 16px; }
-  .dispense-quantities details > summary { padding-block: 8px; }
+  .dispense-quantities tbody tr { grid-template-columns: minmax(0,1.05fr) minmax(0,1.05fr) minmax(0,.8fr) minmax(0,1.15fr); gap: 2px 5px; padding: 4px 8px; align-items: start; }
+  .dispense-quantities td:is(.dispense-medicine,.dispense-manual-total) { grid-column: 1 / -1; }
+  .dispense-quantities td[data-label]::before { content: attr(data-label); display: block; color: var(--color-muted); font-size: 11px; font-weight: 400; }
+  .dispense-quantities :is(th,td):nth-child(n+2):nth-child(-n+4) { text-align: left; }
+  .dispense-now-entry { display: block; }
+  .dispense-unavailable { font-size: 12px; }
+  .dispense-fill-compact .dispense-quantities :is(input,select), .dispense-fill-compact .dispense-quantities .dispense-now input { min-height: 44px; font-size: 16px; }
+  .dispense-medicine-name { justify-content: space-between; flex-wrap: nowrap; }
+  .dispense-medicine-name > strong { min-width: 0; }
+  .dispense-medicine-name:has(details[open]) { flex-wrap: wrap; }
+  .dispense-medicine-details > summary { min-height: 28px; padding-block: 4px; }
+  .dispense-fill-compact form > .form-actions { justify-content: start; padding: 5px 8px; }
+  .dispense-fill-compact form > .form-actions > .button { flex: 1 1 0; min-width: 0; min-height: 44px; padding-inline: 5px; font-size: 12px; white-space: normal; }
 }

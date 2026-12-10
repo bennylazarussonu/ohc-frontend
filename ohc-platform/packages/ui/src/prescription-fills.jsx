@@ -102,14 +102,14 @@ function FillDialog({ api, draft, setDraft, onClose, onNext, onSaved, onTargetSa
   const eligible = preview?.worker_available && preview.rows.some(row => row.stock_options.length && row.outstanding_units !== 0);
   const enteredQuantity = preview?.rows.some(row => row.stock_options.length && row.outstanding_units !== 0 && Number(draft.fields[row.id]?.units) > 0);
   const editing = !draft.reviewOnly && canFill;
-  return <RecordDialog title="Fill Prescription" className={`prescription-fill-dialog${compact ? ' dispense-fill-compact' : ''}`} wide busy={busy} onClose={onClose} trapFocus={compact}>
+  return <RecordDialog title="Fill Prescription" className={compact ? 'dispense-fill-compact' : 'prescription-fill-dialog'} wide busy={busy} onClose={onClose} trapFocus={compact}>
     {context && <div className="prescription-fill-summary"><strong>{context.worker.name}</strong><span className="cell-subtitle">{context.worker.employee_id || ''}{context.worker.employee_id ? ' · ' : ''}OPD {context.number} · {dateOnly(context.encounter_date)}</span></div>}
     {draft.receipt && <section ref={savedSummary} tabIndex={-1} className="prescription-supply-result" aria-label="Supply saved" role="status"><strong>Supply saved · Entry {draft.receipt.number}</strong>{(draft.receipt.items || []).map((item, index) => <span key={`${item.batch_id}:${index}`}>{item.item_name}{item.brand ? ` · ${item.brand}` : ''} · {item.units} units supplied · Batch {item.batch_number}</span>)}<span>{!preview ? (draft.loadError ? 'Supply saved. Retry to load the remaining balance.' : 'Refreshing the remaining balance…') : preview.status === 'COMPLETE' ? 'Prescription fully supplied. No balance remaining.' : 'The remaining quantities below are still pending.'}</span></section>}
     {draft.loadError ? <><Notice>{draft.receipt ? `Supply is saved, but the remaining balance could not be refreshed. ${draft.loadError}` : draft.loadError}</Notice><Button variant="secondary" onClick={() => setDraft(value => ({ ...value, loadError: '' }))}>Retry prescription preview</Button></> : !preview ? <Loading /> : <>
       {preview.complaint && !compact && <p className="section-note">Presenting complaint: {preview.complaint}</p>}
       {!preview.worker_available && <Notice>The Worker is no longer available in the register. Ask an administrator to review the encounter before dispensing.</Notice>}
       {!compact && <p className="section-note">{draft.reviewOnly ? 'Saved prescription balance · quantities are refreshed from the stock record.' : 'Check the quantity and batches, or enter a smaller amount. Any balance stays pending. For as-needed directions, confirm the total first.'}</p>}
-      <form onSubmit={event => { event.preventDefault(); submit(false); }}><Notice success>{draft.message}</Notice><fieldset className="worker-fieldset" disabled={busy || draft.uncertain || !editing}><legend className="sr-only">Prescription fill quantities</legend>
+      <form onSubmit={event => { event.preventDefault(); submit(false); }}><Notice success>{draft.message}</Notice><div className={compact ? 'dispense-fill-lines' : undefined}><fieldset className="worker-fieldset" disabled={busy || draft.uncertain || !editing}><legend className="sr-only">Prescription fill quantities</legend>
         <TableScroll><table className={compact ? 'dispense-quantities' : 'prescription-fill-table'} role="table"><caption className="sr-only">Prescription stock and outstanding quantities</caption><thead><tr>{(compact ? ['Medicine', 'Prescribed', 'Dispensed', 'Pending', 'Dispense now'] : ['Medicine', 'Frequency / days', 'Prescribed', 'Supplied', 'Remaining', 'Stock / brand', 'Supply now']).map(label => <th key={label} scope="col">{label}</th>)}</tr></thead><tbody>{preview.rows.map((row, index) => {
           const field = draft.fields[row.id]; const option = row.stock_options.find(value => value.id === field.option);
           const remaining = row.outstanding_units ?? (field.total ? Math.max(0, Number(field.total) - row.supplied_units) : null);
@@ -143,9 +143,17 @@ function FillDialog({ api, draft, setDraft, onClose, onNext, onSaved, onTargetSa
           </>;
           return <tr key={row.id}>
             <td className="dispense-medicine">
-              <strong>{row.medicine_name}</strong>
-              <span className="cell-subtitle">{row.route_of_administration || 'Route not recorded'}</span>
-              {compact && <details className="dispense-directions"><summary>Directions</summary>{directions}</details>}
+              <div className={compact ? 'dispense-medicine-name' : undefined}>
+                <strong>{row.medicine_name}</strong>
+                {compact ? <details className="dispense-medicine-details">
+                  <summary aria-label={`Details for ${row.medicine_name}`}>Details</summary>
+                  <div className="dispense-medicine-detail-body">
+                    <span className="cell-subtitle">{row.route_of_administration || 'Route not recorded'}</span>
+                    {directions}
+                    {option && <div className="dispense-stock-options">{stock}</div>}
+                  </div>
+                </details> : <span className="cell-subtitle">{row.route_of_administration || 'Route not recorded'}</span>}
+              </div>
               {row.issue === 'CATALOGUE_LINK_REQUIRED' ? <p className="section-note">Ask the Doctor to select this medicine from the medicine list in OPD before dispensing.</p> : !option && !compact ? <span className="cell-subtitle">Out of stock</span> : null}
               {row.excess_supplied_units > 0 && <span className="cell-subtitle">Previously supplied exceeds the amended total by {row.excess_supplied_units} units.</span>}
             </td>
@@ -155,17 +163,18 @@ function FillDialog({ api, draft, setDraft, onClose, onNext, onSaved, onTargetSa
             <td data-label="Pending">{row.outstanding_units ?? (field.total ? remaining : 'Total required')}</td>
             {!compact && <td data-label="Stock / brand">{stock}</td>}
             <td data-label={compact ? 'Dispense now' : 'Give now'} className="dispense-now">
-              {editing && option && row.outstanding_units !== 0 ? <input aria-label={`Units to dispense for medicine ${index + 1}`} type="number" inputMode="numeric"
-                min={compact ? 0 : 1} max={maximum} step="1" placeholder={compact ? '0' : undefined} value={field.units}
-                onChange={event => change(row.id, 'units', event.target.value)} />
-                : row.outstanding_units === 0 ? 'Complete' : compact && !option && row.issue !== 'CATALOGUE_LINK_REQUIRED' ? <span className="dispense-unavailable">Out of stock</span> : '—'}
-              {compact && option && row.outstanding_units !== 0 && <span className="cell-subtitle">{option.available_units} available at OHC</span>}
+              <div className={compact ? 'dispense-now-entry' : undefined}>
+                {editing && option && row.outstanding_units !== 0 ? <input aria-label={`Units to dispense for medicine ${index + 1}`} type="number" inputMode="numeric"
+                  min={compact ? 0 : 1} max={maximum} step="1" placeholder={compact ? '0' : undefined} value={field.units}
+                  onChange={event => change(row.id, 'units', event.target.value)} />
+                  : row.outstanding_units === 0 ? 'Complete' : compact && !option && row.issue !== 'CATALOGUE_LINK_REQUIRED' ? <span className="dispense-unavailable">Out of stock</span> : '—'}
+                {compact && option && row.outstanding_units !== 0 && <span className="cell-subtitle">{option.available_units} in stock</span>}
+              </div>
               {previewPending && <span className="cell-subtitle">{compact ? `After dispensing: ${remaining - quantity} pending` : `After supply: ${remaining - quantity} outstanding`}</span>}
-              {compact && option && <details className="dispense-stock-options"><summary>Stock &amp; batches</summary>{stock}</details>}
             </td>
           </tr>;
         })}</tbody></table></TableScroll>
-      </fieldset><Notice>{draft.error}</Notice>{draft.uncertain && <p className="section-note">Save could not be confirmed. Use Confirm dispensing save before editing. Your entries are kept.</p>}<div className="form-actions">{draft.reviewOnly ? <>{preview.status !== 'COMPLETE' && <Button permission="dispense:fill" disabled={busy || !eligible} onClick={() => setDraft(value => ({ ...value, reviewOnly: false }))}>Continue supply</Button>}<Button variant="secondary" disabled={busy} onClick={reload}>Refresh remaining balance</Button><Button variant={preview.status === "COMPLETE" ? "primary" : "secondary"} disabled={busy} onClick={onNext}>Next worker</Button></> : draft.uncertain ? <Button permission="dispense:fill" disabled={busy} busy={busy} onClick={() => submit(true)}>Confirm dispensing save</Button> : <><Button permission="dispense:fill" type="submit" disabled={busy || !eligible || (compact && !enteredQuantity)} busy={busy}>{compact ? 'Confirm dispense' : 'Dispense'}</Button><Button variant="secondary" disabled={busy} onClick={reload}>Reload prescription and stock</Button></>}<Button variant="secondary" disabled={busy} onClick={onClose}>Close</Button></div></form>
+      </fieldset></div><Notice>{draft.error}</Notice>{draft.uncertain && <p className="section-note">Save could not be confirmed. Use Confirm dispensing save before editing. Your entries are kept.</p>}<div className="form-actions">{draft.reviewOnly ? <>{preview.status !== 'COMPLETE' && <Button permission="dispense:fill" disabled={busy || !eligible} onClick={() => setDraft(value => ({ ...value, reviewOnly: false }))}>Continue supply</Button>}<Button variant="secondary" disabled={busy} onClick={reload}>Refresh remaining balance</Button><Button variant={preview.status === "COMPLETE" ? "primary" : "secondary"} disabled={busy} onClick={onNext}>Next worker</Button></> : draft.uncertain ? <Button permission="dispense:fill" disabled={busy} busy={busy} onClick={() => submit(true)}>Confirm dispensing save</Button> : <><Button permission="dispense:fill" type="submit" disabled={busy || !eligible || (compact && !enteredQuantity)} busy={busy}>{compact ? 'Confirm dispense' : 'Dispense'}</Button><Button variant="secondary" disabled={busy} onClick={reload} aria-label={compact ? 'Reload prescription and stock' : undefined}>{compact ? 'Reload stock' : 'Reload prescription and stock'}</Button></>}<Button variant="secondary" disabled={busy} onClick={onClose}>Close</Button></div></form>
     </>}
   </RecordDialog>;
 }
