@@ -1,12 +1,14 @@
+import { useDraftWording } from './wording-context.jsx';
 import { useId, useMemo, useRef, useState } from 'react';
 import Decimal from 'decimal.js';
 import { Building2, Check, FileText, Package, Send, Truck } from 'lucide-react';
 import { FormDialog } from './components/ui/form-dialog.jsx';
 import { Button, SelectField, StatusBadge, TextField, Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from './components/ui/ohc';
 import { Field, Notice, dateTime } from './components.jsx';
-import { defaultQuoteCoverLetter, money, packageTypes, quotationPayload, quotationSeed, quoteAmount } from './pharmacy-quotation-model.js';
+import { money, packageTypes, quotationPayload, quotationSeed, quoteAmount } from './pharmacy-quotation-model.js';
 
 export function QuoteDialog({ api, indent, onClose, onSaved }) {
+  const text = useDraftWording();
   const formId = useId();
   const [seed] = useState(() => quotationSeed(indent));
   const [rows, setRows] = useState(seed.rows);
@@ -59,7 +61,7 @@ export function QuoteDialog({ api, indent, onClose, onSaved }) {
         </TableRow>;
       })}</TableBody></Table>
       <section className="quote-terms"><h3><Truck size={17} aria-hidden="true" />Delivery and validity</h3><div><TextField label="Delivery in days" name="delivery_days" type="number" min="0" max="365" step="1" required defaultValue={seed.prior?.delivery_days ?? 2} /><TextField label="Quotation valid until" name="valid_until" type="date" required defaultValue={seed.current?.valid_until || nextWeek} /><TextField label="Delivery charge (tax included)" name="delivery_charge" type="number" min="0" max="1000000000" step="0.01" required value={delivery} onChange={event => setDelivery(event.target.value)} /></div></section>
-      <details className="quote-letter" open={undefined}><summary><FileText size={17} aria-hidden="true" />Cover letter <span>Standard message included · edit if needed</span></summary><Field label="Message to OHC" name="cover_letter" multiline maxLength={2000} defaultValue={seed.prior?.cover_letter || defaultQuoteCoverLetter} /></details>
+      <details className="quote-letter" open={undefined}><summary><FileText size={17} aria-hidden="true" />Cover letter <span>Standard message included · edit if needed</span></summary><Field label="Message to OHC" name="cover_letter" multiline maxLength={2000} defaultValue={seed.prior?.cover_letter ?? text('pharmacy.cover_letter')} /></details>
       <details className="pharmacy-extra"><summary>Minimum order requirement</summary><TextField label="Minimum goods value before tax" name="minimum_goods_value" type="number" min="0" step="0.01" defaultValue={seed.prior?.minimum_goods_value || '0'} /></details>
     </fieldset></form>
   </FormDialog>;

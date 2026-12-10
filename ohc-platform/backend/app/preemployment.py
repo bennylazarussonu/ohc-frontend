@@ -1,5 +1,6 @@
 """Tenant-owned, versioned pre-employment workflow with transactional audit."""
 
+from .wording_templates import snapshot_wording
 import re
 from datetime import datetime, timezone
 from math import sqrt
@@ -237,6 +238,7 @@ class PreEmployment:
             )
             record = persisted(
                 PreEmploymentDocument,
+                **snapshot_wording(self.service, principal, 'preemployment', session),
                 organisation_id=org,
                 number=counter["value"],
                 candidate=candidate.model_dump(mode="json"),

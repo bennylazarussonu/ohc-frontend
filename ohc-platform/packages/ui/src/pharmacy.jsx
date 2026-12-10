@@ -1,3 +1,4 @@
+import { useDraftWording } from './wording-context.jsx';
 import './pharmacy-density.css';
 import { ProcurementWorklist } from './procurement-worklist.jsx';
 import { IndentItemPicker } from './indent-item-picker.jsx';
@@ -67,6 +68,7 @@ export function NewIndentDialog({ api, seed, onClose, onSaved }) {
   const formId = useId();
 
   const [requestKey] = useState(() => crypto.randomUUID());
+  const text = useDraftWording();
   const [instructions, setInstructions] = useState(seed?.notes || '');
 
 
@@ -121,7 +123,7 @@ export function NewIndentDialog({ api, seed, onClose, onSaved }) {
 
       <section className="form-dialog-section"><h3>Send to pharmacies</h3>{partners.error && <Notice>{partners.error}</Notice>}{partners.loading ? <p>Loading approved pharmacies…</p> : partners.data?.items.length ? <fieldset className="module-options"><legend className="sr-only">Approved pharmacies</legend>{partners.data.items.map((partner, partnerIndex) => <label key={partner.id}><input type="checkbox" name="supplier_ids" value={partner.id} defaultChecked={seed?.suppliers.length ? seed.suppliers.some(supplier => supplier.id === partner.id) : partnerIndex < 10} />{partner.name}</label>)}</fieldset> : <p className="section-note">Ask the platform administrator to connect an approved supplying pharmacy before sending an indent.</p>}<p className="section-note">Select up to 10 pharmacies. Each receives the same items and sees only its own quotation.</p></section>
 
-      <section className="form-dialog-section"><h3>Purpose and instructions</h3><Field label="Instructions for pharmacies" name="notes" multiline maxLength={1000} placeholder="Optional: purpose, required delivery or preferred specification" value={instructions} onChange={event => setInstructions(event.target.value)} /><Button variant="ghost" onClick={() => setInstructions(current => current.trim() ? `${current.trim()}\nPlease provide your best quotation, including taxes, delivery charges and expected delivery time.` : 'Please provide your best quotation, including taxes, delivery charges and expected delivery time.')}>Wording shortcut</Button></section>
+      <section className="form-dialog-section"><h3>Purpose and instructions</h3><Field label="Instructions for pharmacies" name="notes" multiline maxLength={1000} placeholder="Optional: purpose, required delivery or preferred specification" value={instructions} onChange={event => setInstructions(event.target.value)} /><Button variant="ghost" onClick={() => setInstructions(current => current.trim() ? `${current.trim()}\n${text('procurement.instructions')}` : text('procurement.instructions'))}>Wording shortcut</Button></section>
 
     </fieldset><Notice>{error}</Notice></form>
 

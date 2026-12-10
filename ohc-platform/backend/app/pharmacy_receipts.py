@@ -1,5 +1,6 @@
 """Transactional, replay-safe partial deliveries against a verified supplier invoice."""
 
+from .wording_templates import snapshot_wording
 from datetime import datetime, timezone
 from decimal import Decimal
 
@@ -123,7 +124,7 @@ class GoodsReceipts:
             complete = all(counts[line["id"]] == line["quantity"] for line in order["lines"])
             goods = sum((line["value"].to_decimal() for line in delivered), Decimal(0))
             freight = order["delivery_charge"].to_decimal() if complete else Decimal(0)
-            delivery = persisted(DeliveryReceiptDocument, **self.p.stamp(principal,
+            delivery = persisted(DeliveryReceiptDocument, **snapshot_wording(self.p.service, principal, 'receipt', session), **self.p.stamp(principal,
                 organisation_id=org["_id"], invoice_id=invoice["_id"], number=self.p.number(org["_id"], "GRN", session),
                 invoice_number=invoice["invoice_number"], supplier_name=order["supplier_name"],
                 total=Decimal128(goods + freight), goods_total=Decimal128(goods), delivery_charge=Decimal128(freight),

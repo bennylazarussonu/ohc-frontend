@@ -1,3 +1,4 @@
+import { documentWording } from './wording-library.js';
 import { lazy, Suspense, useState } from 'react';
 import { Button, Loading, Notice } from './components.jsx';
 import { ClinicalSteps } from './clinical-workflow.jsx';
@@ -10,7 +11,7 @@ import { RenewalPrintContent, clinicalDocumentPrintStyle } from './clinical-docu
 const ClinicalPrintDialog = lazy(() => import('./clinical-print.jsx').then(module => ({ default: module.ClinicalPrintDialog })));
 
 export function RenewalReportContent({ record, organisation, preview = false, letterhead }) {
-  return <section className="certificate-section" aria-label="ID renewal report"><header>{record.data_context === 'classroom' && <p className="clinical-saved-outcome">Generated readings · Sample record</p>}<ReportLetterhead letterhead={letterhead} organisation={organisation} /><h2>ID Renewal {preview ? 'Preview — Not saved' : `Report · ${record.number}`}</h2></header>
+  return <section className="certificate-section" aria-label="ID renewal report"><header>{record.data_context === 'classroom' && <p className="clinical-saved-outcome">Generated readings · Sample record</p>}<ReportLetterhead letterhead={letterhead} organisation={organisation} /><h2>{documentWording(record, 'report.renewal.title', 'ID Renewal')} {preview ? 'Preview — Not saved' : `Report · ${record.number}`}</h2></header>
     {record.review_flags?.length > 0 && <Notice>Corrected findings require review: {record.review_flags.join('; ')}.</Notice>}
     {record.worker.duplicate_aadhaar && <Notice>Duplicate Aadhaar. Another worker has this number. Verify identity before using this renewal.</Notice>}
     <dl className="worker-details">{[
@@ -25,7 +26,7 @@ export function RenewalReportContent({ record, organisation, preview = false, le
     {record.worker.identification_marks?.length > 0 && <section aria-label="Identification marks"><h3>Identification marks</h3><ol>{record.worker.identification_marks.map((description, index) => <li key={index}>{description}</li>)}</ol></section>}
     <h3>Vision</h3>{record.findings.vision ? <dl className="worker-details">{visionFields.map(([key, label]) => <div key={key}><dt>{label}</dt><dd>{record.findings.vision[key] || 'Not recorded'}</dd></div>)}</dl> : <p>Not Done</p>}
     {record.certification && <section aria-label="Doctor certification"><h3>Doctor certification</h3><p>{record.certification.statement}</p><dl className="worker-details">{[['Doctor',record.examiner?.name],['Qualification',record.examiner?.qualification],['Designation',record.examiner?.designation],['Registration No.',record.examiner?.regn_no],['Assessment',record.certification.assessment],['Certified on',dateOnly(record.certification.certified_on)]].map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl><p className="section-note">Saved with this renewal. Later profile changes do not replace these details.</p></section>}
-    <div className="signed"><p className="signature-line">Worker signature / thumb impression</p><p className="signature-line">Examining staff signature / stamp</p></div>
+    <div className="signed"><p className="signature-line">{documentWording(record, 'report.renewal.worker_signature')}</p><p className="signature-line">{documentWording(record, 'report.renewal.staff_signature')}</p></div>
   </section>;
 }
 

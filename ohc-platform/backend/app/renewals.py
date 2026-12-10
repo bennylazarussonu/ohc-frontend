@@ -1,5 +1,6 @@
 """Preview-confirm renewal workflow with atomic worker synchronization and safe retries."""
 
+from .wording_templates import checked_snapshot
 import hashlib
 import re
 from datetime import date, datetime, timezone
@@ -58,7 +59,7 @@ def public(record):
 
 def payload_fingerprint(data):
     # Excluding the new, unused flag preserves fingerprints of all legacy requests.
-    return hashlib.sha256(data.model_dump_json(exclude={"classroom"} if not data.classroom else set()).encode()).hexdigest()
+    return hashlib.sha256(data.model_dump_json(exclude={"wording_version"} | ({"classroom"} if not data.classroom else set())).encode()).hexdigest()
 
 
 class Renewals:
@@ -148,6 +149,7 @@ class Renewals:
         snapshot = worker_public(worker)
         return worker, {
             "number": None,
+            **checked_snapshot(self.service, principal, 'renewal', data.wording_version, session),
             "worker": snapshot,
             "date_of_renewal": today.isoformat(),
             "valid_until": add_months(today).isoformat(),
@@ -184,7 +186,7 @@ class Renewals:
         _, report = self.prepare(principal, data)
         return {
             "report": report,
-            "payload": {**data.model_dump(mode="json"), "confirmation_date": report["date_of_renewal"]},
+            "payload": {**data.model_dump(mode="json"), "confirmation_date": report["date_of_renewal"], "wording_version": report["wording_version"]},
         }
 
     def create(self, principal, data, request_id):
@@ -205,6 +207,8 @@ class Renewals:
                 return public(existing)
             if data.confirmation_date != clinical_today():
                 raise HTTPException(409, "Preview the renewal again to confirm the current renewal date.")
+            if data.wording_version is None:
+                raise HTTPException(409, 'Preview the report again to review the current organisation wording.')
             worker, report = self.prepare(principal, data, session)
             timestamp = datetime.now(timezone.utc)
             if report.get('certification'):

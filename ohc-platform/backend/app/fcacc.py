@@ -1,5 +1,6 @@
 """Transactional FCACC preview, confirmation, correction and historical reports."""
 
+from .wording_templates import checked_snapshot
 import hashlib
 import re
 from datetime import date, datetime, timezone
@@ -92,6 +93,7 @@ class FCACC:
         classroom = bool(worker and setup_for(self.db, worker["organisation_id"], worker["_id"], session=session))
         return worker, {
             "number": None,
+            **checked_snapshot(self.service, principal, 'fcacc', data.wording_version, session),
             "worker": snapshot,
             "date_of_medical_examination": clinical_today().isoformat(),
             "date_of_issuance": data.date_of_issuance.isoformat(),
@@ -116,7 +118,7 @@ class FCACC:
             if (
                 existing["created_by"] != principal["user"]["_id"]
                 or existing["payload_fingerprint"]
-                != hashlib.sha256(original.model_dump_json().encode()).hexdigest()
+                != hashlib.sha256(original.model_dump_json(exclude={"wording_version"}).encode()).hexdigest()
             ):
                 raise HTTPException(
                     409,
@@ -129,6 +131,7 @@ class FCACC:
             "payload": {
                 **data.model_dump(mode="json"),
                 "confirmation_date": report["date_of_medical_examination"],
+                "wording_version": report["wording_version"],
             },
         }
 
@@ -136,7 +139,7 @@ class FCACC:
         from .access_control import require_action
         if data.new_worker:
             require_action(principal, 'workers:create')
-        fingerprint = hashlib.sha256(data.model_dump_json().encode()).hexdigest()
+        fingerprint = hashlib.sha256(data.model_dump_json(exclude={"wording_version"}).encode()).hexdigest()
 
         def action(session):
             org = self.service.organisation_lock(principal, session, ["ADMIN", "DOCTOR", "EMPLOYEE"])
@@ -153,6 +156,8 @@ class FCACC:
                 return public(existing)
             if data.confirmation_date != clinical_today():
                 raise HTTPException(409, "Preview the FCACC again to confirm the current examination date.")
+            if data.wording_version is None:
+                raise HTTPException(409, 'Preview the report again to review the current organisation wording.')
             worker, report = self.prepare(principal, data, session)
             if not worker:
                 worker = self.service.workers.create_in_session(

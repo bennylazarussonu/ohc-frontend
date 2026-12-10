@@ -17,8 +17,10 @@ import { isStandalonePharmacy, pharmacyViews } from './pharmacy-navigation.js';
 import { isSettingsView, resolveWorkspaceSearch, workspaceHome } from './settings-navigation.js';
 import { canAccess, canOpenView } from './access.js';
 import { AccessProvider } from './access-context.jsx';
+import { WordingProvider } from './wording-context.jsx';
+import { TemplateWordingSettings } from './template-wording-settings.jsx';
 
-const commonViews = new Set(['profile', 'security', 'appearance', 'notifications', 'users', 'organisation', 'audit']);
+const commonViews = new Set(['profile', 'security', 'appearance', 'notifications', 'users', 'organisation', 'audit', 'template-wording']);
 const sessionIdentity = session => JSON.stringify([session.user.id, session.organisation?.id || null, session.user.role]);
 
 const DashboardPage = lazy(() => import('./dashboard.jsx').then(module => ({ default: module.DashboardPage })));
@@ -102,6 +104,7 @@ function Workspace({ audience, api, session, onLogout, onChanged }) {
   if (view === 'profile') content = profile;
   else if (view === 'security') content = <SecurityPage session={session} api={api} onChanged={onChanged} />;
   else if (view === 'appearance') content = <AppearancePage />;
+  else if (audience === 'organisation' && view === 'template-wording') content = ['ADMIN', 'DOCTOR'].includes(session.user.role) ? <TemplateWordingSettings api={api} session={session} /> : <AccessDenied />;
   else if (audience === 'platform') content = ({ organisations: <OrganisationsPage api={api} />, 'new-organisation': <OrganisationsPage api={api} initialCreateOpen />, organisation: <OrganisationManagePage api={api} />, audit: <AuditPage api={api} audience={audience} /> })[view] || <AccessDenied />;
   else content = ({ notifications: <NotificationsPage session={session} api={api} onChanged={() => setNotificationVersion(v => v + 1)} />, home: <Suspense fallback={<Loading />}><DashboardPage api={api} session={session} /></Suspense>, organisation: <OrganisationPage session={session} api={api} />, doctors: canAccess(session, 'doctors:manage', session.permissions.includes('users:manage')) ? <DoctorsPage api={api} session={session} /> : <AccessDenied />, users: session.permissions.includes('users:manage') ? <UsersPage api={api} session={session} /> : <AccessDenied />, audit: session.permissions.includes('audit:read') ? <AuditPage api={api} audience={audience} /> : <AccessDenied /> })[view] || <AccessDenied />;
   if (audience === 'organisation' && view === 'fcacc') content = <FCACCPage api={api} session={session} />;
@@ -124,7 +127,7 @@ function Workspace({ audience, api, session, onLogout, onChanged }) {
     else if (!ohcEnabled && !commonViews.has(view)) content = <AccessDenied description="OHC is not enabled for your organisation. Contact your administrator." />;
   }
   if (!viewAllowed) content = <AccessDenied description="This page is not available for your account. Ask your Administrator to review Staff & access." />;
-  return <AccessProvider session={session} api={api}><div onClick={internalLink} onSubmit={internalGetForm}><Shell audience={audience} session={session} view={dispensaryActive ? 'dispensary' : view} onLogout={onLogout} notificationCount={notificationCount} backHref={route.workspaceHref}>{audience === 'organisation' && !session.user.must_change_password && standalonePharmacy && view === 'pharmacy-overview' && session.permissions.includes('procurement:manage') && <PharmacyInboxNotice api={api} mode={session.organisation.pharmacy_mode} standalone canApprove={session.permissions.includes('procurement:approve')} />}<div key={session.user.must_change_password ? "password-setup" : `${route.search}:${route.serial}`}>{content}</div>{audience === 'organisation' && ohcEnabled && !session.user.must_change_password && clinicalVisited && <div hidden={!clinicalActive}><ClinicalWorkspace key={JSON.stringify(session.permissions)} api={api} session={session} view={view} search={effectiveSearch} active={clinicalActive} /></div>}{audience === 'organisation' && ohcEnabled && !session.user.must_change_password && route.dispensaryVisited && <div hidden={!dispensaryActive}><DispensaryWorkspace api={api} session={session} active={dispensaryActive} search={effectiveSearch} /></div>}</Shell></div></AccessProvider>;
+  return <AccessProvider session={session} api={api}><div onClick={internalLink} onSubmit={internalGetForm}><Shell audience={audience} session={session} view={dispensaryActive ? 'dispensary' : view} onLogout={onLogout} notificationCount={notificationCount} backHref={route.workspaceHref}><WordingProvider key={session.organisation?.id || audience} api={api} session={session}>{audience === 'organisation' && !session.user.must_change_password && standalonePharmacy && view === 'pharmacy-overview' && session.permissions.includes('procurement:manage') && <PharmacyInboxNotice api={api} mode={session.organisation.pharmacy_mode} standalone canApprove={session.permissions.includes('procurement:approve')} />}<div key={session.user.must_change_password ? "password-setup" : `${route.search}:${route.serial}`}>{content}</div>{audience === 'organisation' && ohcEnabled && !session.user.must_change_password && clinicalVisited && <div hidden={!clinicalActive}><ClinicalWorkspace key={JSON.stringify(session.permissions)} api={api} session={session} view={view} search={effectiveSearch} active={clinicalActive} /></div>}{audience === 'organisation' && ohcEnabled && !session.user.must_change_password && route.dispensaryVisited && <div hidden={!dispensaryActive}><DispensaryWorkspace api={api} session={session} active={dispensaryActive} search={effectiveSearch} /></div>}</WordingProvider></Shell></div></AccessProvider>;
 }
 
 export function PlatformApp({ audience }) {

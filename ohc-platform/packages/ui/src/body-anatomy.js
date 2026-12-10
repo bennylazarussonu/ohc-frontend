@@ -1,3 +1,4 @@
+import { renderWording, wordingDefaults } from './wording-library.js';
 import { bodyLocationLabel } from './body-location-language.js';
 // Surface keys remain compatible with existing saved annotations.
 export const bodyViewLabels = { front: 'Anterior', back: 'Posterior', left: 'Left lateral', right: 'Right lateral' };
@@ -42,8 +43,8 @@ export function bodySiteOptions(region) {
  }[part] || [];
  return names.map(name => option(`${capitalise(side)} ${name}`));
 }
-export function bodyMarkDescription({ region, site, markType = 'mole', colour = '', size = '', note = '', location = '' }) {
+export function bodyMarkDescription({ region, site, markType = 'mole', colour = '', size = '', note = '', location = '' }, template = wordingDefaults['identification.description']) {
  const place = location.trim() || bodySiteOptions(region).find(value => value.id === site)?.label || bodyRegionLabel(region);
  if (!place) return '';
- return `A ${colour.trim() ? colour.trim().toLowerCase() + ' ' : ''}${markType === 'other' ? 'mark' : markType} on the ${bodyLocationLabel(place).toLowerCase()}${size.trim() ? ', approximately ' + size.trim() : ''}${note.trim() ? ', ' + note.trim().replace(/[.]+$/,'') : ''}.`;
+ return renderWording(template, { mark: `A ${colour.trim() ? colour.trim().toLowerCase() + ' ' : ''}${markType === 'other' ? 'mark' : markType}`, location: bodyLocationLabel(place).toLowerCase(), details: `${size.trim() ? ', approximately ' + size.trim() : ''}${note.trim() ? ', ' + note.trim().replace(/[.]+$/,'') : ''}` });
 }

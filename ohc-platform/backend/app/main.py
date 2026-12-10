@@ -674,6 +674,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     from .dispensing_routes import mount_dispensing
     from .expiry_routes import mount_expiry
     from .fab_routes import mount_fab
+    from .stock_distribution import mount_stock_distribution
     from .fcacc_routes import mount_fcacc
     from .inventory_routes import mount_inventory
     from .supply_routes import mount_supply_tracking
@@ -690,6 +691,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # The clinical router uses the same cookie, ready-principal and CSRF rules.
     mount_clinical_measurements(app, settings)
     mount_letterhead(app, settings)
+    from .wording_templates import mount_wording_templates
+    mount_wording_templates(app, settings)
     mount_preemployment(app, settings)
     mount_renewals(app, settings)
     mount_fcacc(app, settings)
@@ -702,6 +705,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     mount_supply_tracking(app, settings)
     mount_dispensary(app, settings)
     mount_fab(app, settings)
+    mount_stock_distribution(app, settings)
     mount_expiry(app, settings)
     mount_dashboard(app, settings)
     mount_pharmacy(app, settings)

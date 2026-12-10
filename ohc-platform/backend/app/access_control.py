@@ -522,7 +522,7 @@ def required_permission(path, method):
     parts = route.split("/")
     area = parts[0]
     read = method in ("GET", "HEAD")
-    if area == "auth" or area == "organisation" or area == "workspaces":
+    if area in ("auth", "organisation", "workspaces", "wording-templates"):
         return None
     if area in ("users", "staff"):
         return "users:manage"

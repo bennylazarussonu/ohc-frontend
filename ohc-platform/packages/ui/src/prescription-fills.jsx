@@ -17,8 +17,14 @@ function mergeFields(previous, rows) {
     return [row.id, { option: option?.id || '', units: prior?.unitsEdited ? prior.units : suggestedUnits(row, option), unitsEdited: prior?.unitsEdited || false, total: prior?.total ?? (row.target_units ? String(row.target_units) : '') }];
   }));
 }
+function selectedFields(previous, rows, selectedIds) {
+  const fields = mergeFields(previous, rows);
+  if (!selectedIds) return fields;
+  for (const row of rows) if (!selectedIds.includes(row.medicine_id)) fields[row.id] = { ...fields[row.id], units: '', unitsEdited: true };
+  return fields;
+}
 
-function FillDialog({ api, draft, setDraft, onClose, onNext, onSaved, onTargetSaved, onBusyChange }) {
+function FillDialog({ api, draft, setDraft, onClose, onNext, onSaved, onTargetSaved, onBusyChange, selectedMedicineIds }) {
   const [busy, setBusy] = useState(false); const lock = useRef(false);
   const savedSummary = useRef(null);
   useEffect(() => {
@@ -30,15 +36,15 @@ function FillDialog({ api, draft, setDraft, onClose, onNext, onSaved, onTargetSa
   useEffect(() => {
     if (draft.preview || draft.loadError) return;
     let current = true;
-    api.request(`${base}/${draft.id}`).then(preview => { if (current) setDraft(value => ({ ...value, preview, fields: mergeFields(value.fields, preview.rows) })); })
+    api.request(`${base}/${draft.id}`).then(preview => { if (current) setDraft(value => ({ ...value, preview, fields: selectedFields(value.fields, preview.rows, selectedMedicineIds) })); })
       .catch(error => { if (current) setDraft(value => ({ ...value, loadError: error.message })); });
     return () => { current = false; };
-  }, [api, draft.id, draft.preview, draft.loadError, setDraft]);
+  }, [api, draft.id, draft.preview, draft.loadError, draft.selectedMedicineIds, selectedMedicineIds, setDraft]);
   const working = value => { setBusy(value); onBusyChange?.(value); };
   const reload = async () => {
     if (lock.current || draft.uncertain) return;
     lock.current = true; working(true);
-    try { const preview = await api.request(`${base}/${draft.id}`); setDraft(value => ({ ...value, preview, error: '', fields: mergeFields(value.fields, preview.rows) })); }
+    try { const preview = await api.request(`${base}/${draft.id}`); setDraft(value => ({ ...value, preview, error: '', fields: selectedFields(value.fields, preview.rows, selectedMedicineIds) })); }
     catch (e) { setDraft(value => ({ ...value, error: e.message })); }
     finally { lock.current = false; working(false); }
   };
@@ -108,6 +114,13 @@ function FillDialog({ api, draft, setDraft, onClose, onNext, onSaved, onTargetSa
       </fieldset><Notice>{draft.error}</Notice>{draft.uncertain && <p className="section-note">Save could not be confirmed. Use Confirm dispensing save before editing. Your entries are kept.</p>}<div className="form-actions">{draft.reviewOnly ? <>{preview.status !== 'COMPLETE' && <Button permission="dispense:fill" disabled={busy || !eligible} onClick={() => setDraft(value => ({ ...value, reviewOnly: false }))}>Continue supply</Button>}<Button variant="secondary" disabled={busy} onClick={reload}>Refresh remaining balance</Button><Button variant={preview.status === "COMPLETE" ? "primary" : "secondary"} disabled={busy} onClick={onNext}>Next worker</Button></> : draft.uncertain ? <Button permission="dispense:fill" disabled={busy} busy={busy} onClick={() => submit(true)}>Confirm dispensing save</Button> : <><Button permission="dispense:fill" type="submit" disabled={busy || !eligible} busy={busy}>Dispense</Button><Button variant="secondary" disabled={busy} onClick={reload}>Reload prescription and stock</Button></>}<Button variant="secondary" disabled={busy} onClick={onClose}>Close</Button></div></form>
     </>}
   </RecordDialog>;
+}
+
+export function PrescriptionQuickFill({ api, record, medicineIds, onClose, onSaved }) {
+  const selectedMedicineIds = medicineIds || [];
+  const [draft,setDraft] = useState({ id:record.id, requestKey:crypto.randomUUID(), preview:null, fields:{}, loadError:'', error:'', uncertain:false, lastAttempt:null, selectedMedicineIds });
+  useEffect(()=>{setDraft(value=>({...value,id:record.id,preview:null,fields:{},loadError:'',error:'',selectedMedicineIds}));},[record.id,JSON.stringify(selectedMedicineIds)]);
+  return <FillDialog api={api} draft={draft} setDraft={setDraft} selectedMedicineIds={selectedMedicineIds} onClose={onClose} onNext={onClose} onTargetSaved={()=>{}} onSaved={receipt=>onSaved(receipt)} />;
 }
 
 export function PrescriptionQueue({ api, active, onSaved, onBusyChange, initialRecordId }) {

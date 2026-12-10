@@ -1,3 +1,4 @@
+import { documentWording } from './wording-library.js';
 import { itroshPrintStyle } from './itrosh-print.js';
 import { useRef, useState } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -50,7 +51,7 @@ export function CertificatePages({ record, organisation, medicalFields, letterhe
   const heading=title=><ReportHeading organisation={organisation} letterhead={letterhead} title={title} reference={`Certificate ${record.number} · ${dateOnly(record.date_of_examination)}`} />;
   const findings=keys=>keys.map(key=><ReportNarrative key={key} label={medicalFields.find(([name])=>name===key)?.[1] || key.replaceAll('_',' ')}>{f[key]}</ReportNarrative>);
   return <div className="certificate-pages">
-    <section className="certificate-section clinical-document preemployment-document" aria-label="Detailed medical examination report">{heading('Detailed medical examination report')}<Identity record={record} includeReference={false} />
+    <section className="certificate-section clinical-document preemployment-document" aria-label="Detailed medical examination report">{heading(documentWording(record, 'report.preemployment.title'))}<Identity record={record} includeReference={false} />
       <section className="clinical-document-block">{findings(['presentation','physical_examination','general_examination'])}</section>
       <section className="clinical-document-block"><h3>Physical parameters</h3><ReportPairs values={[
         ['Temperature',reportMeasure(v.temperature,'°F')],['Respiratory rate',reportMeasure(v.respiratory_rate,'/min')],
@@ -58,10 +59,10 @@ export function CertificatePages({ record, organisation, medicalFields, letterhe
         ['Heart rate',reportMeasure(v.pulse,'beats/min')],['BMI',reportMeasure(v.bmi,'kg/m²')],['Chest inspiration',reportMeasure(v.chest_inspiration,'cm')],['Chest expiration',reportMeasure(v.chest_expiration,'cm')],
         ['Chest expansion',reportMeasure(v.chest_expansion,'cm')],['Body surface area',reportMeasure(v.body_surface_area,'m²')],
       ]} /></section><section className="clinical-document-block"><h3>Systemic examination</h3>{findings(['central_nervous_system','cardiovascular_system','respiratory_system','gastrointestinal_system','genitourinary_system','musculoskeletal_system'])}</section>
-      <ReportVision vision={record.vision} /><section className="clinical-document-block">{findings(['observations','clinical_impression','final_recommendation','physical_fitness'])}{record.fitness==='Unfit' && findings(['reason_for_certificate_refusal'])}</section><div className="clinical-document-final"><Outcome record={record} /><ReportSignatures examiner={record.examiner} /></div>
+      <ReportVision vision={record.vision} /><section className="clinical-document-block">{findings(['observations','clinical_impression','final_recommendation','physical_fitness'])}{record.fitness==='Unfit' && findings(['reason_for_certificate_refusal'])}</section><div className="clinical-document-final"><Outcome record={record} /><ReportSignatures record={record} examiner={record.examiner} /></div>
     </section>
-    <section className="certificate-section clinical-document" aria-label="Form XXXIX certificate">{heading('FORM XXXIX (See Rule 122)')}<h3>Certificate of medical examination</h3><Identity record={record} />
-      <section className="clinical-document-block">{findings(['clinical_impression','final_recommendation','physical_fitness'])}<ReportNarrative label="Reason for refusal of certificate">{f.reason_for_certificate_refusal || (record.fitness==='Fit'?'Not applicable':null)}</ReportNarrative></section><Outcome record={record} /><ReportSignatures examiner={record.examiner} />
+    <section className="certificate-section clinical-document" aria-label="Form XXXIX certificate">{heading('FORM XXXIX (See Rule 122)')}<h3>{documentWording(record, 'report.preemployment.certificate_title')}</h3><Identity record={record} />
+      <section className="clinical-document-block">{findings(['clinical_impression','final_recommendation','physical_fitness'])}<ReportNarrative label="Reason for refusal of certificate">{f.reason_for_certificate_refusal || (record.fitness==='Fit'?'Not applicable':null)}</ReportNarrative></section><Outcome record={record} /><ReportSignatures record={record} examiner={record.examiner} />
     </section>
     <section className="certificate-section clinical-document clinical-document-healthcard" aria-label="Malaria instruction sheet"><img src={malariaTop} alt="Municipal health card heading" /><h2>Malaria health card - Instructions</h2><ReportPairs values={[
       ['Worker name',record.candidate.name],['Worker reference',record.number],['Agency',record.candidate.contractor_name],['Gender',record.candidate.gender],['Date of birth',dateOnly(record.candidate.dob)],['Organisation',organisation.name],

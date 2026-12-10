@@ -1,3 +1,4 @@
+import { useDraftWording } from './wording-context.jsx';
 import { useState } from 'react';
 import { Check, FilePenLine } from 'lucide-react';
 import { Button, Field } from './components.jsx';
@@ -24,12 +25,13 @@ export const renewalMeasurements = [
 ];
 
 export function VisionFields({ vision = {} }) {
+  const text = useDraftWording();
   const [values, setValues] = useState(() => Object.fromEntries(visionFields.map(([key]) => [key, vision[key] || ''])));
   const [replacement, setReplacement] = useState(null);
   const correctedShortcut = () => setValues(old => ({ ...old, ...Object.fromEntries(['far_right_w', 'far_left_w', 'near_right_w', 'near_left_w'].filter(key => !old[key].trim()).map(key => [key, key.startsWith('far') ? '6/6' : 'N6'])) }));
   const visionNote = suffix => {
     const keys = [`far_right_${suffix}`, `far_left_${suffix}`, `near_right_${suffix}`, `near_left_${suffix}`];
-    return keys.every(key => values[key].trim()) ? `Distance: right ${values[keys[0]].trim()}, left ${values[keys[1]].trim()}. Near: right ${values[keys[2]].trim()}, left ${values[keys[3]].trim()}.` : '';
+    return keys.every(key => values[key].trim()) ? text('vision.note', { distance_right: values[keys[0]].trim(), distance_left: values[keys[1]].trim(), near_right: values[keys[2]].trim(), near_left: values[keys[3]].trim() }) : '';
   };
   const fillNotes = () => setValues(old => ({ ...old, without_glasses_diagnosis: old.without_glasses_diagnosis.trim() ? old.without_glasses_diagnosis : visionNote('wo'), with_glasses_diagnosis: old.with_glasses_diagnosis.trim() ? old.with_glasses_diagnosis : visionNote('w') }));
   const apply = (keys, value) => {

@@ -1,5 +1,6 @@
 """Explicit cross-organisation purchasing, isolated from clinical and stock writes."""
 
+from .wording_templates import snapshot_wording
 import hashlib
 import json
 import re
@@ -699,6 +700,8 @@ class Pharmacy:
             Decimal("0"),
         )
         result["total"] = str(money(net + tax + money(row["delivery_charge"])))
+        result['document_wording'] = row.get('document_wording', {})
+        result['wording_version'] = row.get('wording_version', 0)
         return result
 
     def public_order(self, row, session=None):
@@ -725,6 +728,8 @@ class Pharmacy:
                 ]
             ),
         )
+        result['document_wording'] = row.get('document_wording', {})
+        result['wording_version'] = row.get('wording_version', 0)
         return result
 
     def workflow_activity(self, indent, orders, invoices, session=None, internal=True, supplier_id=None):
@@ -1063,6 +1068,7 @@ class Pharmacy:
                 cover_letter=data.cover_letter,
                 request_revision=current_request_revision,
             )
+            document.update(snapshot_wording(self.service, principal, 'quotation', session) if not previous else {key: previous[key] for key in ('document_wording', 'wording_version') if key in previous})
             if previous:
                 document.update(
                     _id=previous["_id"],
@@ -1293,6 +1299,7 @@ class Pharmacy:
                     for key in ("unit_price", "discount_percent", "discount_value", "tax_percent", "net", "tax"):
                         if not isinstance(line[key], Decimal128):
                             line[key] = Decimal128(str(line[key]))
+                document.update(snapshot_wording(self.service, principal, 'order', session))
                 self.db.pharmacy_orders.insert_one(persisted(OrderDocument, **document), session=session)
                 order_codes.append(document["code"])
             self.db.pharmacy_indents.update_one(

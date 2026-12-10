@@ -1,3 +1,4 @@
+import { useDraftWording } from './wording-context.jsx';
 import { ClinicalMeasurements } from './clinical-measurements.jsx';
 import { useEffect, useState } from 'react';
 import { canAccess } from './access.js';
@@ -32,9 +33,10 @@ export function VisionDialog({ vision, onClose, onSaved }) {
 }
 
 function RenewalExaminationForm({ api, session, history, disabled = false, onSaved, onBusyChange, onReloadDoctor }) {
+  const text = useDraftWording();
   const [requestKey] = useState(() => crypto.randomUUID());
   const [classroom] = useState(() => history?.classroom_prefill || null);
-  const [prefill] = useState(() => history?.classroom_prefill || { findings: randomNormalRenewalFindings(history?.worker), vision: randomVision() });
+  const [prefill] = useState(() => history?.classroom_prefill || { findings: randomNormalRenewalFindings(history?.worker, text('examination.general')), vision: randomVision() });
   const [vision, setVision] = useState(() => prefill.vision || null);
   const [visionOpen, setVisionOpen] = useState(false);
   const [preview, setPreview] = useState(null);

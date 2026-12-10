@@ -1,3 +1,4 @@
+import { documentWording } from './wording-library.js';
 import { bloodLabel, dateOnly } from './worker-fields.jsx';
 import { ageFromDateOfBirth } from './worker-age.js';
 import { ReportLetterhead } from './organisation-letterhead.jsx';
@@ -18,8 +19,8 @@ export function ReportVision({ vision }) {
   const v = vision || {};
   return <section className="clinical-document-vision"><h3>Ophthalmic examination</h3><table><caption className="sr-only">Visual acuity by eye</caption><thead><tr><th rowSpan={2} scope="col">Eye</th><th colSpan={2} scope="colgroup">Distance vision</th><th colSpan={2} scope="colgroup">Near vision</th></tr><tr>{['Without glasses','With glasses','Without glasses','With glasses'].map((label,i)=><th scope="col" key={i}>{label}</th>)}</tr></thead><tbody>{[['Left','left'],['Right','right']].map(([label,side])=><tr key={side}><th scope="row">{label}</th>{[`far_${side}_wo`,`far_${side}_w`,`near_${side}_wo`,`near_${side}_w`].map(key=><td key={key}>{recorded(v[key]) ? v[key] : 'Not recorded'}</td>)}</tr>)}</tbody></table><ReportNarrative label="Colour perception">{v.color_perception}</ReportNarrative><ReportNarrative label="Without glasses">{v.without_glasses_diagnosis}</ReportNarrative><ReportNarrative label="With glasses">{v.with_glasses_diagnosis}</ReportNarrative></section>;
 }
-export function ReportSignatures({ examiner, worker = true, label = 'Medical examiner signature / stamp' }) {
-  return <div className="clinical-document-signatures">{worker && <div className="clinical-document-worker-signature">Worker signature / left thumb impression</div>}<div className="clinical-document-examiner"><strong>{examiner?.name || 'Examiner not recorded'}</strong>{examiner?.qualification && <p>{examiner.qualification}</p>}{examiner?.designation && <p>{examiner.designation}</p>}{examiner?.regn_no && <p>Registration No. {examiner.regn_no}</p>}<p className="clinical-document-signature-line">{label}</p></div></div>;
+export function ReportSignatures({ record, examiner, worker = true, label = 'Medical examiner signature / stamp', wordingKey = 'report.clinical.examiner_signature' }) {
+  return <div className="clinical-document-signatures">{worker && <div className="clinical-document-worker-signature">{documentWording(record, 'report.clinical.worker_signature')}</div>}<div className="clinical-document-examiner"><strong>{examiner?.name || 'Examiner not recorded'}</strong>{examiner?.qualification && <p>{examiner.qualification}</p>}{examiner?.designation && <p>{examiner.designation}</p>}{examiner?.regn_no && <p>Registration No. {examiner.regn_no}</p>}<p className="clinical-document-signature-line">{documentWording(record, wordingKey, label)}</p></div></div>;
 }
 export function workerReportPairs(worker, date) {
   const age = worker.age ?? ageFromDateOfBirth(worker.dob,date);
@@ -28,7 +29,7 @@ export function workerReportPairs(worker, date) {
 export function RenewalPrintContent({ record, organisation, letterhead, preview }) {
   const f=record.findings || {},w=record.worker || {};
   return <section className="certificate-section clinical-document renewal-document" aria-label="ID renewal report">
-    <ReportHeading organisation={organisation} letterhead={letterhead} title="Medical report for ID Renewal" reference={`${preview ? 'Preview - not saved' : `Renewal ${record.number}`} · ${dateOnly(record.date_of_renewal)}`} />
+    <ReportHeading organisation={organisation} letterhead={letterhead} title={documentWording(record, 'report.renewal.title')} reference={`${preview ? 'Preview - not saved' : `Renewal ${record.number}`} · ${dateOnly(record.date_of_renewal)}`} />
     <ReportPairs values={[["Name",w.name],['Employee ID',w.employee_id],['Designation',w.designation],['Agency',w.contractor_name],['Blood group',bloodLabel(f.blood)],['Examination date',dateOnly(record.date_of_renewal)]]} />
     <section className="clinical-document-block"><h3>Examination parameters</h3><ReportNarrative label="General condition">{f.general_condition}</ReportNarrative><ReportPairs values={[["Pulse",reportMeasure(f.pulse,'beats/min')],['Blood pressure',`${reportValue(f.systolic)} / ${reportValue(f.diastolic)} mmHg`],['SpO₂',reportMeasure(f.spo2,'%')],['Height',reportMeasure(f.height,'cm')],['Weight',reportMeasure(f.weight,'kg')]]} /></section>
     <section className="clinical-document-block"><ReportNarrative label="Vertigo test">{f.vertigo_test_passed}</ReportNarrative></section><ReportVision vision={f.vision} />
@@ -36,7 +37,7 @@ export function RenewalPrintContent({ record, organisation, letterhead, preview 
     {w.identification_marks?.length>0 && <ReportNarrative label="Identification marks">{w.identification_marks.join('; ')}</ReportNarrative>}
     <section className="clinical-document-block"><h3>{record.certification ? 'Remarks' : 'Assessment / certification'}</h3><p>{reportValue(f.remarks)}</p>{!record.certification && <p>{preview ? 'Proposed renewal' : 'Renewal recorded'}: {dateOnly(record.date_of_renewal)}. Valid through: {dateOnly(record.valid_until)}.</p>}</section>
     {record.certification && <section className="clinical-document-block renewal-print-certification"><h3>Doctor certification</h3><p>{record.certification.statement}</p><ReportPairs values={[["Assessment",record.certification.assessment],['Certified on',dateOnly(record.certification.certified_on)]]} /></section>}
-    <ReportSignatures examiner={record.examiner || record.handler} worker={false} label={record.examiner ? 'Medical examiner signature / stamp' : 'Recorded by - signature / stamp'} />
+    <ReportSignatures record={record} wordingKey={record.examiner ? 'report.clinical.examiner_signature' : 'report.clinical.recorder_signature'} examiner={record.examiner || record.handler} worker={false} label={record.examiner ? 'Medical examiner signature / stamp' : 'Recorded by - signature / stamp'} />
   </section>;
 }
 

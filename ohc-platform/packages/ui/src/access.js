@@ -3,6 +3,7 @@ export function canAccess(session, permission, legacy = true) {
 }
 
 export function canOpenView(session, view) {
+  if (view === 'template-wording') return ['ADMIN', 'DOCTOR'].includes(session?.user?.role);
   if (!session?.access?.configured) return true;
   const checks = { home: ['dashboard:read'], workers: ['workers:read'], opd: ['opd:read', 'opd:create', 'opd:consult'],
     'pre-emp': ['preemployment:read'], 'id-renew': ['renewals:read'], fcacc: ['fcacc:read'], malaria: ['malaria:read'],

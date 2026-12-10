@@ -69,8 +69,15 @@ WORDING_DRAFTS = {
 }
 
 
-def wording_draft(rng):
-    return {field: rng.choice(options) for field, options in WORDING_DRAFTS.items()}
+def wording_draft(rng, db=None, organisation_id=None):
+    draft = {field: rng.choice(options) for field, options in WORDING_DRAFTS.items()}
+    if db is not None:
+        settings = db.organisation_wording_settings.find_one({'_id': organisation_id})
+        overrides = (settings or {}).get('overrides', {})
+        draft.update({field: overrides['preemployment.normal.' + field] for field in draft if 'preemployment.normal.' + field in overrides})
+        if 'examination.general' in overrides:
+            draft['general_examination'] = overrides['examination.general']
+    return draft
 
 
 def setup_for(db, organisation_id, worker_id, session=None):
@@ -88,7 +95,7 @@ def prefill(db, organisation_id, worker):
     # A newly opened assessment receives a fresh sample; the UI retains its mounted draft.
     rng = random.SystemRandom()
     height = rng.randint(165, 180)
-    draft = wording_draft(rng)
+    draft = wording_draft(rng, db, organisation_id)
     findings = {
         "general_condition": draft["general_examination"],
         "pulse": rng.randint(60, 100), "systolic": rng.randint(100, 119),
@@ -131,7 +138,7 @@ def preemployment_prefill(db, organisation_id, worker):
             "far_left_w": "", "far_right_w": "", "near_left_w": "", "near_right_w": "",
             "color_perception": "Normal", "without_glasses_diagnosis": "", "with_glasses_diagnosis": "",
         },
-        "findings": wording_draft(rng),
+        "findings": wording_draft(rng, db, organisation_id),
     }
 
 

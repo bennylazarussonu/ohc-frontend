@@ -169,3 +169,23 @@
 .fab-workspace .record-dialog .field:has(input[type="checkbox"]) { display:flex;flex-direction:row;align-items:center;gap:8px;min-height:32px; }
 .fab-workspace .record-dialog .field input[type="checkbox"] { order:-1;width:18px;height:18px;min-height:18px;padding:0;flex:none; }
 .fab-workspace .record-dialog .field:has(input[type="checkbox"]) label { font-size:13px;line-height:20px;cursor:pointer; }
+.fab-location-modes{display:flex;gap:.45rem;flex-wrap:wrap;margin:0 0 .75rem;padding-bottom:.5rem;border-bottom:1px solid var(--border,#d9e1eb)}
+.fab-location-modes [aria-pressed=true]{background:var(--surface-tint,#e7eef8);color:var(--text,#15253a);font-weight:650}
+.fab-location-directory .fab-directory-heading{align-items:flex-start}
+.fab-location-directory .section-note{margin:.25rem 0 0}
+.fab-location-directory .form-actions{grid-column:1/-1}
+.fab-activity-chart{display:grid;gap:12px;margin:16px 0;padding:14px;border:1px solid var(--border,#d9e1eb);border-radius:8px;background:var(--surface,#fff)}
+.fab-activity-chart h3{margin:0;font-size:16px}
+.fab-activity-legend{display:flex;flex-wrap:wrap;gap:8px 16px;color:var(--muted,#596879);font-size:12px}
+.fab-activity-legend span:before{display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:2px;background:#1d4ed8;content:""}
+.fab-activity-legend [data-kind=used_at_location]:before{background:#d97706}
+.fab-activity-legend [data-kind=supplied_to_location]:before{background:#059669}
+.fab-activity-medicine{display:grid;gap:6px;padding:8px 0;border-top:1px solid var(--border,#d9e1eb)}
+.fab-activity-medicine>strong{font-size:13px}
+.fab-activity-bar-row{display:grid;grid-template-columns:minmax(135px,190px) minmax(50px,1fr) 40px;align-items:center;gap:8px;color:var(--muted,#596879);font-size:11px}
+.fab-activity-bar-row b{text-align:right;color:var(--text,#15253a);font-size:12px}
+.fab-activity-track{height:8px;overflow:hidden;border-radius:5px;background:#edf1f6}
+.fab-activity-track i{display:block;height:100%;border-radius:inherit;background:#1d4ed8}
+.fab-activity-track i[data-kind=used_at_location]{background:#d97706}
+.fab-activity-track i[data-kind=supplied_to_location]{background:#059669}
+@media(max-width:760px){.fab-activity-bar-row{grid-template-columns:minmax(95px,115px) minmax(30px,1fr) 30px;gap:6px;font-size:10px}}

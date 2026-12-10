@@ -1,13 +1,15 @@
+import { useDraftWording } from './wording-context.jsx';
 import { Activity, ClipboardCheck } from 'lucide-react';
 import { useState } from 'react';
 import { Button, Field } from './components.jsx';
 import { ExaminationWording } from './examination-wording.jsx';
 import { renewalMeasurements } from './clinical-examination-fields.jsx';
 
-const normalRemarks = 'No additional observations recorded for this examination.';
-const deferredRemarks = 'Renewal deferred pending further medical assessment. Clinical reason: [enter examined finding].';
 
 export function RenewalExaminationFields({ findings = {}, visionActions, onAssessmentChange }) {
+  const text = useDraftWording();
+  const [normalRemarks] = useState(() => text('renewal.remarks'));
+  const [deferredRemarks] = useState(() => text('renewal.deferred'));
   const [remarks,setRemarks]=useState(findings.remarks || (onAssessmentChange ? normalRemarks : ''));
   const [assessment,setAssessment]=useState('');
   const changeAssessment=value=>{setAssessment(value);onAssessmentChange?.(value);if(value==='Fit')setRemarks(old=>old.split('\n').filter(line=>line!==deferredRemarks).join('\n'));};

@@ -9,6 +9,7 @@ import { ClinicalWorkerContext, ClinicalWorkerActions } from './clinical-worker-
 import { useResource, useRetainedResource } from './hooks.js';
 import { ClinicalWorkerPicker } from './clinical-worker-picker.jsx';
 import { renewalMeasurements } from './clinical-examination-fields.jsx';
+import { TemplateNoteField } from './template-note-field.jsx';
 import { ExaminationWording } from './examination-wording.jsx';
 import { RecordDialog } from './record-dialog.jsx';
 import { FCACCReportDialog } from './fcacc-report.jsx';
@@ -21,7 +22,7 @@ function FCACCFields({ record, prefill, visionActions }) {
   return <>
     <div className="fcacc-assessment-layout"><section className="fcacc-assessment-block"><h3><ClipboardCheck size={17} aria-hidden="true" />Certificate &amp; examination</h3><div className="fcacc-certificate-fields"><Field label="Competency Assessment By" name="competency_assessment_by" required maxLength={200} defaultValue={record?.competency_assessment_by || ''} /><Field label="Date of Issuance" name="date_of_issuance" type="date" required defaultValue={record?.date_of_issuance || ''} hint="Issuance date of the competency certificate." />
       <ExaminationWording label="General Examination" name="general_examination" defaultValue={findings.general_examination || ''} />
-      <Field label="Certificate / clearance statement" name="clearance_statement" multiline rows={3} maxLength={5000} defaultValue={record?.clearance_statement || ''} hint="Included in the saved certificate." />
+      <TemplateNoteField template="fcacc.clearance" label="Certificate / clearance statement" name="clearance_statement" multiline rows={3} maxLength={5000} defaultValue={record?.clearance_statement || ''} hint="Included in the saved certificate." />
     </div></section><section className="fcacc-assessment-block"><h3><Activity size={17} aria-hidden="true" />Current observations</h3><div className="fcacc-measurement-fields">
       {renewalMeasurements.map(([key, label, max]) => <Field key={key} label={label} name={key} type="number" min="0.1" max={max} step="0.1" required defaultValue={findings[key] ?? ''} />)}
     </div>

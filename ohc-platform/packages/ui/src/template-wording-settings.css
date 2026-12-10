@@ -1,0 +1,22 @@
+.wording-settings { min-width:0; }
+.wording-selectors { display:grid; grid-template-columns:1fr 1fr 2fr; gap:12px; margin-bottom:14px; }
+.wording-editor { border:1px solid var(--color-rule); border-radius:8px; padding:16px; background:var(--color-surface,#fff); }
+.wording-editor-heading { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; justify-content:space-between; margin-bottom:12px; }
+.wording-editor-heading h2 { margin:0; font-size:18px; }
+.wording-source { font-size:12px; padding:4px 8px; border-radius:4px; background:var(--color-canvas,#f2f5f9); }
+.wording-source.customised { background:#e2f3ec; color:#14563e; }
+.wording-edit-grid { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:20px; }
+.wording-settings .wording-edit-grid textarea { min-height:160px; height:220px; width:100%; }
+.wording-field-meta { display:flex; justify-content:space-between; gap:10px; font-size:12px; margin:5px 0; }
+.wording-placeholders { display:flex; flex-wrap:wrap; align-items:center; gap:4px; font-size:12px; margin-top:8px; }
+.wording-placeholders .button { min-height:32px; padding:4px 6px; font-size:12px; }
+.wording-preview { padding:14px; border:1px solid var(--color-rule); border-radius:6px; overflow-wrap:anywhere; }
+.wording-preview h3 { margin:0 0 2px; font-size:15px; }.wording-preview small { font-size:12px; }
+.wording-preview p,.wording-history p { white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.6; }
+.wording-preview details { border-top:1px solid var(--color-rule); padding-top:10px; font-size:13px; }
+.wording-actions,.wording-actions>div { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }.wording-actions { justify-content:space-between; margin-top:14px; }
+.wording-footnote { font-size:12px; margin:10px 0; }.wording-validation { color:#a12424; font-size:13px; }.wording-saved { color:#14563e; }
+.wording-history { margin-top:14px; border:1px solid var(--color-rule); border-radius:6px; padding:14px; }.wording-history h3 { margin:0 0 10px; }.wording-history details { padding:10px 0; border-top:1px solid var(--color-rule); font-size:13px; }
+.wording-startup { padding:24px; }.wording-refresh-error { padding:6px 16px; font-size:13px; }
+@media(max-width:760px) { .wording-settings .wording-edit-grid textarea { height:160px; } .wording-selectors { grid-template-columns:1fr 1fr; gap:8px; }.wording-selectors>.field:last-child { grid-column:1/-1; }.wording-edit-grid { grid-template-columns:minmax(0,1fr); gap:12px; }.wording-editor { padding:12px; }.wording-settings input,.wording-settings select,.wording-settings textarea { font-size:16px; }.wording-actions { align-items:stretch; }.wording-actions>.button { width:100%; }.wording-preview p { font-size:14px; } }
+@media(max-width:380px) { .wording-selectors { grid-template-columns:minmax(0,1fr); }.wording-actions>div { width:100%; }.wording-actions>div>.button { flex:1; } }

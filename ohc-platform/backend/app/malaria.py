@@ -1,5 +1,6 @@
 """Recorded screening dates/providers; never infer a laboratory result from an examination."""
 
+from .wording_templates import snapshot_wording
 import hashlib
 import re
 from datetime import datetime, timezone
@@ -75,6 +76,7 @@ class Malaria:
             timestamp = datetime.now(timezone.utc)
             record = persisted(
                 MalariaDocument,
+                **snapshot_wording(self.service, principal, 'malaria', session),
                 organisation_id=org,
                 number=counter["value"],
                 worker_id=worker["_id"],

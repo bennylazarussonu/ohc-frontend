@@ -1,5 +1,6 @@
 """Doctor-owned renewal certifications. Saved snapshots never read a later profile."""
 
+from .wording_templates import read_templates, render_wording
 import hashlib
 import json
 
@@ -26,12 +27,14 @@ def profile_snapshot(service, principal, session=None):
     return snapshot, key
 
 
-def default_statement(worker, today):
+def default_statement(worker, today, template=None):
     identity = worker['name']
     if worker.get('employee_id'):
         identity += f" (Employee ID: {worker['employee_id']})"
     duties = f" as {worker['designation']}" if worker.get('designation') else ''
     date_label = today.strftime('%d/%m/%Y')
+    if template is not None:
+        return render_wording(template, {'worker_identity': identity, 'exam_date': date_label, 'duties': duties})
     return (
         f'I certify that I have personally examined {identity} on {date_label} and reviewed the '
         f'recorded examination findings. In my medical opinion, the worker is fit to continue '
@@ -46,7 +49,7 @@ def certification_prefill(service, principal, worker):
         doctor, key = profile_snapshot(service, principal)
     except HTTPException as error:
         return {'doctor': None, 'error': error.detail}
-    return {'doctor': doctor, 'doctor_profile_key': key, 'statement': default_statement(worker, clinical_today())}
+    return {'doctor': doctor, 'doctor_profile_key': key, 'statement': default_statement(worker, clinical_today(), read_templates(service, principal)['values']['renewal.certification'])}
 
 
 def reviewed_snapshot(service, principal, data, session=None):

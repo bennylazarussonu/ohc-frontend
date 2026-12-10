@@ -65,6 +65,7 @@ class FCACCCreate(FCACCFields):
     worker_version: int | None = Field(default=None, ge=1)
     new_worker: WorkerCreate | None = None
     confirmation_date: date | None = None
+    wording_version: int | None = Field(default=None, ge=0, exclude_if=lambda value: value is None)
     reviewed: bool = False
 
     @model_validator(mode="after")

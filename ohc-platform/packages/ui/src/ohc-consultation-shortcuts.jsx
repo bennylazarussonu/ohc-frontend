@@ -1,3 +1,4 @@
+import { useDraftWording } from './wording-context.jsx';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Bandage, CalendarCheck, Check, ClipboardPlus, Ear, Eye, FlaskConical, Hand, Moon, PersonStanding, Plus, Star, Stethoscope, Sun, Thermometer, Undo2, Wind } from 'lucide-react';
 import { Field, Notice } from './components.jsx';
@@ -28,6 +29,7 @@ function useShortcutPreferences(session) {
 }
 
 export function OHCConsultationFields({ api, session, complaint, diagnosis, onComplaintChange, onDiagnosisChange, onTemplate, disabled = false, compact = false, shortcutsOpen: controlledOpen, showShortcutToggle = true, shortcutPanelId }) {
+  const text = useDraftWording();
   const id = useId();
   const [localShortcutsOpen, setShortcutsOpen] = useState(!compact);
   const shortcutsOpen = controlledOpen ?? localShortcutsOpen;
@@ -58,7 +60,7 @@ export function OHCConsultationFields({ api, session, complaint, diagnosis, onCo
     (field === 'complaint' ? onComplaintChange : onDiagnosisChange)(next);
   };
   const changeComplaint = change => {
-    const next = { ...draft, ...change }, wording = complaintWording(next);
+    const next = { ...draft, ...change }, wording = complaintWording(next, text);
     const result = updateComplaintWording(complaint, draft.lastWording, wording);
     setError(result.error || '');
     setDrafts(previous => ({ ...previous, [group.id]: { ...next, lastWording: result.error || result.needsReview ? draft.lastWording : wording } }));
@@ -67,7 +69,7 @@ export function OHCConsultationFields({ api, session, complaint, diagnosis, onCo
   };
   const addAssessment = () => {
     const names = [...assessmentNames, ...(customAssessment.trim() ? [customAssessment.trim()] : [])];
-    const result = appendClinicalWording(diagnosis, assessmentWording(names, status, workLink));
+    const result = appendClinicalWording(diagnosis, assessmentWording(names, status, workLink, text));
     setError(result.error || '');
     if (result.changed) applyValue('diagnosis', result.value);
   };

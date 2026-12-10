@@ -1,3 +1,4 @@
+import { useDraftWording } from './wording-context.jsx';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Accessibility, Check, Focus, Pencil, Plus, RotateCcw, Trash2, ZoomIn, ZoomOut } from 'lucide-react';
 import { Button, Field, Notice } from './components.jsx';
@@ -18,6 +19,7 @@ const locations = ['front', 'back'].flatMap(side => parts.map(part => `${side}-$
 const indexMarks = rows => rows.flatMap((row, index) => row.point ? [{ ...row.point, id: row.id, text_index: index, description: row.description, mark_type: row.mark_type || 'other' }] : []);
 
 function BodyMapDialog({ texts, marks, onClose, onApply, active = true }) {
+  const text = useDraftWording();
   const [rows, setRows] = useState(() => texts.map((description, index) => {
     const point = marks.find(mark => mark.text_index === index && mark.description === description);
     return { id: point?.id || crypto.randomUUID(), description, point: point || null, mark_type: point?.mark_type || 'other' };
@@ -55,7 +57,7 @@ function BodyMapDialog({ texts, marks, onClose, onApply, active = true }) {
     // Keep the model and all unsaved entries alive while editing this dialog.
   }, []);
   useEffect(() => { engine.current?.setMarks(indexMarks(rows)); }, [rows]);
-  const generated = bodyMarkDescription({ region, site, markType, colour, size, note, location: automaticLocation });
+  const generated = bodyMarkDescription({ region, site, markType, colour, size, note, location: automaticLocation }, text('identification.description'));
   const draft = typed ? description.trim() : generated;
   const displayedLocation = automaticLocation || bodyLocationLabel(bodySiteOptions(region).find(value => value.id === site)?.label || bodyRegionLabel(region));
   useLayoutEffect(() => {

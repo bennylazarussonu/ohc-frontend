@@ -1,3 +1,6 @@
+import { renderWording, wordingDefaults } from './wording-library.js';
+const defaultText = (key, values) => renderWording(wordingDefaults[key], values);
+
 // Proposed OHC wording for clinician review. Selecting a complaint never selects
 // a diagnosis, examination finding, medicine or fitness decision.
 export const OHC_COMPLAINT_GROUPS = [
@@ -73,20 +76,19 @@ export function readShortcutPreferences(key) {
   } catch { return { ...DEFAULT_SHORTCUT_PREFERENCES, favourites: [...DEFAULT_SHORTCUT_PREFERENCES.favourites] }; }
 }
 
-export function complaintWording({ symptoms = [], duration = '', activity = '' }) {
+export function complaintWording({ symptoms = [], duration = '', activity = '' }, text = defaultText) {
   if (!symptoms.length) return '';
-  let text = symptoms.join(', ');
-  if (duration) text += duration === 'Since today' ? ' since today' : ` for ${duration.toLowerCase()}`;
-  text += '.';
-  if (activity === 'Unsure') text += ' Worker is unsure of the activity at onset or worsening.';
-  else if (activity === 'Away from work') text += ' Worker reports onset or worsening away from work.';
-  else if (activity) text += ` Worker reports onset or worsening during ${activity.toLowerCase()}.`;
-  return text;
+  const durationText = !duration ? '' : duration === 'Since today' ? text('opd.duration_today') : text('opd.duration_other', { duration: duration.toLowerCase() });
+  let result = text('opd.complaint', { symptoms: symptoms.join(', '), duration: durationText });
+  if (activity === 'Unsure') result += text('opd.activity_unsure');
+  else if (activity === 'Away from work') result += text('opd.activity_away');
+  else if (activity) result += text('opd.activity', { activity: activity.toLowerCase() });
+  return result;
 }
 
-export function assessmentWording(names, status = 'Provisional', workLink = '') {
+export function assessmentWording(names, status = 'Provisional', workLink = '', text = defaultText) {
   if (!names.length) return '';
-  return `${status}: ${[...new Set(names)].join('; ')}.${workLink ? ` Work relationship: ${workLink.toLowerCase()}.` : ''}`;
+  return text('opd.assessment', { status, assessments: [...new Set(names)].join('; '), work_relationship: workLink ? text('opd.work_relationship', { work_link: workLink.toLowerCase() }) : '' });
 }
 
 function blockPositions(value, block) {

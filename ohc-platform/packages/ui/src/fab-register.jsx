@@ -11,26 +11,37 @@ import { registerDetails, registerHeaders, registerRows, registerSheets, registe
 import './fab-register.css';
 
 const displayItem = name => name.replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
-function ReplacementPreview({ data, onClose }) {
-  const [quantities, setQuantities] = useState({});
+function ReplacementPreview({ api, data, onClose, onSaved }) {
+  const [quantities, setQuantities] = useState(() => Object.fromEntries(data.inventory.map(row => [row.template_id, { used: '0', supplied: '0' }])));
   const [date, setDate] = useState(registerToday);
   const [confirmed, setConfirmed] = useState(false);
   const [different, setDifferent] = useState(false);
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false), [error, setError] = useState('');
+  const lock = useRef(false);
   const [docked, setDocked] = useState(() => matchMedia('(min-width:1440px)').matches);
   const headingId = useId(), panel = useRef(null);
   useEffect(() => { const query = matchMedia('(min-width:1440px)'); const update = () => setDocked(query.matches); query.addEventListener('change', update); return () => query.removeEventListener('change', update); }, []);
   useEffect(() => { if (!docked) return; const previous = document.activeElement; panel.current?.querySelector('input')?.focus(); return () => { if (previous?.isConnected) previous.focus(); }; }, [docked]);
-  const content = <>
-    <p className="fab-register-stage" role="note">Entry preview — saving will be available when OHC dispensary integration is connected. These entries do not change stock.</p>
-    <div className="fab-register-date-fields"><Field label="Replacement date" type="date" max={registerToday()} value={date} onChange={event => setDate(event.target.value)} /><Field label="Supplied from" value="OHC dispensary" readOnly /></div>
-    <TableScroll><table className="fab-register-entry-table"><caption className="sr-only">Replacement entry preview</caption><thead><tr><th>Item</th><th>Standard QTY</th><th>Quantity to supply</th></tr></thead><tbody>{data.inventory.map(row => <tr key={row.template_id}><td>{displayItem(row.medicine_name)}</td><td>{row.required_quantity}</td><td><input aria-label={`Replacement quantity for ${row.medicine_name}`} type="number" min="0" max="1000000000" step="1" value={quantities[row.template_id] ?? 0} onChange={event => { setConfirmed(false); setQuantities({ ...quantities, [row.template_id]: event.target.value }); }} /></td></tr>)}</tbody></table></TableScroll>
-    <p className="fab-register-help">Routine refill will record confirmed consumption and replenishment together. A request alone will not count as received stock.</p>
-    <details onToggle={event => setDifferent(event.currentTarget.open)}><summary>Different quantities / expiry / damage</summary><p className="fab-register-help">These cases will use separate consumption, removal and supply entries when stock integration is enabled.</p></details>
-    <label className="fab-register-confirm"><input type="checkbox" checked={confirmed} onChange={event => setConfirmed(event.target.checked)} /><span>I confirm the quantities used and the replacement supplies placed in this box.</span></label>
-    {different && <p className="fab-register-help">Different quantities must be reviewed separately; they must not be assumed to be consumption.</p>}
-    <div className="form-actions"><Button variant="secondary" onClick={onClose}>Cancel</Button><Button disabled>Save replacement</Button></div>
-  </>;
-  return docked ? <section ref={panel} role="dialog" aria-modal="false" aria-labelledby={headingId} className="fab-replacement-preview" onKeyDown={event=>{if(event.key==='Escape'){event.stopPropagation();onClose();}}}><div className="fab-replacement-heading"><div><h2 id={headingId}>Record replacement</h2><p>{boxCode(data.zone)} · {data.zone.location || data.zone.zone_name}</p></div><Button variant="ghost" aria-label="Dismiss Record replacement" onClick={onClose}><X size={20} aria-hidden="true" /></Button></div>{content}</section> : <RecordDialog title="Record replacement" description={`${boxCode(data.zone)} · ${data.zone.location || data.zone.zone_name}`} className="fab-register-dialog fab-replacement-mobile" wide trapFocus onClose={onClose}>{content}</RecordDialog>;
+  const setLine = (id, field, value) => { setConfirmed(false); setError(''); setQuantities(current => ({ ...current, [id]: { ...current[id], [field]: value } })); };
+  const lines = data.inventory.map(row => ({ template_id: row.template_id, used_quantity: Number(quantities[row.template_id]?.used || 0), supplied_quantity: Number(quantities[row.template_id]?.supplied || 0) })).filter(row => row.used_quantity || row.supplied_quantity);
+  const equal = lines.every(row => row.used_quantity === row.supplied_quantity);
+  const content = <form onSubmit={async event => {
+    event.preventDefault(); if (lock.current || !lines.length || !confirmed) return;
+    lock.current = true; setBusy(true); setError('');
+    try { await api.post(`/fab/zones/${data.zone.id}/replacement`, { request_key: crypto.randomUUID(), zone_version: data.zone.version, items: lines, mode: equal ? 'replacement' : 'different', effective_date: date, confirmed, note }); onSaved(); }
+    catch (failure) { setError(failure.message); }
+    finally { lock.current = false; setBusy(false); }
+  }}>
+    <p className="fab-register-stage" role="note">Enter quantities actually used and physically supplied. Saving updates this location’s balance and deducts supplied items from central OHC stock.</p>
+    <div className="fab-register-date-fields"><Field label="Entry date" type="date" max={registerToday()} value={date} onChange={event => setDate(event.target.value)} /><Field label="Supplied from" value="OHC dispensary" readOnly /></div>
+    <TableScroll><table className="fab-register-entry-table"><caption className="sr-only">Confirm used and supplied quantities</caption><thead><tr><th>Item</th><th>Standard QTY</th><th>Current balance</th><th>Used</th><th>Supplied</th><th>After entry</th><th>Central available</th></tr></thead><tbody>{data.inventory.map(row => { const line = quantities[row.template_id] || {used:'0',supplied:'0'}; const used = Math.max(0,Number(line.used)||0), supplied = Math.max(0,Number(line.supplied)||0); return <tr key={row.template_id}><td>{displayItem(row.medicine_name)}</td><td>{row.required_quantity}</td><td>{row.available_quantity}</td><td><input aria-label={`Quantity used for ${row.medicine_name}`} type="number" min="0" max={row.available_quantity} step="1" value={line.used} onChange={event => setLine(row.template_id,'used',event.target.value)} /></td><td><input aria-label={`Quantity supplied for ${row.medicine_name}`} type="number" min="0" max="1000000000" step="1" value={line.supplied} onChange={event => setLine(row.template_id,'supplied',event.target.value)} /></td><td>{row.available_quantity-used+supplied}{row.available_quantity-used+supplied < row.required_quantity ? <small> · {row.required_quantity-(row.available_quantity-used+supplied)} pending</small> : null}</td><td>{row.central_available}</td></tr>; })}</tbody></table></TableScroll>
+    <p className="fab-register-help">Routine replacement uses equal quantities: used = supplied. If the OHC store cannot cover the full amount, enter the amount actually supplied; the remaining quantity stays pending. The save is all-or-nothing.</p>
+    <details open={different} onToggle={event => setDifferent(event.currentTarget.open)}><summary>Different quantities / expiry / damage</summary><p className="fab-register-help">Use separate Used and Supplied values when they differ. Expired or damaged items should be reported in the note; they are not counted as used in this entry.</p><Field label="Note (optional)" maxLength={1000} value={note} onChange={event => setNote(event.target.value)} /></details>
+    <label className="fab-register-confirm"><input type="checkbox" checked={confirmed} onChange={event => setConfirmed(event.target.checked)} /><span>I confirm the quantities used and supplies physically placed in this location.</span></label>
+    <Notice>{error}</Notice><div className="form-actions"><Button type="button" variant="secondary" disabled={busy} onClick={onClose}>Cancel</Button><Button type="submit" disabled={busy || !lines.length || !confirmed} busy={busy}>Save confirmed entry</Button></div>
+  </form>;
+  return docked ? <section ref={panel} role="dialog" aria-modal="false" aria-labelledby={headingId} className="fab-replacement-preview" onKeyDown={event=>{if(event.key==='Escape'){event.stopPropagation();onClose();}}}><div className="fab-replacement-heading"><div><h2 id={headingId}>Record replacement</h2><p>{boxCode(data.zone)} · {data.zone.location || data.zone.zone_name}</p></div><Button variant="ghost" aria-label="Dismiss Record replacement" onClick={onClose}><X size={20} aria-hidden="true" /></Button></div>{content}</section> : <RecordDialog title="Record replacement" description={`${boxCode(data.zone)} · ${data.zone.location || data.zone.zone_name}`} className="fab-register-dialog fab-replacement-mobile" wide trapFocus busy={busy} onClose={onClose}>{content}</RecordDialog>;
 }
 
 function DownloadRegister({ data, history, organisation, selection, onSelection, onClose }) {
@@ -106,6 +117,6 @@ export function FABRegister({ api, data, blocked, onHistory, onEditQuantity, onR
     {selected && <div className="fab-approved-selected"><strong>Latest supply{selected.lastDate ? ` · ${dateOnly(selected.lastDate)}` : ''}</strong><p>{displayItem(selected.medicine_name)} · Last supplied {selected.lastQuantity ?? ''} · Balance {selected.available_quantity} · Pending refill {selected.pending}</p><Button permission="fab:manage" variant="ghost" disabled={blocked} onClick={()=>onEditQuantity(selected)}>Edit standard quantity</Button></div>}
     <div className="fab-register-footer"><span>Earlier entries remain in History.</span><Button variant="ghost" disabled={blocked} onClick={onHistory}>View history<ArrowRight size={16} aria-hidden="true" /></Button></div>
     {exportOpen && loaded && state.history && <DownloadRegister key={identity} data={{...data,inventory:state.inventory}} history={state.history} organisation={session.organisation} selection={selection} onSelection={setSelection} onClose={() => setExportOpen(false)} />}
-    {preview && replacementTarget && createPortal(<ReplacementPreview data={data} onClose={closePreview} />, replacementTarget)}
+    {preview && replacementTarget && createPortal(<ReplacementPreview api={api} data={data} onClose={closePreview} onSaved={()=>{closePreview();onRefresh();}} />, replacementTarget)}
   </section>;
 }

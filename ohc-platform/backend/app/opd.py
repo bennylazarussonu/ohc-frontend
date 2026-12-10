@@ -1,5 +1,6 @@
 """Transactional OPD and prescription history, replacing the legacy split writes."""
 
+from .wording_templates import snapshot_wording
 import hashlib
 import re
 from datetime import datetime, timezone
@@ -218,6 +219,7 @@ class OPD:
             )
             record = persisted(
                 OPDDocument,
+                **snapshot_wording(self.service, principal, 'opd', session),
                 organisation_id=org,
                 number=counter["value"],
                 worker_id=worker["_id"],

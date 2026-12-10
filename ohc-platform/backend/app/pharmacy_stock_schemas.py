@@ -284,6 +284,8 @@ class SupplyStockDocument(Entity):
 
 
 class DeliveryReceiptDocument(Entity):
+    document_wording: dict[str, str] = Field(default_factory=dict)
+    wording_version: int = Field(default=0, ge=0)
     organisation_id: ObjectId
     invoice_id: ObjectId
     number: str

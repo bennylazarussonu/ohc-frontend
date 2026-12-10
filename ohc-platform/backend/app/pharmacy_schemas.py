@@ -266,6 +266,8 @@ class StoredQuoteLine(BaseModel):
 
 
 class QuoteDocument(Entity):
+    document_wording: dict[str, str] = Field(default_factory=dict)
+    wording_version: int = Field(default=0, ge=0)
     indent_id: ObjectId
     buyer_id: ObjectId
     supplier_id: ObjectId
@@ -300,6 +302,8 @@ class StoredOrderLine(StoredIndentLine):
 
 
 class OrderDocument(Entity):
+    document_wording: dict[str, str] = Field(default_factory=dict)
+    wording_version: int = Field(default=0, ge=0)
     indent_id: ObjectId
     buyer_id: ObjectId
     supplier_id: ObjectId

@@ -1,3 +1,4 @@
+import { documentWording } from './wording-library.js';
 import { lazy, Suspense, useState } from 'react';
 import { Button, Loading, Notice } from './components.jsx';
 import { RecordDialog } from './record-dialog.jsx';
@@ -8,7 +9,7 @@ import { ReportLetterhead, useLetterhead } from './organisation-letterhead.jsx';
 const ClinicalPrintDialog = lazy(() => import('./clinical-print.jsx').then(module => ({ default: module.ClinicalPrintDialog })));
 
 export function FCACCReportContent({ record, organisation, preview = false, letterhead }) {
-  return <section className="certificate-section" aria-label="FCACC certificate"><header><ReportLetterhead letterhead={letterhead} organisation={organisation} /><h2>FITNESS CLEARANCE AGAINST COMPETENCY CERTIFICATE</h2><p>{preview ? 'Preview — Not saved' : `FCACC · ${record.number}`}</p></header>
+  return <section className="certificate-section" aria-label="FCACC certificate"><header><ReportLetterhead letterhead={letterhead} organisation={organisation} /><h2>{documentWording(record, 'report.fcacc.title')}</h2><p>{preview ? 'Preview — Not saved' : `FCACC · ${record.number}`}</p></header>
     {record.worker.duplicate_aadhaar && <Notice>Duplicate Aadhaar. Verify worker identity before using this clearance.</Notice>}
     <dl className="worker-details">{[
       ['Name', record.worker.name], ['Employee ID', record.worker.employee_id || 'Not recorded'], ['Father’s Name', record.worker.fathers_name || 'Not recorded'],
@@ -20,7 +21,7 @@ export function FCACCReportContent({ record, organisation, preview = false, lett
     ].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
     <h3>Vision Examination</h3>{record.findings.vision ? <dl className="worker-details">{visionFields.map(([key, label]) => <div key={key}><dt>{label}</dt><dd>{record.findings.vision[key] || 'Not recorded'}</dd></div>)}</dl> : <p>Not Done</p>}
     <h3>Certificate / clearance statement</h3><p className="clinical-statement">{record.clearance_statement || 'Not recorded'}</p>
-    <div className="signed"><p className="signature-line">Worker signature / thumb impression</p><p className="signature-line">Medical examiner signature / stamp</p></div>
+    <div className="signed"><p className="signature-line">{documentWording(record, 'report.fcacc.worker_signature')}</p><p className="signature-line">{documentWording(record, 'report.clinical.examiner_signature')}</p></div>
   </section>;
 }
 

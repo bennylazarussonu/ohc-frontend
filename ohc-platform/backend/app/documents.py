@@ -116,6 +116,8 @@ class WorkerDocument(Entity):
 
 
 class PreEmploymentDocument(Entity):
+    document_wording: dict[str, str] = Field(default_factory=dict)
+    wording_version: int = Field(default=0, ge=0)
     organisation_id: ObjectId
     number: int = Field(ge=1)
     version: int = Field(default=1, ge=1)
@@ -138,6 +140,8 @@ class PreEmploymentDocument(Entity):
 
 
 class RenewalDocument(Entity):
+    document_wording: dict[str, str] = Field(default_factory=dict)
+    wording_version: int = Field(default=0, ge=0)
     organisation_id: ObjectId
     number: int = Field(ge=1)
     version: int = Field(default=1, ge=1)
@@ -158,6 +162,8 @@ class RenewalDocument(Entity):
 
 
 class FCACCDocument(Entity):
+    document_wording: dict[str, str] = Field(default_factory=dict)
+    wording_version: int = Field(default=0, ge=0)
     organisation_id: ObjectId
     number: int = Field(ge=1)
     version: int = Field(default=1, ge=1)
@@ -175,6 +181,8 @@ class FCACCDocument(Entity):
 
 
 class MalariaDocument(Entity):
+    document_wording: dict[str, str] = Field(default_factory=dict)
+    wording_version: int = Field(default=0, ge=0)
     organisation_id: ObjectId
     number: int = Field(ge=1)
     worker_id: ObjectId
@@ -188,6 +196,8 @@ class MalariaDocument(Entity):
 
 
 class OPDDocument(Entity):
+    document_wording: dict[str, str] = Field(default_factory=dict)
+    wording_version: int = Field(default=0, ge=0)
     organisation_id: ObjectId
     number: int = Field(ge=1)
     version: int = Field(default=1, ge=1)

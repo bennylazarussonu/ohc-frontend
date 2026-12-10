@@ -23,11 +23,11 @@ export function randomNormalVitals() {
   };
 }
 
-export function randomNormalRenewalFindings(worker = {}) {
+export function randomNormalRenewalFindings(worker = {}, generalCondition = 'Conscious, alert and oriented. Comfortable at rest.') {
   const vitals = randomNormalVitals();
   const [systolic, diastolic] = vitals.blood_pressure.split('/').map(Number);
   return {
-    general_condition: 'Conscious, alert and oriented. Comfortable at rest.',
+    general_condition: generalCondition,
     pulse: vitals.heart_rate, systolic, diastolic, spo2: vitals.spo2,
     height: vitals.height, weight: vitals.weight, blood: worker.blood || null,
     vertigo_test_passed: 'Passed', remarks: '',

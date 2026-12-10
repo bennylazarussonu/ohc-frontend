@@ -1,0 +1,659 @@
+[
+  {
+    "key": "preemployment.normal.presentation",
+    "group": "Pre-employment",
+    "label": "Presentation — normal",
+    "default": "Individual presented for health-check at the workplace with no significant complaint/s or past illnesses like, epilepsy, mental depression, height phobia, headache,  vertigo,  insomnia, anxiety or drug allergy.",
+    "limit": 5000,
+    "tokens": [],
+    "required": []
+  },
+  {
+    "key": "preemployment.normal.general_examination",
+    "group": "Pre-employment",
+    "label": "General examination — normal",
+    "default": "Individual with normal physical appearance, stature & gait. Noted to be adequately hydrated with no fever, pallor, oedema, cyanosis, clubbing, icterus, raised venous pulse or any visible skin lesion. No sign of any communicable/ contagious disease noted.",
+    "limit": 5000,
+    "tokens": [],
+    "required": []
+  },
+  {
+    "key": "preemployment.normal.physical_examination",
+    "group": "Pre-employment",
+    "label": "Physical examination — normal",
+    "default": "Examination of the head eyes, ears, nose and throat revealed no abnormality, as follows.  The pupils were of equal size with no squint or nystagmus and reacting simultaneously to light and accomodation. The external ears were normal, with no otorrhoea. Nose had no inflammed turbinales, polyp or septal deviation.The gums (gingival lining) were normal with proper teeth contour devoid of dentures. No congestion or tonsillitis in throat with no significant lymphadenopathy on the neck.",
+    "limit": 5000,
+    "tokens": [],
+    "required": []
+  },
+  {
+    "key": "preemployment.normal.central_nervous_system",
+    "group": "Pre-employment",
+    "label": "Central nervous system — normal",
+    "default": "Conscious, well oriented, coherent with normal speech, emotion, intelligence, and memory. No cranial nerve defect or dysfunction noted.",
+    "limit": 3000,
+    "tokens": [],
+    "required": []
+  },
+  {
+    "key": "preemployment.normal.cardiovascular_system",
+    "group": "Pre-employment",
+    "label": "Cardiovascular system — normal",
+    "default": "Left sided heart with normal, regular, rhythmic heart sounds.",
+    "limit": 3000,
+    "tokens": [],
+    "required": []
+  },
+  {
+    "key": "preemployment.normal.respiratory_system",
+    "group": "Pre-employment",
+    "label": "Respiratory system — normal",
+    "default": "Normal chest contour with bilateral equal expansion. Auscultation revealed normal vesicular breath sounds bilaterally, suggestive of good air entry (clear lungs) with no respiratory illness.",
+    "limit": 3000,
+    "tokens": [],
+    "required": []
+  },
+  {
+    "key": "preemployment.normal.gastrointestinal_system",
+    "group": "Pre-employment",
+    "label": "Gastrointestinal system — normal",
+    "default": "No tenderness or palpable masses suggestive of nil organomegaly.",
+    "limit": 3000,
+    "tokens": [],
+    "required": []
+  },
+  {
+    "key": "preemployment.normal.genitourinary_system",
+    "group": "Pre-employment",
+    "label": "Genitourinary system — normal",
+    "default": "Normal genitalia with no hernias or notable tumors.",
+    "limit": 3000,
+    "tokens": [],
+    "required": []
+  },
+  {
+    "key": "preemployment.normal.musculoskeletal_system",
+    "group": "Pre-employment",
+    "label": "Musculoskeletal system — normal",
+    "default": "Normal gait and stable stature with no deformity or disability.",
+    "limit": 3000,
+    "tokens": [],
+    "required": []
+  },
+  {
+    "key": "preemployment.normal.observations",
+    "group": "Pre-employment",
+    "label": "Observations — normal",
+    "default": "No additional abnormal findings on the examination performed.",
+    "limit": 5000,
+    "tokens": [],
+    "required": []
+  },
+  {
+    "key": "preemployment.normal.clinical_impression",
+    "group": "Pre-employment",
+    "label": "Clinical impression — normal",
+    "default": "No clinically significant abnormality identified on the examination performed.",
+    "limit": 5000,
+    "tokens": [],
+    "required": []
+  },
+  {
+    "key": "preemployment.normal.final_recommendation",
+    "group": "Pre-employment",
+    "label": "Final recommendation — normal",
+    "default": "Continue routine occupational health surveillance and follow applicable workplace precautions.",
+    "limit": 5000,
+    "tokens": [],
+    "required": []
+  },
+  {
+    "key": "preemployment.normal.physical_fitness",
+    "group": "Pre-employment",
+    "label": "Physical fitness — normal",
+    "default": "No functional limitation identified on the examination performed.",
+    "limit": 3000,
+    "tokens": [],
+    "required": []
+  },
+  {
+    "key": "preemployment.unfit.clinical_impression",
+    "group": "Pre-employment",
+    "label": "Clinical impression — Unfit",
+    "default": "Occupational fitness requires further assessment in view of the documented findings.",
+    "limit": 3000,
+    "tokens": [],
+    "required": []
+  },
+  {
+    "key": "preemployment.unfit.final_recommendation",
+    "group": "Pre-employment",
+    "label": "Final recommendation — Unfit",
+    "default": "Further medical assessment is advised before reconsideration of fitness for these duties.",
+    "limit": 3000,
+    "tokens": [],
+    "required": []
+  },
+  {
+    "key": "preemployment.unfit.physical_fitness",
+    "group": "Pre-employment",
+    "label": "Physical fitness — Unfit",
+    "default": "Not fit for the proposed duties at this assessment.",
+    "limit": 3000,
+    "tokens": [],
+    "required": []
+  },
+  {
+    "key": "preemployment.unfit.reason_for_certificate_refusal",
+    "group": "Pre-employment",
+    "label": "Reason for certificate refusal — Unfit",
+    "default": "Fitness certificate withheld. Clinical reason: [enter examined finding].",
+    "limit": 3000,
+    "tokens": [],
+    "required": []
+  },
+  {
+    "key": "examination.general",
+    "group": "Examination & FCACC",
+    "label": "General condition — ID Renewal & FCACC",
+    "default": "Conscious, alert and oriented. Comfortable at rest.",
+    "limit": 3000,
+    "tokens": [],
+    "required": []
+  },
+  {
+    "key": "fcacc.clearance",
+    "group": "Examination & FCACC",
+    "label": "FCACC clearance statement",
+    "default": "",
+    "limit": 5000,
+    "tokens": [],
+    "required": []
+  },
+  {
+    "key": "renewal.remarks",
+    "group": "ID Renewal",
+    "label": "Normal remarks",
+    "default": "No additional observations recorded for this examination.",
+    "limit": 5000,
+    "tokens": [],
+    "required": []
+  },
+  {
+    "key": "renewal.deferred",
+    "group": "ID Renewal",
+    "label": "Deferred renewal remarks",
+    "default": "Renewal deferred pending further medical assessment. Clinical reason: [enter examined finding].",
+    "limit": 5000,
+    "tokens": [],
+    "required": []
+  },
+  {
+    "key": "renewal.certification",
+    "group": "ID Renewal",
+    "label": "Doctor certification",
+    "default": "I certify that I have personally examined {worker_identity} on {exam_date} and reviewed the recorded examination findings. In my medical opinion, the worker is fit to continue the duties recorded for this assessment{duties}.",
+    "limit": 1500,
+    "tokens": [
+      "worker_identity",
+      "exam_date",
+      "duties"
+    ],
+    "required": [
+      "worker_identity",
+      "exam_date"
+    ],
+    "render_limit": 1500,
+    "token_limits": {
+      "worker_identity": 200,
+      "exam_date": 10,
+      "duties": 124
+    }
+  },
+  {
+    "key": "opd.complaint",
+    "group": "OPD",
+    "label": "Complaint sentence",
+    "default": "{symptoms}{duration}.",
+    "limit": 3000,
+    "tokens": [
+      "symptoms",
+      "duration"
+    ],
+    "required": [
+      "symptoms",
+      "duration"
+    ]
+  },
+  {
+    "key": "opd.duration_today",
+    "group": "OPD",
+    "label": "Duration — today",
+    "default": " since today",
+    "limit": 3000,
+    "tokens": [],
+    "required": []
+  },
+  {
+    "key": "opd.duration_other",
+    "group": "OPD",
+    "label": "Duration — other",
+    "default": " for {duration}",
+    "limit": 3000,
+    "tokens": [
+      "duration"
+    ],
+    "required": [
+      "duration"
+    ]
+  },
+  {
+    "key": "opd.activity_unsure",
+    "group": "OPD",
+    "label": "Activity — unsure",
+    "default": " Worker is unsure of the activity at onset or worsening.",
+    "limit": 3000,
+    "tokens": [],
+    "required": []
+  },
+  {
+    "key": "opd.activity_away",
+    "group": "OPD",
+    "label": "Activity — away from work",
+    "default": " Worker reports onset or worsening away from work.",
+    "limit": 3000,
+    "tokens": [],
+    "required": []
+  },
+  {
+    "key": "opd.activity",
+    "group": "OPD",
+    "label": "Activity — during work",
+    "default": " Worker reports onset or worsening during {activity}.",
+    "limit": 3000,
+    "tokens": [
+      "activity"
+    ],
+    "required": [
+      "activity"
+    ]
+  },
+  {
+    "key": "opd.assessment",
+    "group": "OPD",
+    "label": "Assessment sentence",
+    "default": "{status}: {assessments}.{work_relationship}",
+    "limit": 3000,
+    "tokens": [
+      "status",
+      "assessments",
+      "work_relationship"
+    ],
+    "required": [
+      "status",
+      "assessments",
+      "work_relationship"
+    ]
+  },
+  {
+    "key": "opd.work_relationship",
+    "group": "OPD",
+    "label": "Work relationship sentence",
+    "default": " Work relationship: {work_link}.",
+    "limit": 3000,
+    "tokens": [
+      "work_link"
+    ],
+    "required": [
+      "work_link"
+    ]
+  },
+  {
+    "key": "opd.exam_findings_and_clinical_notes",
+    "group": "OPD",
+    "label": "Clinical notes shortcut",
+    "default": "",
+    "limit": 10000,
+    "tokens": [],
+    "required": []
+  },
+  {
+    "key": "opd.investigations_recommended",
+    "group": "OPD",
+    "label": "Investigations shortcut",
+    "default": "",
+    "limit": 5000,
+    "tokens": [],
+    "required": []
+  },
+  {
+    "key": "opd.further_advice",
+    "group": "OPD",
+    "label": "Further advice shortcut",
+    "default": "",
+    "limit": 5000,
+    "tokens": [],
+    "required": []
+  },
+  {
+    "key": "opd.referral_advice",
+    "group": "OPD",
+    "label": "Referral advice shortcut",
+    "default": "",
+    "limit": 5000,
+    "tokens": [],
+    "required": []
+  },
+  {
+    "key": "vision.note",
+    "group": "Vision & identification",
+    "label": "Vision note",
+    "default": "Distance: right {distance_right}, left {distance_left}. Near: right {near_right}, left {near_left}.",
+    "limit": 1000,
+    "tokens": [
+      "distance_right",
+      "distance_left",
+      "near_right",
+      "near_left"
+    ],
+    "required": [
+      "distance_right",
+      "distance_left",
+      "near_right",
+      "near_left"
+    ],
+    "render_limit": 1000,
+    "token_limits": {
+      "distance_right": 30,
+      "distance_left": 30,
+      "near_right": 30,
+      "near_left": 30
+    }
+  },
+  {
+    "key": "identification.description",
+    "group": "Vision & identification",
+    "label": "Identification mark description",
+    "default": "{mark} on the {location}{details}.",
+    "limit": 200,
+    "tokens": [
+      "mark",
+      "location",
+      "details"
+    ],
+    "required": [
+      "mark",
+      "location",
+      "details"
+    ],
+    "render_limit": 200,
+    "token_limits": {
+      "mark": 40,
+      "location": 90,
+      "details": 50
+    }
+  },
+  {
+    "key": "procurement.instructions",
+    "group": "Procurement",
+    "label": "Instructions for pharmacies",
+    "default": "Please provide your best quotation, including taxes, delivery charges and expected delivery time.",
+    "limit": 1000,
+    "tokens": [],
+    "required": []
+  },
+  {
+    "key": "pharmacy.cover_letter",
+    "group": "Supplying pharmacy",
+    "label": "Quotation cover letter",
+    "default": "Thank you for your enquiry. We are pleased to submit our quotation for the requested items. Prices and applicable GST are shown line by line and remain subject to availability at the time of order confirmation. Please contact us if you need any clarification.",
+    "limit": 2000,
+    "tokens": [],
+    "required": []
+  },
+  {
+    "key": "report.preemployment.title",
+    "group": "Report text",
+    "label": "Pre-employment — title",
+    "default": "Detailed medical examination report",
+    "limit": 120,
+    "tokens": [],
+    "required": [],
+    "document": "preemployment"
+  },
+  {
+    "key": "report.preemployment.certificate_title",
+    "group": "Report text",
+    "label": "Pre-employment — certificate title",
+    "default": "Certificate of medical examination",
+    "limit": 120,
+    "tokens": [],
+    "required": [],
+    "document": "preemployment"
+  },
+  {
+    "key": "report.renewal.title",
+    "group": "Report text",
+    "label": "ID Renewal — title",
+    "default": "Medical report for ID Renewal",
+    "limit": 120,
+    "tokens": [],
+    "required": [],
+    "document": "renewal"
+  },
+  {
+    "key": "report.fcacc.title",
+    "group": "Report text",
+    "label": "FCACC — title",
+    "default": "FITNESS CLEARANCE AGAINST COMPETENCY CERTIFICATE",
+    "limit": 120,
+    "tokens": [],
+    "required": [],
+    "document": "fcacc"
+  },
+  {
+    "key": "report.opd.title",
+    "group": "Report text",
+    "label": "OPD — title",
+    "default": "Medical examination notes cum referral slip",
+    "limit": 120,
+    "tokens": [],
+    "required": [],
+    "document": "opd"
+  },
+  {
+    "key": "report.malaria.title",
+    "group": "Report text",
+    "label": "Malaria — title",
+    "default": "Malaria screening card",
+    "limit": 120,
+    "tokens": [],
+    "required": [],
+    "document": "malaria"
+  },
+  {
+    "key": "report.malaria.history_title",
+    "group": "Report text",
+    "label": "Malaria — history title",
+    "default": "Malaria screening history",
+    "limit": 120,
+    "tokens": [],
+    "required": [],
+    "document": "malaria"
+  },
+  {
+    "key": "report.order.title",
+    "group": "Report text",
+    "label": "Purchase order — title",
+    "default": "Purchase order",
+    "limit": 120,
+    "tokens": [],
+    "required": [],
+    "document": "order"
+  },
+  {
+    "key": "report.order.note",
+    "group": "Report text",
+    "label": "Purchase order — note",
+    "default": "This order contains only the quantities allocated to this supplier. Receive goods against the verified original supplier invoice.",
+    "limit": 2000,
+    "tokens": [],
+    "required": [],
+    "document": "order"
+  },
+  {
+    "key": "report.order.buyer_signature",
+    "group": "Report text",
+    "label": "Purchase order — buyer signature",
+    "default": "Authorised OHC representative",
+    "limit": 120,
+    "tokens": [],
+    "required": [],
+    "document": "order"
+  },
+  {
+    "key": "report.order.supplier_signature",
+    "group": "Report text",
+    "label": "Purchase order — supplier signature",
+    "default": "Supplier acknowledgement",
+    "limit": 120,
+    "tokens": [],
+    "required": [],
+    "document": "order"
+  },
+  {
+    "key": "report.receipt.title",
+    "group": "Report text",
+    "label": "Goods receipt — title",
+    "default": "Goods receipt note",
+    "limit": 120,
+    "tokens": [],
+    "required": [],
+    "document": "receipt"
+  },
+  {
+    "key": "report.receipt.receiver_signature",
+    "group": "Report text",
+    "label": "Goods receipt — receiver signature",
+    "default": "Received and checked by",
+    "limit": 120,
+    "tokens": [],
+    "required": [],
+    "document": "receipt"
+  },
+  {
+    "key": "report.receipt.supplier_signature",
+    "group": "Report text",
+    "label": "Goods receipt — supplier signature",
+    "default": "Supplier / delivery representative",
+    "limit": 120,
+    "tokens": [],
+    "required": [],
+    "document": "receipt"
+  },
+  {
+    "key": "report.quotation.title",
+    "group": "Report text",
+    "label": "Quotation — title",
+    "default": "Quotation",
+    "limit": 120,
+    "tokens": [],
+    "required": [],
+    "document": "quotation"
+  },
+  {
+    "key": "report.quotation.note",
+    "group": "Report text",
+    "label": "Quotation — note",
+    "default": "This quotation is linked to {indent_code}.",
+    "limit": 2000,
+    "tokens": [
+      "indent_code"
+    ],
+    "required": [
+      "indent_code"
+    ],
+    "document": "quotation"
+  },
+  {
+    "key": "report.clinical.worker_signature",
+    "group": "Report text",
+    "label": "Clinical — worker signature",
+    "default": "Worker signature / left thumb impression",
+    "limit": 120,
+    "tokens": [],
+    "required": [],
+    "document": [
+      "preemployment",
+      "opd"
+    ]
+  },
+  {
+    "key": "report.clinical.examiner_signature",
+    "group": "Report text",
+    "label": "Clinical — examiner signature",
+    "default": "Medical examiner signature / stamp",
+    "limit": 120,
+    "tokens": [],
+    "required": [],
+    "document": [
+      "preemployment",
+      "fcacc",
+      "renewal"
+    ]
+  },
+  {
+    "key": "report.clinical.recorder_signature",
+    "group": "Report text",
+    "label": "Clinical — recorder signature",
+    "default": "Recorded by - signature / stamp",
+    "limit": 120,
+    "tokens": [],
+    "required": [],
+    "document": [
+      "renewal"
+    ]
+  },
+  {
+    "key": "report.clinical.treating_signature",
+    "group": "Report text",
+    "label": "Clinical — treating signature",
+    "default": "Treating doctor signature / stamp",
+    "limit": 120,
+    "tokens": [],
+    "required": [],
+    "document": [
+      "opd"
+    ]
+  },
+  {
+    "key": "report.fcacc.worker_signature",
+    "group": "Report text",
+    "label": "Fcacc — worker signature",
+    "default": "Worker signature / thumb impression",
+    "limit": 120,
+    "tokens": [],
+    "required": [],
+    "document": "fcacc"
+  },
+  {
+    "key": "report.renewal.worker_signature",
+    "group": "Report text",
+    "label": "Renewal — worker signature",
+    "default": "Worker signature / thumb impression",
+    "limit": 120,
+    "tokens": [],
+    "required": [],
+    "document": "renewal"
+  },
+  {
+    "key": "report.renewal.staff_signature",
+    "group": "Report text",
+    "label": "Renewal — staff signature",
+    "default": "Examining staff signature / stamp",
+    "limit": 120,
+    "tokens": [],
+    "required": [],
+    "document": "renewal"
+  }
+]

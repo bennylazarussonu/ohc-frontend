@@ -53,6 +53,7 @@ class RenewalCreate(Input):
     new_worker: None = None
     previous_renewal_date: date | None = None
     confirmation_date: date | None = None
+    wording_version: int | None = Field(default=None, ge=0, exclude_if=lambda value: value is None)
     findings: RenewalFindings
     classroom: bool = Field(default=False, exclude_if=lambda value: not value)
     assessment: Literal['Fit', 'Unfit'] | None = Field(default=None, exclude_if=lambda value: value is None)

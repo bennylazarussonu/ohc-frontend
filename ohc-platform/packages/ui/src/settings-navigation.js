@@ -1,12 +1,12 @@
 // Settings share one shell across modules; operational routes keep their own pages.
 export function isSettingsView(audience, view) {
-  return ['profile', 'security', 'appearance', 'settings', 'pharmacy-settings', 'audit', ...(audience === 'organisation' ? ['organisation', 'users', 'doctors'] : [])].includes(view);
+  return ['profile', 'security', 'appearance', 'settings', 'pharmacy-settings', 'audit', 'template-wording', ...(audience === 'organisation' ? ['organisation', 'users', 'doctors'] : [])].includes(view);
 }
 
 export const settingsTitles = {
   profile: 'My profile', settings: 'My profile', 'pharmacy-settings': 'My profile',
   security: 'Password & security', appearance: 'Appearance',
-  organisation: 'Organisation details', users: 'Staff & access', doctors: 'Doctors', audit: 'Audit history',
+  'template-wording': 'Template wording', organisation: 'Organisation details', users: 'Staff & access', doctors: 'Doctors', audit: 'Audit history',
 };
 
 export function workspaceHome(audience, session) {
@@ -33,10 +33,11 @@ export function resolveWorkspaceSearch(audience, session, search) {
   return `?${params}`;
 }
 
-export function settingsSections({ audience, permissions = [], modules = [], access }) {
+export function settingsSections({ audience, permissions = [], modules = [], access, role }) {
   return [
     { label: 'Your account', items: [['profile', 'My profile', 'profile'], ['security', 'Password & security', 'security'], ['appearance', 'Appearance', 'appearance']] },
     { label: audience === 'platform' ? 'Platform' : 'Organisation', items: [
+      ...(audience === 'organisation' && ['ADMIN', 'DOCTOR'].includes(role) ? [['template-wording', 'Template wording', 'wording']] : []),
       ...(audience === 'organisation' ? [['organisation', 'Organisation details', 'organisation']] : []),
       ...(audience === 'organisation' && permissions.includes('users:manage') ? [['users', 'Staff & access', 'users']] : []),
       ...(audience === 'organisation' && modules.includes('ohc') && permissions.includes(access?.configured ? 'doctors:manage' : 'users:manage') ? [['doctors', 'Doctors', 'doctors']] : []),

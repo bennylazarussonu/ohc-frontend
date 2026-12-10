@@ -8,7 +8,7 @@ from .documents import request_context
 from .security import cookie_name
 from .workspaces import require_module
 
-ADMINISTRATION = {"auth", "notifications", "organisation", "users", "staff", "audit", "workspaces", "pharmacy"}
+ADMINISTRATION = {"auth", "notifications", "organisation", "users", "staff", "audit", "workspaces", "pharmacy", "wording-templates"}
 
 
 def needs_ohc(path):
