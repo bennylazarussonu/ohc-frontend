@@ -1,0 +1,19 @@
+# Apply after deployment overrides to avoid stale fixed-address collisions.
+# This changes networking only; deployment tooling must preserve the running images.
+services:
+  api:
+    networks:
+      default:
+        ipv4_address: !reset null
+  web-org:
+    networks:
+      default:
+        ipv4_address: !reset null
+  web-admin:
+    networks:
+      default:
+        ipv4_address: !reset null
+networks:
+  default:
+    name: ohc-rx10_default
+    external: true
