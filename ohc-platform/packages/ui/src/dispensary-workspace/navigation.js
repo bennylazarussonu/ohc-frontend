@@ -5,9 +5,9 @@ export function sectionAllowed(session, section) {
   return canAccess(session, ({ today: 'dispensary:read', dispense: 'dispense:read', stock: 'stock:read', indents: 'procurement:read', approvals: 'procurement:read', orders: 'procurement:read', 'first-aid-boxes': 'fab:read', reports: 'reports:read' })[section]);
 }
 export function toolAllowed(session, tool) {
-  return canAccess(session, ({ direct: 'dispense:create', prescriptions: 'dispense:read', history: 'dispense:read', verify: 'stock:read', reconcile: 'stock:read', excess: 'stock:read', worksheet: 'stock:opening', inventory: 'stock:read', expiry: 'stock:read', catalogue: 'catalogue:read', balance: 'reports:read' })[tool]);
+  return canAccess(session, ({ direct: 'dispense:create', prescriptions: 'dispense:read', history: 'dispense:read', verify: 'stock:read', reconcile: 'stock:read', excess: 'stock:read', worksheet: 'stock:opening', inventory: 'stock:read', expiry: 'stock:read', catalogue: 'catalogue:read', balance: 'reports:read', usage: 'reports:read', 'legacy-balance': 'reports:read' })[tool]);
 }
-const tools = { dispense: ['prescriptions', 'direct', 'history'], stock: ['inventory', 'verify', 'reconcile', 'excess', 'worksheet', 'expiry', 'catalogue'], reports: ['balance', 'history'] };
+const tools = { dispense: ['prescriptions', 'direct', 'history'], stock: ['inventory', 'verify', 'reconcile', 'excess', 'worksheet', 'expiry', 'catalogue'], reports: ['balance', 'usage', 'legacy-balance', 'history'] };
 export const todayQueues = ['review', 'deliveries', 'attention', 'doctor_review', 'ioc_pending', 'partial_deliveries'];
 const tabs = ['indent', 'quotations', 'comparison', 'approval', 'orders'];
 export function canUseProcurement(session) {

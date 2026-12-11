@@ -13,6 +13,7 @@ import { sectionAllowed, toolAllowed, canUseProcurement, dispensaryHref, parseDi
 import './density.css';
 import { useApprovals } from './approvals.jsx';
 import { StockCounting } from './stock-counting.jsx';
+import { ReportsHeading, StockReports } from './stock-reports.jsx';
 
 const Procurement = lazy(() => import('../pharmacy.jsx').then(module => ({ default: module.PharmacyPage })));
 const sections = [
@@ -21,7 +22,7 @@ const sections = [
   ['first-aid-boxes', 'First Aid Boxes', Package], ['reports', 'Reports', ChartNoAxesCombined],
 ];
 const descriptions = { today: 'Review pending decisions, incoming supplies and stock attention.', dispense: 'Supply medicines, complete prescriptions and record returns.', stock: 'Check available batches, verify stock and manage existing receipts.', indents: 'Request supplies and review pharmacy responses.', approvals: 'Review pending purchase amounts and approve or return recommendations.', orders: 'Track approved orders, supplier invoices and goods received.', 'first-aid-boxes': 'Manage first aid stock, consumption and replenishment.', reports: 'Review balances and dispensing history.' };
-const toolOptions = { dispense: [['prescriptions', 'Pending prescriptions'], ['direct', 'Direct supply'], ['history', 'History & returns']], stock: [['inventory', 'Current stock'], ['reconcile', 'Count stock'], ['worksheet', 'Starting balances'], ['expiry', 'Expiry dates'], ['catalogue', 'Medicine list']], reports: [['balance', 'Balance Sheet'], ['history', 'Dispensing history']] };
+const toolOptions = { dispense: [['prescriptions', 'Pending prescriptions'], ['direct', 'Direct supply'], ['history', 'History & returns']], stock: [['inventory', 'Current stock'], ['reconcile', 'Count stock'], ['worksheet', 'Starting balances'], ['expiry', 'Expiry dates'], ['catalogue', 'Medicine list']], reports: [['balance', 'Stock balances'], ['usage', 'Usage']] };
 const stockIcons = { inventory: Boxes, verify: ClipboardCheck, reconcile: Scale, worksheet: ListChecks, expiry: CalendarClock, catalogue: BookOpen };
 
 
@@ -50,6 +51,11 @@ export function DispensaryWorkspace({ api, session, active, search }) {
   if (route.tool === 'reconcile' && !countsVisited) setCountsVisited(true);
   const recordOpen = procurementOpen && route.indentId;
   const currentDispense = route.allowed && route.section === 'dispense';
+  const reportsOpen = route.allowed && route.section === 'reports' && sectionAllowed(session, 'reports') && toolAllowed(session, route.tool);
+  const currentReports = reportsOpen && ['balance', 'usage'].includes(route.tool);
+  const embeddedWorkspace = !currentReports && ['dispense', 'stock', 'reports'].includes(route.section)
+    && !['expiry', 'catalogue', 'reconcile'].includes(route.tool)
+    && (route.section !== 'reports' || reportsOpen);
   return <div className="dispensary-workspace workspace-page-frame workspace-page-wide" data-section={route.section}>
     {!recordOpen && <><SectionNavigation label="Dispensary sections" items={items} currentId={['approvals','orders'].includes(route.section) ? 'indents' : route.section} />
       {currentDispense && <header className="dispense-workspace-heading">
@@ -59,8 +65,9 @@ export function DispensaryWorkspace({ api, session, active, search }) {
             href={dispensaryHref({ section: 'dispense', tool })}>{title}</a>)}
         </nav>
       </header>}
-      {!currentDispense && (!['indents','approvals','orders'].includes(route.section) || !route.allowed) && <div className="dispensary-section-heading"><PageHeader title={label} description={['first-aid-boxes','approvals'].includes(route.section)?undefined:descriptions[route.section]} icon={items.find(item => item.id === route.section)?.icon} />
-        {route.section !== 'stock' && toolOptions[route.section] && <SelectField label={`${label === 'Reports' ? 'Report' : label} view`} value={route.tool} onChange={event => navigate(dispensaryHref({ section: route.section, tool: event.target.value }))}>{toolOptions[route.section].filter(([value]) => toolAllowed(session, value)).map(([value, text]) => <option key={value} value={value}>{text}</option>)}</SelectField>}
+      {reportsOpen && <ReportsHeading session={session} tool={route.tool} />}
+      {!reportsOpen && !currentDispense && (!['indents','approvals','orders'].includes(route.section) || !route.allowed) && <div className="dispensary-section-heading"><PageHeader title={label} description={['first-aid-boxes','approvals'].includes(route.section)?undefined:descriptions[route.section]} icon={items.find(item => item.id === route.section)?.icon} />
+        {!['stock', 'reports'].includes(route.section) && toolOptions[route.section] && <SelectField label={`${label} view`} value={route.tool} onChange={event => navigate(dispensaryHref({ section: route.section, tool: event.target.value }))}>{toolOptions[route.section].filter(([value]) => toolAllowed(session, value)).map(([value, text]) => <option key={value} value={value}>{text}</option>)}</SelectField>}
       </div>}
       {route.section === 'stock' && <div className="stock-task-navigation">
         <nav className="stock-primary-actions" aria-label="Stock actions">
@@ -71,9 +78,13 @@ export function DispensaryWorkspace({ api, session, active, search }) {
         <nav className="stock-task-tabs" aria-label="Stock tasks">{availableTools.filter(([value]) => value !== 'worksheet' || session.user.role === 'ADMIN').map(([value, text]) => { const Icon = stockIcons[value]; return <a key={value} href={dispensaryHref({ section: 'stock', tool: value })} aria-current={route.tool === value ? 'page' : undefined}><Icon size={16} aria-hidden="true" />{text}</a>; })}</nav>
       </div>}
     </>}
+    {route.section === 'reports' && route.allowed && !reportsOpen && <p role="alert">Reports are unavailable for this account.</p>}
+    {visited.reports && sectionAllowed(session, 'reports') && <div hidden={!currentReports}>
+      <StockReports api={api} active={active && currentReports} report={route.tool} />
+    </div>}
     {!route.allowed && <p role="alert">{session.access?.configured ? 'This section is not available for your account.' : 'Procurement is not available for this account.'}</p>}
     {visited.today && <div hidden={route.section !== 'today'}><TodayPage api={api} session={session} active={active && route.section === 'today'} queue={route.queue} page={route.page} /></div>}
-    {route.allowed && ['dispense', 'stock', 'reports'].some(key => visited[key]) && <div hidden={!['dispense', 'stock', 'reports'].includes(route.section) || ['expiry', 'catalogue', 'reconcile'].includes(route.tool)}><DispensaryPage api={api} session={session} active={active && ['dispense', 'stock', 'reports'].includes(route.section) && !['expiry', 'catalogue', 'reconcile'].includes(route.tool)} workspaceSection={route.section} workspaceTool={route.tool} initialRecordId={route.recordId} /></div>}
+    {route.allowed && ['dispense', 'stock', 'reports'].some(key => visited[key]) && <div hidden={!embeddedWorkspace}><DispensaryPage api={api} session={session} active={active && embeddedWorkspace} workspaceSection={route.section} workspaceTool={route.tool === 'legacy-balance' ? 'balance' : route.tool} initialRecordId={route.recordId} /></div>}
     {countsVisited && <div hidden={!route.allowed || route.section !== 'stock' || route.tool !== 'reconcile'}><StockCounting api={api} session={session} active={active && route.allowed && route.section === 'stock' && route.tool === 'reconcile'} initialTab={route.countTab} /></div>}
     {catalogueVisited && route.allowed && <div hidden={route.section !== 'stock' || route.tool !== 'catalogue'}><MedicinesPage api={api} session={session} embedded /></div>}
     {route.allowed && route.section === 'stock' && route.tool === 'expiry' && <ExpiryAlerts api={api} embedded />}
