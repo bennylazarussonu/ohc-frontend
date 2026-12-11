@@ -19,14 +19,45 @@ LABELS = {
 }
 VIEWS = {
     "all": {}, "drafts": {"stage": "draft"}, "awaiting_quotes": {"stage": "awaiting_quotes"},
+    "indents": {"order._id": {"$exists": False}},
     "quotation_needed": {"stage": "quotation_needed"}, "comparison": {"stage": "comparison"},
     "approvals": {"stage": "approval"}, "po_pending": {"stage": "po_pending"},
+    "approval_worklist": {"stage": {"$in": ["approval", "po_pending"]}},
     "quotations": {"quote_count": {"$gt": 0}}, "orders": {"order._id": {"$exists": True}},
     "invoices": {"stage": {"$in": ["invoice_needed", "correction", "verification", "attention"]}},
     "receipts": {"stage": {"$in": ["receipt", "partial"]}}, "partial": {"stage": "partial"},
+    "receipt_worklist": {"stage": {"$in": ["receipt", "partial", "completed"]}},
     "completed": {"stage": "completed"}, "not_awarded": {"stage": "not_awarded"},
     "pending_decision": {"stage": {"$in": ["decision", "order_confirmation"]}},
 }
+INTERNAL_VIEWS = (
+    "all", "indents", "approval_worklist", "orders", "receipt_worklist", "drafts", "awaiting_quotes",
+    "comparison", "approvals", "po_pending", "invoices", "receipts", "partial", "completed",
+)
+COMMERCIAL_VIEWS = (
+    "all", "quotation_needed", "quotations", "po_pending", "pending_decision", "orders",
+    "invoices", "receipts", "partial", "completed", "not_awarded",
+)
+
+
+def receipt_lookup(organisation_id, alias, pattern=None):
+    match = {"organisation_id": organisation_id}
+    pipeline = [{"$match": match}]
+    if pattern is not None:
+        match["number"] = {"$regex": pattern, "$options": "i"}
+    else:
+        pipeline.append({"$sort": {"created_at": -1, "_id": -1}})
+    pipeline.extend([{"$limit": 1}, {"$project": {"_id": 0, "number": 1}}])
+    return {"$lookup": {
+        "from": "pharmacy_delivery_receipts", "localField": "order.invoice._id", "foreignField": "invoice_id",
+        "pipeline": pipeline, "as": alias,
+    }}
+
+
+def worklist_filter(view, internal):
+    if view == "receipts" and not internal:
+        return {"stage": {"$in": ["verification", "receipt", "partial"]}}
+    return VIEWS[view]
 
 
 class ProcurementWorklist:
@@ -69,7 +100,8 @@ class ProcurementWorklist:
             quote_match["supplier_id"] = own
         pipeline = [
             {"$match": query},
-            {"$project": {"code": 1, "buyer_id": 1, "buyer_name": 1, "status": 1, "version": 1, "request_revision": {"$ifNull": ["$request_revision", 1]}, "created_at": 1, "item_count": {"$size": "$items"}, "supplier_count": {"$size": "$suppliers"}}},
+            {"$project": {"code": 1, "buyer_id": 1, "buyer_name": 1, "status": 1, "version": 1, "request_revision": {"$ifNull": ["$request_revision", 1]}, "created_at": 1, "item_count": {"$size": "$items"}, "supplier_count": {"$size": "$suppliers"},
+                          **({"supplier_names": "$suppliers.name"} if internal else {})}},
             {"$lookup": {"from": "pharmacy_quotes", "let": {"indent": "$_id", "revision": "$request_revision"}, "pipeline": [
                 {"$match": quote_match}, {"$sort": {"version": -1}},
                 {"$project": {"supplier_id": 1, "total": 1, "version": 1, "quoted_at": 1, "valid_until": 1}}], "as": "quotes"}},
@@ -109,7 +141,11 @@ class ProcurementWorklist:
         ]
         if search:
             pattern = re.escape(search.strip())
-            pipeline.append({"$match": {"$or": [{key: {"$regex": pattern, "$options": "i"}} for key in ["code", "buyer_name", "order.code", "order.supplier_name", "order.invoice.invoice_number"]]}})
+            searchable = ["code", "buyer_name", "order.code", "order.supplier_name", "order.invoice.invoice_number"]
+            if internal:
+                pipeline.append(receipt_lookup(own, "matching_receipts", pattern))
+                searchable.extend(["supplier_names", "matching_receipts.number"])
+            pipeline.append({"$match": {"$or": [{key: {"$regex": pattern, "$options": "i"}} for key in searchable]}})
         return pipeline
 
     @staticmethod
@@ -137,15 +173,19 @@ class ProcurementWorklist:
     def listing(self, principal, page=1, view="all", search="", buyer_id=None, created_from=None, created_to=None):
         org = self.p.guard(principal)
         internal = org["pharmacy_mode"] == "internal"
-        allowed = ["all", "drafts", "awaiting_quotes", "comparison", "approvals", "po_pending", "orders", "invoices", "receipts", "partial", "completed"] if internal else ["all", "quotation_needed", "quotations", "po_pending", "pending_decision", "orders", "invoices", "receipts", "partial", "completed", "not_awarded"]
+        allowed = INTERNAL_VIEWS if internal else COMMERCIAL_VIEWS
         if view not in allowed:
             raise HTTPException(422, "Choose an available procurement view")
         pipeline = self.pipeline(org, internal, search, buyer_id, created_from, created_to)
-        filter_stage = {"stage": {"$in": ["verification", "receipt", "partial"]}} if view == "receipts" and not internal else VIEWS[view]
+        filter_stage = worklist_filter(view, internal)
+        item_stages = [{"$match": filter_stage}, {"$sort": {"created_at": -1, "_id": -1, "order._id": -1}},
+                       {"$skip": (page-1)*20}, {"$limit": 20}]
+        if internal:
+            item_stages.append(receipt_lookup(org["_id"], "latest_receipts"))
         pipeline.append({"$facet": {
-            "items": [{"$match": filter_stage}, {"$sort": {"created_at": -1, "_id": -1, "order._id": -1}}, {"$skip": (page-1)*20}, {"$limit": 20}],
+            "items": item_stages,
             "total": [{"$match": filter_stage}, {"$count": "count"}],
-            **{"count_"+key: [{"$match": ({"stage": {"$in": ["verification", "receipt", "partial"]}} if key == "receipts" and not internal else VIEWS[key])}, {"$group": {"_id": None, "count": {"$sum": 1}, "amount": {"$sum": {"$ifNull": ["$amount", 0]}}}}] for key in allowed},
+            **{"count_"+key: [{"$match": worklist_filter(key, internal)}, {"$group": {"_id": None, "count": {"$sum": 1}, "amount": {"$sum": {"$ifNull": ["$amount", 0]}}}}] for key in allowed},
         }})
         result = next(self.db.pharmacy_indents.aggregate(pipeline, maxTimeMS=15000), {})
         rights = self.access(principal, org)
@@ -156,18 +196,22 @@ class ProcurementWorklist:
             order = row.get("order") or {}
             invoice = order.get("invoice") or {}
             quote = row.get("quote") or {}
+            supplier_names = row.get("supplier_names") or []
+            supplier_name = order.get("supplier_name") or (supplier_names[0] if row["supplier_count"] == 1 and supplier_names else None)
+            latest_receipts = row.get("latest_receipts") or []
             pending_items = None
             if order:
                 from .pharmacy_receipts import receipt_progress
                 pending_items = receipt_progress(invoice or None, order)["pending_item_count"] if invoice else len(order.get("lines", []))
             items.append({"id": str(row["_id"])+":"+str(order.get("_id", "indent")), "indent_id": str(row["_id"]), "code": row["code"], "request_revision": row["request_revision"], "buyer_name": row["buyer_name"],
-                "supplier_name": order.get("supplier_name"), "supplier_count": row["supplier_count"] if internal else None,
+                "supplier_name": supplier_name, "supplier_count": row["supplier_count"] if internal else None,
                 "order_id": str(order["_id"]) if order else None, "order_code": order.get("code"), "invoice_number": invoice.get("invoice_number"), "has_invoice": bool(invoice),
                 "item_count": len(order["lines"]) if order else row["item_count"], "pending_item_count": pending_items,
                 "amount": amount(row.get("amount")), "quotation_total": amount(quote.get("total")) if not internal else None,
                 "created_at": row["created_at"].isoformat(), "stage": row["stage"], "label": LABELS[row["stage"]],
                 "has_quote": row["quote_count"] > 0, "has_approval": bool(row.get("ioc")) if internal else False,
-                "action": self.action(row["stage"], internal, rights)})
+                "action": self.action(row["stage"], internal, rights),
+                **({"receipt_number": latest_receipts[0].get("number") if latest_receipts else None} if internal else {})})
         counts = {key: result.get("count_"+key, [{}])[0].get("count", 0) if result.get("count_"+key) else 0 for key in allowed}
         amounts = {key: amount(result["count_"+key][0].get("amount")) if result.get("count_"+key) else "0" for key in allowed}
         return {"items": items, "total": result.get("total", [{}])[0].get("count", 0) if result.get("total") else 0, "counts": counts, "amounts": amounts, "mode": "internal" if internal else "commercial", "access": rights}
