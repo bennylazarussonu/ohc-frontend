@@ -82,9 +82,11 @@ function DownloadRegister({ data, history, organisation, selection, onSelection,
 
 export function FABRegister({ api, data, blocked, onHistory, onEditQuantity, onRefresh, onChooseBox, actionsTarget, replacementTarget, onPreviewChange }) {
   const { session } = useOrganisationContext();
+  const compact = !data.zone.destination_type || data.zone.destination_type === 'first_aid_box';
   const [state, setState] = useState({}), [exportOpen, setExportOpen] = useState(false), [preview, setPreview] = useState(false);
   const [selection, setSelection] = useState(() => { const today = registerToday(); return {mode:'month',month:today.slice(0,7),from:today.slice(0,7)+'-01',to:today}; });
   const [selectedItem, setSelectedItem] = useState(null);
+  const [pendingOnly, setPendingOnly] = useState(false);
   useEffect(() => () => onPreviewChange(false), [onPreviewChange]);
   const closePreview = () => { setPreview(false); onPreviewChange(false); };
   const identity = JSON.stringify([session.organisation.id, session.user.id, api.sessionVersion, data.zone.id, data.zone.version]);
@@ -102,20 +104,49 @@ export function FABRegister({ api, data, blocked, onHistory, onEditQuantity, onR
   }, [api, data, identity, canReadCatalogue]);
   const loaded = state.key === identity;
   const rows = loaded && state.history ? registerRows(state.inventory, state.history) : null;
-  const selected = rows?.find(row => row.template_id===selectedItem) || rows?.filter(row => row.lastDate).sort((a,b)=>b.lastDate.localeCompare(a.lastDate))[0];
-  const actions = <><Button permission="fab:export" variant="secondary" disabled={blocked || !rows} onClick={() => setExportOpen(true)}><Download size={16} aria-hidden="true" />Download Excel</Button><Button permission="fab:manage" disabled={blocked || !data.inventory.length} onClick={() => {setPreview(true);onPreviewChange(true);}}><Plus size={16} aria-hidden="true" />Record replacement</Button></>;
-  return <section className="fab-register fab-approved-register" aria-label="First Aid Box register">
+  const selected = rows?.find(row => row.template_id===selectedItem);
+  const legacySelection = !compact && (selected || rows?.filter(row => row.lastDate).sort((a,b)=>b.lastDate.localeCompare(a.lastDate))[0]);
+  const shown = compact && pendingOnly ? rows?.filter(row => row.pending > 0) : rows;
+  const actions = <><Button permission="fab:export" variant="secondary" className="fab-register-export" aria-label="Download Excel" title="Download Excel" disabled={blocked || !rows} onClick={() => setExportOpen(true)}><Download size={16} aria-hidden="true" /><span>Download Excel</span></Button><Button permission="fab:manage" disabled={blocked || !data.inventory.length} onClick={() => {setPreview(true);onPreviewChange(true);}}><Plus size={16} aria-hidden="true" />Record replacement</Button></>;
+  return <section className={`fab-register fab-approved-register${compact ? ' fab-register-compact' : ''}`} aria-label="First Aid Box register">
     {actionsTarget && createPortal(actions, actionsTarget)}
+    {compact ? <div className="fab-register-filter-bar">
+      <span role="status">{shown && `${shown.length} ${shown.length === 1 ? 'item' : 'items'}`}</span>
+      <label><input type="checkbox" checked={pendingOnly} onChange={event => setPendingOnly(event.target.checked)} />Pending refills only</label>
+    </div> : <>
     <div className="fab-approved-filters">
       <div className="field fab-approved-box-choice"><span>Box</span><Button variant="secondary" disabled={blocked} aria-label="Choose box" onClick={onChooseBox}>{data.zone.zone_name}<ChevronDown size={16} aria-hidden="true" /></Button></div>
       <Field label="Report period" value={selection.mode} onChange={event=>setSelection({...selection,mode:event.target.value})}><option value="month">Month</option><option value="range">Date range / fortnight</option></Field>
       {selection.mode==='month' ? <Field label="Month" type="month" min="1900-01" max={registerToday().slice(0,7)} value={selection.month} onChange={event=>setSelection({...selection,month:event.target.value})}/> : <><Field label="From date" type="date" min="1900-01-01" max={selection.to} value={selection.from} onChange={event=>setSelection({...selection,from:event.target.value})}/><Field label="To date" type="date" min={selection.from} max={registerToday()} value={selection.to} onChange={event=>setSelection({...selection,to:event.target.value})}/></>}
     </div>
     <div className="fab-register-sheet-heading"><h3>Register</h3><span>{data.inventory.length} items<Button variant="ghost" aria-label="Refresh register" disabled={blocked} onClick={onRefresh}><RefreshCw size={16} aria-hidden="true" /></Button></span></div>
+    </>}
     <Notice>{loaded && state.error}</Notice>
-    {(!loaded || !state.error) && !rows ? <Loading /> : rows && (rows.length ? <><TableScroll><table className="fab-register-table"><caption className="sr-only">First Aid Box register</caption><thead><tr>{registerHeaders.map(label => <th key={label} scope="col">{label}</th>)}</tr></thead><tbody>{rows.map((row,index) => <tr key={row.template_id} data-selected={selected?.template_id===row.template_id}><td data-label="S.NO.">{index+1}</td><td data-label="ITEM"><Button variant="ghost" onClick={()=>setSelectedItem(row.template_id)}>{displayItem(row.medicine_name)}</Button></td><td data-label="CATEGORY">{row.category || ''}</td><td data-label="EXPIRY DATE">{row.expiryDates.map(dateOnly).join('; ')}</td><td data-label="UNIT">{row.unit}</td><td data-label="QTY">{row.required_quantity}</td><td data-label="DATE ON WHICH LAST-CHECKED/ REPLACED">{row.checkedDate ? dateOnly(row.checkedDate) : ''}</td></tr>)}</tbody></table></TableScroll><p className="fab-register-help">QTY is the standard required quantity. Only the latest saved check or replacement date is shown. Select an item to see its latest supply and balance.</p></> : <Empty title="No box items" description="Use Add item in More actions to set the required items for this register." />)}
-    {selected && <div className="fab-approved-selected"><strong>Latest supply{selected.lastDate ? ` · ${dateOnly(selected.lastDate)}` : ''}</strong><p>{displayItem(selected.medicine_name)} · Last supplied {selected.lastQuantity ?? ''} · Balance {selected.available_quantity} · Pending refill {selected.pending}</p><Button permission="fab:manage" variant="ghost" disabled={blocked} onClick={()=>onEditQuantity(selected)}>Edit standard quantity</Button></div>}
-    <div className="fab-register-footer"><span>Earlier entries remain in History.</span><Button variant="ghost" disabled={blocked} onClick={onHistory}>View history<ArrowRight size={16} aria-hidden="true" /></Button></div>
+    {loaded && state.error && compact && <Button variant="secondary" disabled={blocked} onClick={onRefresh}>Retry register</Button>}
+    {(!loaded || !state.error) && !rows ? <Loading /> : shown && (shown.length ? compact ?
+      <TableScroll><table className="fab-register-current-table" role="table">
+        <caption className="sr-only">First Aid Box register</caption>
+        <thead><tr>{['Item','Standard qty','Latest supply','Pending refill'].map(label=><th key={label} scope="col">{label}</th>)}</tr></thead>
+        <tbody>{shown.map(row => <tr key={row.template_id}>
+          <th scope="row" className="fab-register-item"><Button variant="ghost" aria-label={`Details for ${displayItem(row.medicine_name)}`} onClick={()=>setSelectedItem(row.template_id)}>{displayItem(row.medicine_name)}</Button></th>
+          <td data-label="Standard qty">{row.required_quantity} <small>{row.unit}</small></td>
+          <td data-label="Latest supply">{row.lastDate ? <><strong>{row.lastQuantity} <small>{row.unit}</small></strong><time dateTime={row.lastDate}>{dateOnly(row.lastDate)}</time></> : '—'}</td>
+          <td data-label="Pending refill">{row.pending > 0 ? <StatusBadge tone="warning">{row.pending} {row.unit}</StatusBadge> : '—'}</td>
+        </tr>)}</tbody>
+      </table></TableScroll> :
+      <><TableScroll><table className="fab-register-table"><caption className="sr-only">First Aid Box register</caption><thead><tr>{registerHeaders.map(label => <th key={label} scope="col">{label}</th>)}</tr></thead><tbody>{rows.map((row,index) => <tr key={row.template_id} data-selected={legacySelection?.template_id===row.template_id}><td data-label="S.NO.">{index+1}</td><td data-label="ITEM"><Button variant="ghost" onClick={()=>setSelectedItem(row.template_id)}>{displayItem(row.medicine_name)}</Button></td><td data-label="CATEGORY">{row.category || ''}</td><td data-label="EXPIRY DATE">{row.expiryDates.map(dateOnly).join('; ')}</td><td data-label="UNIT">{row.unit}</td><td data-label="QTY">{row.required_quantity}</td><td data-label="DATE ON WHICH LAST-CHECKED/ REPLACED">{row.checkedDate ? dateOnly(row.checkedDate) : ''}</td></tr>)}</tbody></table></TableScroll><p className="fab-register-help">QTY is the standard required quantity. Only the latest saved check or replacement date is shown. Select an item to see its latest supply and balance.</p></>
+      : rows.length ? <Empty title="No pending refills" description="Every item meets its standard quantity." /> : <Empty title="No box items" description="Use Add item in More actions to set the required items for this register." />)}
+    {compact && selected && <RecordDialog title={displayItem(selected.medicine_name)} className="fab-register-dialog fab-register-item-dialog" onClose={()=>setSelectedItem(null)} trapFocus>
+      <dl>
+        {selected.category && <><dt>Category</dt><dd>{selected.category}</dd></>}
+        <dt>Usable stock</dt><dd>{selected.available_quantity} {selected.unit}</dd>
+        {selected.expiryDates.length > 0 && <><dt>Expiry dates</dt><dd>{selected.expiryDates.map(dateOnly).join('; ')}</dd></>}
+        {selected.checkedDate && <><dt>Last checked or replaced</dt><dd>{dateOnly(selected.checkedDate)}</dd></>}
+      </dl>
+      <div className="form-actions"><Button permission="fab:manage" variant="secondary" disabled={blocked} onClick={()=>{setSelectedItem(null);onEditQuantity(selected);}}>Edit standard quantity</Button></div>
+    </RecordDialog>}
+    {legacySelection && <div className="fab-approved-selected"><strong>Latest supply{legacySelection.lastDate ? ` · ${dateOnly(legacySelection.lastDate)}` : ''}</strong><p>{displayItem(legacySelection.medicine_name)} · Last supplied {legacySelection.lastQuantity ?? ''} · Balance {legacySelection.available_quantity} · Pending refill {legacySelection.pending}</p><Button permission="fab:manage" variant="ghost" disabled={blocked} onClick={()=>onEditQuantity(legacySelection)}>Edit standard quantity</Button></div>}
+    {!compact && <div className="fab-register-footer"><span>Earlier entries remain in History.</span><Button variant="ghost" disabled={blocked} onClick={onHistory}>View history<ArrowRight size={16} aria-hidden="true" /></Button></div>}
     {exportOpen && loaded && state.history && <DownloadRegister key={identity} data={{...data,inventory:state.inventory}} history={state.history} organisation={session.organisation} selection={selection} onSelection={setSelection} onClose={() => setExportOpen(false)} />}
     {preview && replacementTarget && createPortal(<ReplacementPreview api={api} data={data} onClose={closePreview} onSaved={()=>{closePreview();onRefresh();}} />, replacementTarget)}
   </section>;

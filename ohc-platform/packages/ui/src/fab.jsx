@@ -71,6 +71,8 @@ export function FABPage({ api, embedded = false, initialZoneId }) {
     return () => { active = false; };
   }, [api, selected, key]);
   const data = state.key === key ? state.data : null;
+  const firstAidBox = Boolean(data && (!data.zone.destination_type || data.zone.destination_type === 'first_aid_box'));
+  const historyView = ['history', 'handovers', 'inspections'].includes(detailTab);
   useEffect(() => {
     if (reviewTarget.current && data?.zone.id === reviewTarget.current) {
       detailAnchor.current?.scrollIntoView?.({ block: 'start' });
@@ -95,7 +97,7 @@ export function FABPage({ api, embedded = false, initialZoneId }) {
     finally { lock.current = false; setBusy(false); }
   };
   const feedback = <><Notice>{operation?.error}</Notice>{operation?.uncertain && <div className="form-actions"><p className="section-note">We couldn’t confirm the first aid box was saved. Select Confirm first aid box save before editing this zone. Your entries are kept.</p><Button permission="fab:manage" disabled={busy} busy={busy} onClick={() => run(null, null, null, true)}>Confirm first aid box save</Button></div>}{operation?.error && !operation.uncertain && <Button variant="secondary" disabled={busy} onClick={reload}>Refresh first aid box</Button>}</>;
-  const showBoxDirectory = () => {requestedZone.current=null;setPickerOpen(true);setNotice('');openBoxLocation(null);};
+  const showBoxDirectory = () => {requestedZone.current=null;setPickerOpen(true);setNotice('');zones.reload();openBoxLocation(null);};
   const allBoxesButton = <Button className="fab-all-boxes" variant="secondary" disabled={blocked || templateForm || openingForm || assignmentOpen || !!detailsForm} onClick={showBoxDirectory}><ArrowLeft size={16} strokeWidth={1.5} aria-hidden="true" />All boxes</Button>;
   const selectZone = zone => { requestedZone.current=zone.id;setSelected(zone.id);openBoxLocation(zone.id);setDetailTab('register');setPickerOpen(false);setTargetEdit(null);setTemplateForm(false);setMedicine(null);setTemplate(emptyTemplate());setDeleting(false);setOperation(null);setNotice('');reviewTarget.current=zone.id; };
   return <div className="fab-workspace" data-selected={!!selected} data-picker-open={pickerOpen}><Notice>{zoneNavigationBlocked && 'Finish or cancel the unsaved work in this First Aid Box before opening another box.'}</Notice>{!embedded && !selected && <PageTitle title="First Aid Boxes" description="Stock, custodians and supply requests" />}<Notice success>{notice}</Notice>
@@ -104,14 +106,14 @@ export function FABPage({ api, embedded = false, initialZoneId }) {
     <div className="fab-layout"><aside className="fab-box-picker" aria-label="Box directory" hidden={!!selected && !pickerOpen}>
       <nav className="fab-location-modes" aria-label="Stock destination type"><Button variant="ghost" aria-pressed={!locationMode} onClick={()=>setLocationMode(false)}>First Aid Boxes</Button><Button variant="ghost" aria-pressed={locationMode} onClick={()=>setLocationMode(true)}>Ambulance &amp; other locations</Button></nav>
       {locationMode ? <FABLocationDirectory api={api} blocked={blocked} onSelect={selectZone} onCreated={zone=>{setSelected(zone.id);openBoxLocation(zone.id);setPickerOpen(false);setDetailTab('register');setRevision(value=>value+1);setNotice('Location created. Add items and issue stock from OHC dispensary.');}} /> : <FABDirectory approvals={zones.data && !zones.data.assigned_only && <FABReviewPanel api={api} revision={revision} blocked={blocked || !!targetEdit || !!zoneForm || !!templateForm || !!deleting} onChanged={() => setRevision(value => value+1)} onReview={target => {requestedZone.current=target;reviewTarget.current=target;setDetailTab('requests');setPickerOpen(false);setSelected(target);openBoxLocation(target);setRevision(value=>value+1);}} />} api={api} directory={directory} blocked={blocked} onAdd={()=>{setZoneFields(emptyBoxDetails());setZoneItems([]);setTemplateReady(false);setTemplateLoading(true);setOpeningEnabled(false);setOpeningConfirmed(false);setZoneForm(true);}} onSelect={zone=>{
-        if(selected===zone.id){requestedZone.current=zone.id;setRevision(value=>value+1);setNotice('');openBoxLocation(zone.id);setPickerOpen(false);return;}
         if(targetEdit || templateForm || openingForm || assignmentOpen || detailsForm){setOperation({error:'Finish or cancel your entries before changing boxes.'});return;}
-        requestedZone.current=zone.id;setSelected(zone.id);openBoxLocation(zone.id);setDetailTab(['due','pending','not_inspected'].includes(directory.criteria.attention)||zone.inspection_status==='Pending verification'?'inspections':'register');setPickerOpen(false);setTargetEdit(null);setTemplateForm(false);setMedicine(null);setTemplate(emptyTemplate());setDeleting(false);setOperation(null);setNotice('');reviewTarget.current=zone.id;
+        if(selected===zone.id)setRevision(value=>value+1);
+        selectZone(zone);
       }}/>}
     </aside><main className="fab-box-detail" data-preview-open={replacementOpen && detailTab==='register'} aria-label="Selected box" hidden={!selected || pickerOpen}>
     {selected && (!data || data.zone.archived_at) && allBoxesButton}
     {selected && <div ref={detailAnchor} className="fab-replenishment-anchor" />}
-    {selected && (state.key !== key ? <Loading /> : state.error ? <><Notice>{state.error}</Notice><Button onClick={reload}>Retry stock location</Button></> : data && (data.zone.archived_at?<FABArchivedBox api={api} data={data} blocked={blocked} onRestore={canLifecycle?()=>setLifecycleForm({action:'restore',reason:'Box returned to service'}):null} onHistory={()=>setHistory(selected)} onHandovers={()=>setHandoverOpen(true)}/>:<SurfacePanel className="fab-detail-panel fab-approved-panel" title={<span className="fab-approved-title"><Button variant="ghost" className="fab-approved-back" aria-label="All destinations" title="All destinations" disabled={blocked || templateForm || openingForm || assignmentOpen || !!detailsForm} onClick={showBoxDirectory}><ArrowLeft size={22} aria-hidden="true" /></Button><span>{data.zone.destination_type==='first_aid_box'?'First Aid Box':data.zone.destination_type==='ambulance'?'Ambulance':'Stock location'} · {data.zone.zone_name}</span><span className="fab-detail-code">{boxCode(data.zone)}</span></span>} action={<div className="fab-detail-actions fab-approved-actions"><div className="fab-register-header-actions" ref={setRegisterActions} />
+    {selected && (state.key !== key ? <Loading /> : state.error ? <><Notice>{state.error}</Notice><Button onClick={reload}>Retry stock location</Button></> : data && (data.zone.archived_at?<FABArchivedBox api={api} data={data} blocked={blocked} onRestore={canLifecycle?()=>setLifecycleForm({action:'restore',reason:'Box returned to service'}):null} onHistory={()=>setHistory(selected)} onHandovers={()=>setHandoverOpen(true)}/>:<SurfacePanel className={`fab-detail-panel fab-approved-panel${firstAidBox ? ' fab-box-compact' : ''}`} title={<span className="fab-approved-title"><Button variant="ghost" className="fab-approved-back" aria-label={firstAidBox ? 'All boxes' : 'All destinations'} title={firstAidBox ? 'All boxes' : 'All destinations'} disabled={blocked || templateForm || openingForm || assignmentOpen || !!detailsForm} onClick={showBoxDirectory}><ArrowLeft size={22} aria-hidden="true" /></Button><span>{firstAidBox?'Box':data.zone.destination_type==='ambulance'?'Ambulance':'Stock location'} {data.zone.zone_name}</span><span className="fab-detail-code">{boxCode(data.zone)}</span></span>} action={<div className="fab-detail-actions fab-approved-actions"><div className="fab-register-header-actions" ref={setRegisterActions} />
       <details className="fab-box-actions" onClick={event=>{if(event.target.closest('button'))event.currentTarget.open=false;}} onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget))event.currentTarget.open=false;}} onKeyDown={event=>{if(event.key==='Escape'){event.currentTarget.open=false;event.currentTarget.querySelector('summary')?.focus();}}}><summary aria-label="More actions" title="More actions"><MoreHorizontal size={20} strokeWidth={1.5} aria-hidden="true" /><span className="sr-only">More actions</span></summary><div>
         {zones.data?.can_assign && <Button variant="ghost" disabled={blocked} onClick={()=>setAssignmentOpen(true)}>{data.zone.custodian ? 'Change custodian' : 'Assign custodian'}</Button>}
         <Button permission="fab:manage" variant="ghost" disabled={blocked} onClick={()=>setDetailsForm(Object.fromEntries(Object.keys(emptyBoxDetails()).map(key=>[key,data.zone[key] || ''])))}><Pencil size={16} aria-hidden="true" />Edit box details</Button>
@@ -128,17 +130,21 @@ export function FABPage({ api, embedded = false, initialZoneId }) {
       </div></details>
     </div>}>
       <div className="fab-approved-context">
-        <span><strong>Project:</strong> {projectName}</span>
+        {projectName && <span><strong>Project:</strong> {projectName}</span>}
         <span><strong>Location:</strong> {data.zone.location || ''}</span>
         <span><strong>Holder:</strong> {data.zone.holder_name || data.zone.custodian?.name || ''}{data.zone.holder_phone && <> · <a href={`tel:${data.zone.holder_phone.replace(/[^+0-9]/g,'')}`}>{data.zone.holder_phone}</a></>}</span>
       </div>
-      <div className="fab-approved-secondary-meta">{data.zone.asset_reference && <span>Vehicle / equipment: {data.zone.asset_reference}</span>}{data.zone.custodian?.name && <span>Custodian: {data.zone.custodian.name}</span>}</div>
+      {(data.zone.asset_reference || data.zone.custodian?.name) && <div className="fab-approved-secondary-meta">{data.zone.asset_reference && <span>Vehicle / equipment: {data.zone.asset_reference}</span>}{data.zone.custodian?.name && <span>Custodian: {data.zone.custodian.name}</span>}</div>}
       <div className="fab-view-switch fab-approved-tabs" role="group" aria-label="Box views">
         <Button variant="ghost" aria-pressed={detailTab==='register'} onClick={() => setDetailTab('register')}>Register</Button>
-        <Button variant="ghost" aria-pressed={detailTab==='history'} onClick={() => setDetailTab('history')}>History</Button>
-        <Button variant="ghost" aria-pressed={detailTab==='handovers'} onClick={() => setDetailTab('handovers')}>Handover history</Button>
-        {['requests','inspections'].includes(detailTab) && <Button variant="ghost" aria-pressed="true" disabled>{detailTab==='requests'?'Supply requests':'Inspections'}</Button>}
+        <Button variant="ghost" aria-pressed={firstAidBox ? historyView : detailTab==='history'} onClick={() => setDetailTab('history')}>History</Button>
+        {!firstAidBox && <Button variant="ghost" aria-pressed={detailTab==='handovers'} onClick={() => setDetailTab('handovers')}>Handover history</Button>}
+        {(detailTab==='requests' || (!firstAidBox && detailTab==='inspections')) && <Button variant="ghost" aria-pressed="true" disabled>{detailTab==='requests'?'Supply requests':'Inspections'}</Button>}
       </div>
+      {firstAidBox && historyView && <div className="fab-box-history-views" role="group" aria-label="History views">
+        {[['history','Stock activity'],['handovers','Handovers'],['inspections','Inspections']].map(([value,label]) =>
+          <Button key={value} variant="ghost" aria-pressed={detailTab===value} disabled={blocked} onClick={()=>setDetailTab(value)}>{label}</Button>)}
+      </div>}
       {detailTab==='register' && <FABRegister key={`${selected}:${data.zone.version}`} api={api} data={data} blocked={blocked} onHistory={()=>setDetailTab('history')} onEditQuantity={row=>setTargetEdit({row,version:data.zone.version,quantity:String(row.required_quantity)})} onRefresh={reload} onChooseBox={showBoxDirectory} actionsTarget={registerActions} replacementTarget={replacementTarget} onPreviewChange={setReplacementOpen}/>}
       {detailTab==='history' && <section className="fab-approved-history" aria-label="Box history"><h3>History</h3><FABHistoryPanel key={selected} api={api} zoneId={selected} onBusyChange={setBusy}/></section>}
       {detailTab==='handovers' && <section className="fab-approved-handovers" aria-label="Handover history"><h3>Handover history</h3><FABHandovers api={api} zoneId={selected}/></section>}
