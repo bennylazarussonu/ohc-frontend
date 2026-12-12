@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { expect, it, vi } from 'vitest';
 import { MedicinesPage } from '../src/medicines.jsx';
 
-const medicine = { id: 'medicine-1', number: 1, version: 1, drug_name_and_dose: 'Paracetamol 500 mg', category: 'Analgesic', sub_category: 'Tablet', brands: ['Calpol'], route_of_administration: 'Oral', frequency: 'TID', frequency_description: '3 times/day', archived: false, created_at: '2026-11-03T00:00:00Z', updated_at: '2026-11-03T00:00:00Z' };
+const medicine = { id: 'medicine-1', number: 1, version: 1, drug_name_and_dose: 'Paracetamol 500 mg', dose_unit: 'tablet', category: 'Analgesic', sub_category: 'Tablet', brands: ['Calpol'], route_of_administration: 'Oral', frequency: 'TID', frequency_description: '3 times/day', archived: false, created_at: '2026-11-03T00:00:00Z', updated_at: '2026-11-03T00:00:00Z' };
 const admin = { user: { role: 'ADMIN' } };
 
 function apiFor() {
@@ -20,12 +20,13 @@ it('creates a medicine definition with repeatable brands without adding stock', 
   const api = apiFor(); render(<MedicinesPage api={api} session={admin} />);
   await userEvent.type(screen.getByLabelText('Medicine name and dose'), 'Paracetamol 500 mg');
   await userEvent.type(screen.getByLabelText('Category'), 'Analgesic');
+  await userEvent.selectOptions(screen.getByLabelText('Dose unit'), 'tablet');
   await userEvent.click(screen.getByRole('button', { name: 'Add brand' }));
   await userEvent.type(screen.getByLabelText('Brand 1'), 'Calpol');
   await userEvent.type(screen.getByLabelText('Brand 2'), 'Dolo');
   await userEvent.selectOptions(screen.getByLabelText('Route of administration'), 'Oral');
   await userEvent.click(screen.getByRole('button', { name: 'Save medicine' }));
-  await waitFor(() => expect(api.post).toHaveBeenCalledWith('/medicines', expect.objectContaining({ drug_name_and_dose: 'Paracetamol 500 mg', brands: ['Calpol', 'Dolo'], route_of_administration: 'Oral' })));
+  await waitFor(() => expect(api.post).toHaveBeenCalledWith('/medicines', expect.objectContaining({ drug_name_and_dose: 'Paracetamol 500 mg', brands: ['Calpol', 'Dolo'], dose_unit: 'tablet', route_of_administration: 'Oral' })));
   expect(api.post.mock.calls[0][1]).not.toHaveProperty('units');
 });
 
@@ -59,7 +60,7 @@ it('edits only catalogue input fields and retains the version without sending re
   await userEvent.clear(screen.getByLabelText('Category')); await userEvent.type(screen.getByLabelText('Category'), 'Updated category');
   await userEvent.click(screen.getByRole('button', { name: 'Save changes', exact: true }));
   await waitFor(() => expect(api.patch).toHaveBeenCalledWith('/medicines/medicine-1', {
-    drug_name_and_dose: medicine.drug_name_and_dose, category: 'Updated category', sub_category: medicine.sub_category,
+    drug_name_and_dose: medicine.drug_name_and_dose, dose_unit: medicine.dose_unit, category: 'Updated category', sub_category: medicine.sub_category,
     brands: medicine.brands, route_of_administration: medicine.route_of_administration,
     frequency: medicine.frequency, frequency_description: medicine.frequency_description, version: 1,
   }));

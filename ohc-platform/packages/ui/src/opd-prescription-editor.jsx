@@ -3,7 +3,7 @@ import { ArrowDownWideNarrow, Check, ClipboardCheck, Pill, Plus, Search, Sliders
 import { Field, Notice } from './components.jsx';
 import { Button } from './components/ui/ohc';
 import { RecordDialog } from './record-dialog.jsx';
-import { calculatedQuantity, directionFields, frequencyLabel, inferredDoseUnit, prescriptionDoseUnits, prescriptionFrequencies, prescriptionRoutes, supplyQuantity, validDirections } from './prescription-directions.js';
+import { calculatedQuantity, directionFields, frequencyLabel, prescriptionDoseUnits, prescriptionFrequencies, prescriptionRoutes, supplyQuantity, validDirections } from './prescription-directions.js';
 import './prescription-editor.css';
 
 const base = '/opd/prescribing';
@@ -18,26 +18,27 @@ function Availability({ medicine, brand, quantity }) {
   return <span className={`rx-stock-note${units ? short ? ' is-short' : ' is-available' : ' is-empty'}`}>{units ? `${units} in stock${short ? ` · ${quantity} prescribed` : ''}` : 'Out of stock'}</span>;
 }
 
-function MedicineSearch({ api, value, onInput, onSelect, disabled, label = 'Search medicine or brand', favouritesOnly = false, onFavourite, onResults, autoFocus = false, compact = false, selected = false }) {
+function MedicineSearch({ api, value, onInput, onSelect, disabled, label = 'Search medicine or brand', favouritesOnly = false, onToggleFavourites, onFavourite, onResults, autoFocus = false, compact = false, selected = false }) {
   const id = useId(), root = useRef(null), [open, setOpen] = useState(false), [state, setState] = useState({}), [retry, setRetry] = useState(0), [active, setActive] = useState(0);
   const key = `${favouritesOnly}:${value.trim()}:${retry}`;
+  const searchable = favouritesOnly || value.trim().length > 0;
   useEffect(() => {
-    if (!open || selected) return;
+    if (!open || selected || !searchable) return;
     let current = true;
     const timer = setTimeout(() => api.request(`${base}/medicines?q=${encodeURIComponent(value.trim())}&favourites_only=${favouritesOnly}&limit=20`).then(items => {
       if (current) { const matches = Array.isArray(items) ? items : []; setState({ key, items: matches }); onResults?.(matches); }
     }).catch(error => { if (current) setState({ key, error: error.message }); }), 200);
     return () => { current = false; clearTimeout(timer); };
-  }, [api, key, open, value, favouritesOnly, selected, onResults]);
+  }, [api, key, open, value, favouritesOnly, selected, searchable, onResults]);
   useEffect(() => { const close = event => { if (!root.current?.contains(event.target)) setOpen(false); }; document.addEventListener('click', close); return () => document.removeEventListener('click', close); }, []);
   const items = state.key === key ? state.items || [] : [];
   const choose = medicine => { setOpen(false); setActive(0); onSelect(medicine); };
-  return <div ref={root} className={`rx-medicine-search${compact ? ' is-inline' : ''}`}><label htmlFor={id} className={compact ? 'sr-only' : 'rx-search-label'}>{label}</label><div className="rx-search-control">{!compact && <Search size={17} aria-hidden="true" />}<input id={id} autoFocus={autoFocus} aria-expanded={open && !selected} aria-controls={`${id}-results`} type={compact ? 'text' : 'search'} disabled={disabled} value={value} required={compact} autoComplete="off" maxLength={300} placeholder={compact ? 'Medicine name' : 'Medicine, strength or brand'} onFocus={() => setOpen(true)} onChange={event => { setActive(0); setOpen(true); onInput(event.target.value); }} onKeyDown={event => {
+  return <div ref={root} className={`rx-medicine-search${compact ? ' is-inline' : ''}`}><label htmlFor={id} className={compact ? 'sr-only' : 'rx-search-label'}>{label}</label><div className="rx-search-control">{!compact && <Search size={17} aria-hidden="true" />}<input id={id} autoFocus={autoFocus} aria-expanded={open && !selected && searchable} aria-controls={open && !selected && searchable ? `${id}-results` : undefined} type={compact ? 'text' : 'search'} disabled={disabled} value={value} required={compact} autoComplete="off" maxLength={300} placeholder={compact ? 'Medicine name' : 'Medicine, strength or brand'} onFocus={() => setOpen(true)} onChange={event => { setActive(0); setOpen(true); onInput(event.target.value); }} onKeyDown={event => {
     if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); setOpen(false); }
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); setOpen(true); setActive(index => Math.min(Math.max(0, index + (event.key === 'ArrowDown' ? 1 : -1)), Math.max(0, items.length - 1))); }
     if (event.key === 'Enter' && open && !selected) { event.preventDefault(); event.stopPropagation(); if (items[active]) choose(items[active]); }
-  }} /></div>
-    {open && !selected && <div id={`${id}-results`} className="rx-medicine-results" role="region" aria-label={`${label} results`}><p><ArrowDownWideNarrow size={14} aria-hidden="true" />Available stock first</p>{state.key !== key ? <span role="status">Finding medicines…</span> : state.error ? <><Notice>{state.error}</Notice><Button variant="ghost" onClick={() => setRetry(value => value + 1)}>Retry medicines</Button></> : items.length ? items.map((medicine, index) => <div key={medicine.id} className={index === active ? 'is-active' : ''}><Button variant="ghost" className="rx-medicine-option" onClick={() => choose(medicine)}><span><strong>{medicine.drug_name_and_dose}</strong><small>{medicine.stock_brands?.filter(item => item.brand).map(item => item.brand).join(' · ') || 'Generic / listed brands'}</small></span><Availability medicine={medicine} /><Plus size={15} aria-hidden="true" /></Button>{onFavourite && <Button variant="icon" aria-label={`${medicine.preference?.favourite ? 'Remove' : 'Add'} ${medicine.drug_name_and_dose} ${medicine.preference?.favourite ? 'from' : 'to'} favourites`} onClick={async () => { const preference = await onFavourite(medicine); if (preference) setState(old => ({ ...old, items: old.items?.map(item => item.id === medicine.id ? { ...item, preference } : item) })); }}><Star size={16} fill={medicine.preference?.favourite ? 'currentColor' : 'none'} /></Button>}</div>) : <span>No matching medicines. You can add an unlisted medicine by name.</span>}</div>}
+  }} />{onToggleFavourites && <Button variant="icon" className="rx-search-favourites" disabled={disabled} aria-label={favouritesOnly ? 'Show all medicines' : 'Show favourites'} title={favouritesOnly ? 'Show all medicines' : 'Show favourites'} aria-pressed={favouritesOnly} onClick={() => { onToggleFavourites(); setOpen(true); setActive(0); root.current?.querySelector('input')?.focus(); }}><Star size={17} fill={favouritesOnly ? 'currentColor' : 'none'} aria-hidden="true" /></Button>}</div>
+    {open && !selected && searchable && <div id={`${id}-results`} className="rx-medicine-results" role="region" aria-label={`${label} results`}><p><ArrowDownWideNarrow size={14} aria-hidden="true" />Available stock first</p>{state.key !== key ? <span role="status">Finding medicines…</span> : state.error ? <><Notice>{state.error}</Notice><Button variant="ghost" onClick={() => setRetry(value => value + 1)}>Retry medicines</Button></> : items.length ? items.map((medicine, index) => <div key={medicine.id} className={index === active ? 'is-active' : ''}><Button variant="ghost" className="rx-medicine-option" onClick={() => choose(medicine)}><span><strong>{medicine.drug_name_and_dose}</strong><small>{medicine.stock_brands?.filter(item => item.brand).map(item => item.brand).join(' · ') || 'Generic / listed brands'}</small></span><Availability medicine={medicine} /><Plus size={15} aria-hidden="true" /></Button>{onFavourite && <Button variant="icon" aria-label={`${medicine.preference?.favourite ? 'Remove' : 'Add'} ${medicine.drug_name_and_dose} ${medicine.preference?.favourite ? 'from' : 'to'} favourites`} onClick={async () => { const preference = await onFavourite(medicine); if (preference) setState(old => ({ ...old, items: old.items?.map(item => item.id === medicine.id ? { ...item, preference } : item).filter(item => !favouritesOnly || item.preference?.favourite) })); }}><Star size={16} fill={medicine.preference?.favourite ? 'currentColor' : 'none'} /></Button>}</div>) : <span>{favouritesOnly ? 'No matching favourites. Search all medicines and star a result to save it.' : 'No matching medicines. You can add an unlisted medicine by name.'}</span>}</div>}
   </div>;
 }
 
@@ -76,17 +77,12 @@ function MedicineRow({ row, index, medicine, onChange, onRemove, disabled, onFav
 }
 
 export function PrescriptionEditor({ api, rows, onChange, disabled, onBusyChange, canDispense = false }) {
-  const [query, setQuery] = useState(''), [catalogue, setCatalogue] = useState({}), [favourites, setFavourites] = useState([]), [favouritesOnly, setFavouritesOnly] = useState(false);
+  const [query, setQuery] = useState(''), [catalogue, setCatalogue] = useState({}), [favouritesOnly, setFavouritesOnly] = useState(false);
   const [error, setError] = useState(''), [message, setMessage] = useState(''), [review, setReview] = useState(null), [confirmed, setConfirmed] = useState(false), [busy, setBusy] = useState(false), [added, setAdded] = useState(null), [retry, setRetry] = useState(0);
   const mounted = useRef(true), lock = useRef(false), loaded = useRef(new Set()), editor = useRef(null);
   const [adding, setAdding] = useState(() => rows.length === 0), [pickerFocus, setPickerFocus] = useState(false);
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
   const cacheResults = useCallback(items => setCatalogue(old => ({ ...old, ...Object.fromEntries(items.map(item => [item.id, { ...item, preference: (old[item.id]?.preference?.version || 0) > (item.preference?.version || 0) ? old[item.id].preference : item.preference }])) })), []);
-  useEffect(() => {
-    let active = true;
-    api.request(`${base}/medicines?favourites_only=true&limit=25`).then(items => { if (active) { const values = Array.isArray(items) ? items : []; setFavourites(values); cacheResults(values); } }).catch(error => { if (active) setError(`Favourites could not be loaded. ${error.message}`); });
-    return () => { active = false; };
-  }, [api, cacheResults, retry]);
   useEffect(() => {
     const ids = [...new Set(rows.map(row => row.medicine_id).filter(Boolean))];
     for (const id of ids) if (!loaded.current.has(id) && !catalogue[id]) {
@@ -102,7 +98,6 @@ export function PrescriptionEditor({ api, rows, onChange, disabled, onBusyChange
       const preference = await api.patch(`${base}/preferences/${medicine.id}`, { version: medicine.preference?.version || 0, ...values });
       if (!mounted.current) return null;
       const updated = { ...medicine, preference }; cacheResults([updated]);
-      setFavourites(old => preference.favourite ? [...old.filter(item => item.id !== medicine.id), updated].sort((a, b) => a.drug_name_and_dose.localeCompare(b.drug_name_and_dose)) : old.filter(item => item.id !== medicine.id));
       setMessage(values.directions ? 'Your reviewed directions are saved. Review them again before using them for another visit.' : preference.favourite ? 'Added to your favourites.' : 'Removed from your favourites.');
       return preference;
     } catch (failure) { if (mounted.current) setError(failure.message); return null; }
@@ -112,17 +107,16 @@ export function PrescriptionEditor({ api, rows, onChange, disabled, onBusyChange
   const select = (medicine, key) => {
     cacheResults([medicine]); setQuery(''); setMessage('');
     if (!key && rows.some(row => row.medicine_id === medicine.id)) { setMessage('This medicine is already in the prescription. Review its existing row.'); return; }
-    const [value] = editorRows([{ medicine_id: medicine.id, medicine_name: medicine.drug_name_and_dose, brand: '', route_of_administration: medicine.route_of_administration || '', dose_unit: inferredDoseUnit(medicine.drug_name_and_dose) }]);
+    const [value] = editorRows([{ medicine_id: medicine.id, medicine_name: medicine.drug_name_and_dose, brand: '', route_of_administration: medicine.route_of_administration || '', dose_unit: medicine.dose_unit || '' }]);
     value._structured = true; if (key) value._key = key;
     setAdded(value._key); setAdding(false); onChange(key ? rows.map(row => row._key === key ? value : row) : [...rows, value]);
   };
   const showReview = (mode, row, medicine) => { setConfirmed(false); setError(''); setReview({ mode, key: row._key, row: { ...row }, medicine: catalogue[medicine.id] || medicine, directions: mode === 'apply' ? medicine.preference.directions : directionFields(row) }); };
   return <fieldset ref={editor} className="worker-fieldset rx-prescription" disabled={disabled || busy}><legend className="sr-only">Prescription</legend>
-    <div className="rx-prescription-heading"><div><h3><Pill size={18} aria-hidden="true" />Prescription <small>{rows.length ? `${rows.length} medicine${rows.length === 1 ? '' : 's'}` : ''}</small></h3></div>{!adding && <Button variant="secondary" className="rx-add-medicine" onClick={() => { setQuery(''); setMessage(''); setAdded(null); setPickerFocus(true); setAdding(true); }}><Plus size={16} aria-hidden="true" />Add medicine</Button>}</div>
+    <div className="rx-prescription-heading"><div><h3><Pill size={18} aria-hidden="true" />Prescription <small>{rows.length ? `${rows.length} medicine${rows.length === 1 ? '' : 's'}` : ''}</small></h3></div>{!adding && <Button variant="secondary" className="rx-add-medicine" onClick={() => { setQuery(''); setMessage(''); setFavouritesOnly(false); setAdded(null); setPickerFocus(true); setAdding(true); }}><Plus size={16} aria-hidden="true" />Add medicine</Button>}</div>
     {rows.map((row, index) => <MedicineRow key={row._key} row={row} index={index} medicine={catalogue[row.medicine_id]} focus={added === row._key} disabled={disabled || busy} canDispense={canDispense} onChange={values => onChange(rows.map(item => item._key === row._key ? { ...item, ...values } : item))} onRemove={() => onChange(rows.filter(item => item._key !== row._key))} onFavourite={favourite} onReview={showReview} />)}
     {adding && <section className="rx-add-picker" aria-label="Add a medicine">
-      <MedicineSearch api={api} value={query} onInput={setQuery} onSelect={medicine => select(medicine)} onFavourite={favourite} onResults={cacheResults} disabled={disabled || busy} favouritesOnly={favouritesOnly} autoFocus={pickerFocus} />
-      <div className="rx-prescription-shortcuts"><div>{favourites.slice(0, 4).map(medicine => <Button key={medicine.id} className="rx-favourite-shortcut" variant="secondary" title={medicine.drug_name_and_dose} onClick={() => select(catalogue[medicine.id] || medicine)}><span className="rx-favourite-name">{medicine.drug_name_and_dose}</span><Plus size={13} aria-hidden="true" /></Button>)}<Button variant="ghost" aria-pressed={favouritesOnly} onClick={() => { setFavouritesOnly(value => !value); editor.current?.querySelector('input[type="search"]')?.focus(); }}><Star size={14} aria-hidden="true" />{favouritesOnly ? 'All medicines' : 'Favourites only'}</Button></div><span><ArrowDownWideNarrow size={14} aria-hidden="true" />Available stock first</span></div>
+      <MedicineSearch api={api} value={query} onInput={setQuery} onSelect={medicine => select(medicine)} onFavourite={favourite} onResults={cacheResults} disabled={disabled || busy} favouritesOnly={favouritesOnly} onToggleFavourites={() => setFavouritesOnly(value => !value)} autoFocus={pickerFocus} />
       <div className="rx-add-picker-actions"><Button variant="ghost" onClick={() => { const [row] = editorRows([{ medicine_name: query.trim() }]); setAdded(row._key); onChange([...rows, row]); setQuery(''); setAdding(false); }}>Add unlisted medicine</Button><Button variant="ghost" onClick={() => { setAdding(false); setQuery(''); requestAnimationFrame(() => editor.current?.querySelector('.rx-add-medicine')?.focus()); }}>Cancel</Button></div>
     </section>}
     <Notice>{error}</Notice>{error && <Button variant="ghost" onClick={() => { loaded.current.clear(); setError(''); setRetry(value => value + 1); }}>Retry medicine list</Button>}{message && <p className="rx-prescription-message" role="status">{message}</p>}

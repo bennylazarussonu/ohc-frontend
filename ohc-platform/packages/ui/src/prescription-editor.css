@@ -61,6 +61,11 @@
 .rx-prescription .rx-prescription-shortcuts .rx-favourite-name { display:block;flex:1;min-width:0;overflow-wrap:anywhere;white-space:normal;word-break:normal;line-height:1.45;color:inherit; }
 .opd-admin-doctor { width:100%;min-width:0;max-width:600px; }.opd-admin-doctor .field { margin:0; }.opd-admin-doctor select { min-width:0;width:100%; }
 
+.rx-prescription .rx-search-control .rx-search-favourites { flex:none;width:36px;min-width:36px;min-height:36px;margin:0;padding:8px; }
+.rx-prescription .rx-search-favourites::after { inset:0; }
+.rx-prescription .rx-search-favourites[aria-pressed='true'] { color:var(--color-accent);background:var(--color-settings-active); }
+@media(pointer:coarse) { .rx-prescription .rx-search-control .rx-search-favourites { width:44px;min-width:44px;min-height:44px; } }
+
 /* Compact prescribing rows; preserve full medicine names and native controls. */
 @media screen {
  .rx-prescription .rx-prescription-heading { flex-wrap:nowrap;gap:8px;margin-bottom:8px; }
