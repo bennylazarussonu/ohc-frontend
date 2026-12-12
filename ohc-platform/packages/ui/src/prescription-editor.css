@@ -119,3 +119,18 @@
  body .app-layout .rx-prescription .rx-line-tools .button,
  .rx-prescription .rx-dispense-now { min-height:44px; }
 }
+
+/* Total supply stays with the prescribing fields, not on a full-width row. */
+@media screen {
+ .rx-prescription .rx-manual-supply { grid-column:auto;min-width:0; }
+ .rx-prescription .rx-manual-supply > .field { max-width:104px; }
+ .rx-prescription .rx-manual-supply .field > label { white-space:nowrap; }
+ .rx-prescription .rx-manual-supply .field > input[type='number'] { width:80px;max-width:80px;min-width:0; }
+ .rx-prescription .rx-manual-supply .field > small { position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap; }
+}
+@container(min-width:600px) {
+ .rx-prescription .rx-prescription-line:has(.rx-manual-supply),
+ .opd-consultation-form .opd-treatment-overview fieldset.rx-prescription .rx-prescription-line:has(.rx-manual-supply) {
+  grid-template-columns:minmax(140px,1.25fr) minmax(100px,1fr) minmax(140px,1.3fr) minmax(60px,.5fr) minmax(104px,.7fr);
+ }
+}
