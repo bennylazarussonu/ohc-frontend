@@ -41,6 +41,7 @@ def public_zone(zone):
         "archived_at": zone["archived_at"].isoformat(timespec="milliseconds") if zone.get("archived_at") else None,
         "archive_reason": zone.get("archive_reason", ""),
         "box_code": f"FAB-{zone['number']:05d}",
+        "destination_type": zone.get("destination_type", "first_aid_box"),
         **{key: zone.get(key, "") for key in ["holder_name", "holder_phone", "asset_reference"]},
         **{key: zone[key] for key in ["number", "version", "zone_name", "location"]},
     }
@@ -599,7 +600,7 @@ class FAB:
             if changed.modified_count != 1:
                 raise HTTPException(409, "Central stock changed. Reload before allocating.")
             self.service.inventory.move(
-                principal, batch, "FAB_ALLOCATION", -take, today, c["operation_id"], c["session"]
+                principal, batch, "FAB_ALLOCATION", -take, c.get("effective_date") or today, c["operation_id"], c["session"]
             )
             self.new_batch(
                 principal,

@@ -9,6 +9,7 @@ from pydantic import Field, field_validator
 from .schemas import Input
 
 Frequency = Literal["OD", "BID", "TID", "stat", "As directed"]
+DoseUnit = Literal["tablet", "capsule", "unit", "mL", "mg", "g", "drop", "puff", "sachet", "application"]
 Route = Literal[
     "Oral",
     "External Usage",
@@ -43,6 +44,7 @@ def clean_text(value: str, field: str) -> str:
 
 class MedicineFields(Input):
     drug_name_and_dose: str = Field(min_length=1, max_length=300)
+    dose_unit: DoseUnit | Literal[""] = ""
     category: str = Field(default="", max_length=200)
     sub_category: str = Field(default="", max_length=200)
     brands: list[str] = Field(default_factory=list, max_length=50)

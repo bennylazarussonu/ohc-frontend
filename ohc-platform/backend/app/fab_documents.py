@@ -17,6 +17,8 @@ class ZoneDocument(Entity):
     holder_name: str = ""
     holder_phone: str = ""
     asset_reference: str = ""
+    # Missing on legacy records: read as the historical first aid box type.
+    destination_type: Literal["first_aid_box", "ambulance", "other"] = "first_aid_box"
     custodian_id: ObjectId | None = None
     custodian: dict | None = None
     archived_at: AwareDatetime | None = None

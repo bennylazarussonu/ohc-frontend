@@ -38,6 +38,10 @@ def mount_medicines(app, settings):
     ):
         return svc.medicines.suggestions(p, q, limit)
 
+    @router.get("/field-options")
+    def field_options(p=Depends(principal), svc=Depends(service)):
+        return svc.medicines.field_options(p)
+
     @router.post("/import/preview", dependencies=[Depends(csrf)])
     async def preview_import(request: Request, p=Depends(principal), svc=Depends(service)):
         return svc.medicines.preview_import(p, await read_upload(request))

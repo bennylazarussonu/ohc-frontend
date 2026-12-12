@@ -10,8 +10,8 @@ from pydantic import Field, model_validator
 
 from .access_control import effective_permissions
 from .fab import FAB, actor, expired, public_zone
-from .schemas import Input
 from .fab_schemas import Operation, ZoneOperation
+from .schemas import Input
 from .worker_schemas import clinical_today
 
 
@@ -217,7 +217,7 @@ class FABInspections:
         return self.svc.transact(action)
 
     def directory(self, p, page=1, page_size=40, search='', attention='all', location='', holder='', sort='attention', status='active'):
-        query = {**self.fab.query(p), 'deleted_at': None}
+        query = {**self.fab.query(p), 'deleted_at': None, 'destination_type': {'$in': [None, 'first_aid_box']}}
         assigned = p['membership'].get('access_profile') == 'fab_custodian'
         if assigned:
             query['custodian_id'] = p['user']['_id']

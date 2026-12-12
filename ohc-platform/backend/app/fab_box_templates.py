@@ -1,6 +1,7 @@
 """Editable company box targets. Applying a list never receives or moves stock."""
 
 import re
+from typing import Literal
 
 from fastapi import HTTPException
 from pydantic import Field, model_validator
@@ -24,6 +25,7 @@ class BoxTarget(OpeningDetails):
 class BoxFromTemplate(ZoneCreate):
     items: list[BoxTarget] = Field(min_length=1, max_length=1000)
     opening_confirmed: bool = Field(default=False, strict=True)
+    destination_type: Literal["first_aid_box", "ambulance", "other"] = "first_aid_box"
 
     @model_validator(mode="after")
     def unique(self):
@@ -182,6 +184,7 @@ class FABBoxTemplates:
                 holder_name=data.holder_name.strip(),
                 holder_phone=data.holder_phone.strip(),
                 asset_reference=data.asset_reference.strip(),
+                destination_type=data.destination_type,
                 **self.fab.meta(c),
             )
             self.db.fab_zones.insert_one(record, session=c["session"])

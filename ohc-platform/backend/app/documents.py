@@ -358,6 +358,7 @@ class MedicineDocument(Entity):
     version: int = Field(default=1, ge=1)
     name_key: str
     drug_name_and_dose: str
+    dose_unit: str = ""
     category: str = ""
     sub_category: str = ""
     brands: list[str] = Field(default_factory=list)

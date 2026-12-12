@@ -1,4 +1,4 @@
-from typing import Literal
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Query, Request, Response
 
@@ -15,6 +15,7 @@ from .exports import MIME_XLSX
 from .inventory import public_batch
 from .prescription_fill_schemas import PrescriptionFill, PrescriptionSearch, PrescriptionTarget
 from .stock_counts import StockCountCreate, StockCounts
+from .stock_reports import StockReportQuery, StockReports
 from .verification_schemas import StockVerificationCreate
 from .verifications import Verifications
 
@@ -108,6 +109,14 @@ def mount_dispensing(app, settings):
         target: str, data: PrescriptionTarget, request: Request, p=Depends(principal), svc=Depends(service)
     ):
         return svc.prescription_fills.set_target(p, target, data, request.state.request_id)
+
+    @router.get("/balance-sheet/locations")
+    def report_locations(p=Depends(principal), svc=Depends(service)):
+        return {"items": StockReports(svc).locations(p)}
+
+    @router.get("/balance-sheet/location-report")
+    def location_report(data: Annotated[StockReportQuery, Query()], p=Depends(principal), svc=Depends(service)):
+        return StockReports(svc).report(p, data)
 
     @router.post("/balance-sheet", dependencies=[Depends(csrf)])
     def balance_sheet(data: BalanceQuery, p=Depends(principal), svc=Depends(service)):

@@ -21,6 +21,7 @@ def public(record):
         "number": record["number"],
         "version": record["version"],
         "drug_name_and_dose": record["drug_name_and_dose"],
+        "dose_unit": record.get("dose_unit", ""),
         "category": record["category"],
         "sub_category": record["sub_category"],
         "brands": record["brands"],
@@ -40,6 +41,8 @@ def heading(value: str) -> str | None:
         "medicine": "drug_name_and_dose",
         "medicinename": "drug_name_and_dose",
         "itemname": "drug_name_and_dose",
+        "doseunit": "dose_unit",
+        "prescriptionunit": "dose_unit",
         "category": "category",
         "subcategory": "sub_category",
         "routeofadministration": "route_of_administration",
@@ -160,6 +163,14 @@ class Medicines:
             "total": result["count"][0]["total"] if result["count"] else 0,
             "page": page,
             "page_size": page_size,
+        }
+
+    def field_options(self, principal):
+        """Distinct saved values for medicine entry selectors, scoped to this organisation."""
+        query = self.query(principal)
+        return {
+            "categories": sorted({value for value in self.db.medicines.distinct("category", query) if isinstance(value, str) and value.strip()}),
+            "sub_categories": sorted({value for value in self.db.medicines.distinct("sub_category", query) if isinstance(value, str) and value.strip()}),
         }
 
     def suggestions(self, principal, query, limit):

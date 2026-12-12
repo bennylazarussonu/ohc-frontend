@@ -153,10 +153,21 @@ class OPD:
                 None,
             )
             if saved:
+                changed_directions = any(saved.get(key) != row.get(key) for key in NEW_DIRECTION_FIELDS)
+                if changed_directions and row.get("dose") is not None:
+                    medicine = self.service.medicines.get(principal, row["medicine_id"], session=session)
+                    master_dose_unit = medicine.get("dose_unit", "")
+                    if not master_dose_unit:
+                        raise HTTPException(422, "Set this medicine's dose unit in the medicine catalogue before prescribing")
+                    row["dose_unit"] = master_dose_unit
                 row["medicine_name"], row["brand"] = saved["medicine_name"], saved["brand"]
                 continue
             medicine = self.service.medicines.get(principal, row["medicine_id"], session=session)
             row["medicine_name"] = medicine["drug_name_and_dose"]
+            master_dose_unit = medicine.get("dose_unit", "")
+            if row.get("dose") is not None and not master_dose_unit:
+                raise HTTPException(422, "Set this medicine's dose unit in the medicine catalogue before prescribing")
+            row["dose_unit"] = master_dose_unit or None
             brands = {brand.casefold(): brand for brand in medicine["brands"]}
             if row["brand"] and row["brand"].casefold() not in brands:
                 raise HTTPException(422, "Select one of the catalogue brands for the selected medicine")
