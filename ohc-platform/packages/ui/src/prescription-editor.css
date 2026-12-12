@@ -54,3 +54,9 @@
 }
 .rx-dispense-now{display:flex;align-items:center;gap:.45rem;min-height:2rem;color:var(--text-secondary,#516277);font-size:.875rem}
 .rx-dispense-now input{width:1rem;height:1rem;accent-color:var(--primary,#1856c9)}
+
+/* Long catalogue names stay readable inside favourite buttons. */
+.rx-prescription .rx-prescription-shortcuts > div { flex:1 1 240px;align-items:stretch; }
+.rx-prescription .rx-prescription-shortcuts .rx-favourite-shortcut { flex:0 1 240px;min-width:0;max-width:100%;justify-content:space-between;align-items:center;text-align:left; }
+.rx-prescription .rx-prescription-shortcuts .rx-favourite-name { display:block;flex:1;min-width:0;overflow-wrap:anywhere;white-space:normal;word-break:normal;line-height:1.45;color:inherit; }
+.opd-admin-doctor { width:100%;min-width:0;max-width:600px; }.opd-admin-doctor .field { margin:0; }.opd-admin-doctor select { min-width:0;width:100%; }

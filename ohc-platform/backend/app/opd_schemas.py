@@ -140,6 +140,7 @@ class OPDCreate(ClinicalFields):
 
 class OPDUpdate(ClinicalFields):
     version: int = Field(ge=1)
+    treating_doctor_id: str | None = Field(default=None, pattern=r'^[a-f0-9]{24}$', exclude_if=lambda value: value is None)
     status: Literal["Finished"]
     prescriptions: list[PrescriptionRow] = Field(default_factory=list, max_length=100)
 

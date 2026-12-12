@@ -1,3 +1,4 @@
+import { AdministratorTreatingDoctor } from './opd-treating-doctor.jsx';
 import { TemplateNoteField } from './template-note-field.jsx';
 import { useEffect, useId, useRef, useState } from 'react';
 import { ClipboardPlus, ClipboardList, FileText, ListChecks, Save, Send, Stethoscope } from 'lucide-react';
@@ -43,13 +44,15 @@ function EncounterForm({ api, session, worker, newWorker = false, record, consul
   const [requestKey] = useState(() => crypto.randomUUID());
   const usesSignedInDoctor = session.user.role === 'DOCTOR' && (!record || record.status === 'For Consultation');
   const [doctorReady, setDoctorReady] = useState(false);
-  const canFinish = canAccess(session, 'opd:complete') && (usesSignedInDoctor || !!record?.treating_doctor_id);
+  const [treatingDoctorId, setTreatingDoctorId] = useState(record?.treating_doctor_id || '');
+  const usesAdministratorDoctor = session.user.role === 'ADMIN' && canAccess(session, 'opd:complete') && (!record || record.status === 'For Consultation');
+  const canFinish = canAccess(session, 'opd:complete') && (usesSignedInDoctor || session.user.role === 'ADMIN' || !!record?.treating_doctor_id);
   const [rows, setRows] = useState(() => editorRows(record?.prescriptions || []));
   const [complaint, setComplaint] = useState(clinical.presenting_complaint || '');
   const [diagnosis, setDiagnosis] = useState(clinical.diagnosis || '');
   const [busy, setBusy] = useState(false); const [error, setError] = useState('');
   const [prescriptionBusy, setPrescriptionBusy] = useState(false);
-  const actionsDisabled = busy || prescriptionBusy || (usesSignedInDoctor && !doctorReady);
+  const actionsDisabled = busy || prescriptionBusy || ((usesSignedInDoctor || usesAdministratorDoctor) && !doctorReady);
   const [dirty, setDirty] = useState(false);
   const errorRegion = useRef(null);
   useEffect(() => { if (error) errorRegion.current?.focus(); }, [error]);
@@ -57,8 +60,10 @@ function EncounterForm({ api, session, worker, newWorker = false, record, consul
   return <form className="opd-consultation-form" onChange={() => setDirty(true)} onSubmit={async event => {
     event.preventDefault(); if (busy || prescriptionBusy) return;
     const submitter = event.nativeEvent.submitter; const status = record ? 'Finished' : submitter?.value || (canFinish ? 'Finished' : 'For Consultation');
+    if (status === 'Finished' && (!canFinish || ((usesSignedInDoctor || usesAdministratorDoctor) && !doctorReady))) { setError(usesAdministratorDoctor ? 'Select an available treating doctor to finish this consultation.' : 'The treating Doctor profile must be ready before saving this consultation.'); return; }
     const prescriptionRows = prescriptionPayload(rows);
     const request = { ...buildClinical(event.currentTarget), presenting_complaint: complaint, diagnosis, prescriptions: prescriptionRows, status };
+    if (status === 'Finished' && usesAdministratorDoctor) request.treating_doctor_id = treatingDoctorId;
     if (record) request.version = record.version;
     else { request.request_key = requestKey; if (newWorker) { const { version: _version, ...details } = workerPayload(event.currentTarget); request.new_worker = details; } else { request.worker_id = worker.id; request.worker_version = worker.version; } }
     setBusy(true); onBusyChange?.(true); setError('');
@@ -66,7 +71,8 @@ function EncounterForm({ api, session, worker, newWorker = false, record, consul
     catch (e) { setError(e.message); } finally { setBusy(false); onBusyChange?.(false); }
   }}><fieldset className="worker-fieldset" disabled={busy}><legend className="sr-only">OPD clinical record</legend>
     {newWorker && <FormLayout title="New worker details"><div className="opd-new-worker-fields"><WorkerFields api={api} worker={{}} includeClinical={false} /></div></FormLayout>}
-    {(usesSignedInDoctor || record?.treating_doctor?.name) && <div className="opd-encounter-toolbar">{usesSignedInDoctor ? <SignedInDoctor api={api} onReady={setDoctorReady} /> : <div className="opd-doctor-identity"><Stethoscope size={18} aria-hidden="true" /><div><small>Treating Doctor · saved with this visit</small><strong>{record.treating_doctor.name}</strong></div></div>}</div>}
+    {usesAdministratorDoctor && <div className="opd-encounter-toolbar"><AdministratorTreatingDoctor api={api} selectedId={treatingDoctorId} onSelected={setTreatingDoctorId} onReady={setDoctorReady} disabled={busy} /></div>}
+    {!usesAdministratorDoctor && (usesSignedInDoctor || record?.treating_doctor?.name) && <div className="opd-encounter-toolbar">{usesSignedInDoctor ? <SignedInDoctor api={api} onReady={setDoctorReady} /> : <div className="opd-doctor-identity"><Stethoscope size={18} aria-hidden="true" /><div><small>Treating Doctor · saved with this visit</small><strong>{record.treating_doctor.name}</strong></div></div>}</div>}
     <div className="opd-consultation-overview"><FormLayout title={<span className="opd-consultation-title"><span>Consultation</span>{import.meta.env.VITE_OHC_CONSULTATION_SHORTCUTS !== 'false' && <Button variant="icon" className="opd-wording-toggle" aria-label="Wording shortcuts" title="Wording shortcuts" aria-expanded={wordingOpen} aria-controls={wordingOpen ? wordingPanelId : undefined} disabled={busy} onClick={() => setWordingOpen(value => !value)}><ClipboardPlus size={17} aria-hidden="true" /></Button>}</span>}><div className="opd-notes-grid">
       <OHCConsultationFields compact shortcutsOpen={wordingOpen} showShortcutToggle={false} shortcutPanelId={wordingPanelId} api={api} session={session} complaint={complaint} diagnosis={diagnosis} onComplaintChange={value => { setDirty(true); setComplaint(value); }} onDiagnosisChange={value => { setDirty(true); setDiagnosis(value); }} disabled={busy} onTemplate={value => changeRows(editorRows(value))} />
       <div className="opd-examination-notes"><TemplateNoteField template="opd.exam_findings_and_clinical_notes" onDraftChange={() => setDirty(true)} label="Examination findings / clinical notes" name="exam_findings_and_clinical_notes" multiline rows={3} maxLength={10000} defaultValue={clinical.exam_findings_and_clinical_notes || ''} /></div>
@@ -74,7 +80,7 @@ function EncounterForm({ api, session, worker, newWorker = false, record, consul
     <OPDObservations key={record?.worker_id || worker?.id || 'new'} api={api} workerId={!newWorker ? record?.worker_id || worker?.id : undefined} record={record} clinical={clinical} disabled={busy} onChanged={() => setDirty(true)} /></div>
     <div className="opd-treatment-overview"><section className="compact-opd-prescription" aria-label="Prescription editor">{canAccess(session, 'opd:prescribe') ? <PrescriptionEditor api={api} rows={rows} onChange={changeRows} disabled={busy} onBusyChange={setPrescriptionBusy} canDispense={canAccess(session, 'dispense:fill') && canAccess(session, 'stock:read')} /> : <p className="section-note">Prescribing is completed by an authorised clinician. You can save the visit for consultation.</p>}</section>
     <section className="opd-advice" aria-label="Advice, investigations and referral"><h3 className="opd-advice-heading"><FileText size={18} aria-hidden="true" />Advice, investigations &amp; referral</h3><div className="opd-advice-grid">{[['investigations_recommended', 'Investigations recommended'], ['further_advice', 'Further advice'], ['referral_advice', 'Referral advice']].map(([name,label]) => <TemplateNoteField key={name} template={`opd.${name}`} onDraftChange={() => setDirty(true)} label={label} name={name} multiline rows={2} maxLength={5000} defaultValue={clinical[name] || ''} />)}</div></section></div>
-  </fieldset><div ref={errorRegion} tabIndex={-1}><Notice>{error}</Notice></div><footer className="opd-action-bar" aria-label="Consultation actions"><span className="opd-draft-state" role="status">{busy ? 'Saving…' : record ? dirty ? 'Unsaved changes' : 'Editing saved OPD' : 'Not saved'}<small>{consultation ? 'Finish saves this consultation and prescription.' : 'Saved OPDs retain their prescription and report.'}</small></span><div className="ohc-action-group">{consultation ? canFinish && <Button permission="opd:complete" type="submit" value="Finished" busy={busy} disabled={actionsDisabled}><ListChecks size={16} aria-hidden="true" />Finish Consultation</Button> : canFinish ? <Button permission="opd:complete" type="submit" value="Finished" busy={busy} disabled={actionsDisabled}><Save size={16} aria-hidden="true" />Save OPD</Button> : <Button permission="opd:create" type="submit" value="For Consultation" busy={busy} disabled={actionsDisabled}><Send size={16} aria-hidden="true" />Save for Doctor consultation</Button>}</div></footer></form>;
+  </fieldset><div ref={errorRegion} tabIndex={-1}><Notice>{error}</Notice></div><footer className="opd-action-bar" aria-label="Consultation actions"><span className="opd-draft-state" role="status">{busy ? 'Saving…' : record ? dirty ? 'Unsaved changes' : 'Editing saved OPD' : 'Not saved'}<small>{consultation ? 'Finish saves this consultation and prescription.' : 'Saved OPDs retain their prescription and report.'}</small></span><div className="ohc-action-group">{!record && usesAdministratorDoctor && <Button permission="opd:create" variant="secondary" type="submit" value="For Consultation" busy={busy} disabled={busy || prescriptionBusy}><Send size={16} aria-hidden="true" />Save for Doctor consultation</Button>}{consultation ? canFinish && <Button permission="opd:complete" type="submit" value="Finished" busy={busy} disabled={actionsDisabled}><ListChecks size={16} aria-hidden="true" />Finish Consultation</Button> : canFinish ? <Button permission="opd:complete" type="submit" value="Finished" busy={busy} disabled={actionsDisabled}><Save size={16} aria-hidden="true" />Save OPD</Button> : <Button permission="opd:create" type="submit" value="For Consultation" busy={busy} disabled={actionsDisabled}><Send size={16} aria-hidden="true" />Save for Doctor consultation</Button>}</div></footer></form>;
 
 }
 

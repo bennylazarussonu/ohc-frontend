@@ -1,6 +1,5 @@
 """Transactional OPD and prescription history, replacing the legacy split writes."""
 
-from .wording_templates import snapshot_wording
 import hashlib
 import re
 from datetime import datetime, timezone
@@ -16,6 +15,7 @@ from .exports import xlsx
 from .opd_schemas import PrescriptionRow
 from .prescription_state import assign_ids, progress
 from .prescription_state import rows as prescription_rows
+from .wording_templates import snapshot_wording
 from .worker_schemas import WorkerCreate, clinical_today
 from .workers import public as worker_public
 
@@ -89,7 +89,7 @@ class OPD:
         if role != 'DOCTOR' and target is None:
             return None
         doctor = self.service.doctors.get(
-            principal, own=role == "DOCTOR", target=None if role == "DOCTOR" else target
+            principal, own=role == "DOCTOR", target=None if role == "DOCTOR" else target, session=session
         )
         if role == "DOCTOR" and target is not None and doctor["id"] != target:
             raise HTTPException(
@@ -217,7 +217,7 @@ class OPD:
                 raise HTTPException(409, 'The sample-data setup changed. Reopen this worker before saving.')
             doctor = self.doctor(principal, data.treating_doctor_id, session)
             if doctor is None and data.status == 'Finished':
-                raise HTTPException(422, 'Save this visit for consultation. The signed-in Doctor will be assigned when completing it.')
+                raise HTTPException(422, 'Select an available treating doctor to finish this consultation.')
             from .opd_height import validate_height
             validate_height(self.service, principal, worker, data, clinical_today().isoformat(), session=session)
             timestamp = datetime.now(timezone.utc)
@@ -291,11 +291,13 @@ class OPD:
             if record["version"] != data.version:
                 raise HTTPException(409, "This OPD changed. Reopen it and compare your corrections.")
             if record['status'] == 'For Consultation':
-                if not record.get('treating_doctor_id') and principal['membership']['role'] != 'DOCTOR':
-                    raise HTTPException(403, 'A Doctor must sign in to complete this unassigned consultation.')
-                if principal['membership']['role'] == 'DOCTOR':
-                    doctor = self.doctor(principal, None, session)
-                    record.update(treating_doctor_id=ObjectId(doctor['id']), treating_doctor=doctor)
+                selected = data.treating_doctor_id or (str(record['treating_doctor_id']) if record.get('treating_doctor_id') else None)
+                doctor = self.doctor(principal, data.treating_doctor_id if principal['membership']['role'] == 'DOCTOR' else selected, session)
+                if doctor is None:
+                    raise HTTPException(422, 'Select an available treating doctor to finish this consultation.')
+                record.update(treating_doctor_id=ObjectId(doctor['id']), treating_doctor=doctor)
+            elif data.treating_doctor_id and data.treating_doctor_id != str(record.get('treating_doctor_id')):
+                raise HTTPException(422, 'The treating doctor is retained with this completed consultation.')
             from .opd_height import validate_height
             worker = self.service.workers.get(principal, str(record['worker_id']), session)
             validate_height(self.service, principal, worker, data, record['encounter_date'], previous=record['clinical'], session=session)
