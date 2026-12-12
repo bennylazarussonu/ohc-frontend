@@ -17,14 +17,21 @@ function mergeFields(previous, rows) {
     return [row.id, { option: option?.id || '', units: prior?.unitsEdited ? prior.units : suggestedUnits(row, option), unitsEdited: prior?.unitsEdited || false, total: prior?.total ?? (row.target_units ? String(row.target_units) : '') }];
   }));
 }
-function selectedFields(previous, rows, selectedIds) {
+function selectedFields(previous, rows, selectedIds, requestedQuantities) {
   const fields = mergeFields(previous, rows);
+  if (requestedQuantities) {
+    for (const row of rows) {
+      const request = requestedQuantities.find(value => value.prescription_id === row.id && value.medicine_id === row.medicine_id);
+      fields[row.id] = { ...fields[row.id], units: request ? previous[row.id]?.unitsEdited ? previous[row.id].units : String(request.units) : '', unitsEdited: true };
+    }
+    return fields;
+  }
   if (!selectedIds) return fields;
   for (const row of rows) if (!selectedIds.includes(row.medicine_id)) fields[row.id] = { ...fields[row.id], units: '', unitsEdited: true };
   return fields;
 }
 
-function FillDialog({ api, draft, setDraft, onClose, onNext, onSaved, onTargetSaved, onBusyChange, selectedMedicineIds }) {
+function FillDialog({ api, draft, setDraft, onClose, onNext, onSaved, onTargetSaved, onBusyChange, selectedMedicineIds, requestedQuantities }) {
   const [busy, setBusy] = useState(false); const lock = useRef(false);
   const savedSummary = useRef(null);
   useEffect(() => {
@@ -36,15 +43,15 @@ function FillDialog({ api, draft, setDraft, onClose, onNext, onSaved, onTargetSa
   useEffect(() => {
     if (draft.preview || draft.loadError) return;
     let current = true;
-    api.request(`${base}/${draft.id}`).then(preview => { if (current) setDraft(value => ({ ...value, preview, fields: selectedFields(value.fields, preview.rows, selectedMedicineIds) })); })
+    api.request(`${base}/${draft.id}`).then(preview => { if (current) setDraft(value => ({ ...value, preview, fields: selectedFields(value.fields, preview.rows, selectedMedicineIds, value.receipt && requestedQuantities ? [] : requestedQuantities) })); })
       .catch(error => { if (current) setDraft(value => ({ ...value, loadError: error.message })); });
     return () => { current = false; };
-  }, [api, draft.id, draft.preview, draft.loadError, draft.selectedMedicineIds, selectedMedicineIds, setDraft]);
+  }, [api, draft.id, draft.preview, draft.loadError, draft.selectedMedicineIds, selectedMedicineIds, requestedQuantities, setDraft]);
   const working = value => { setBusy(value); onBusyChange?.(value); };
   const reload = async () => {
     if (lock.current || draft.uncertain) return;
     lock.current = true; working(true);
-    try { const preview = await api.request(`${base}/${draft.id}`); setDraft(value => ({ ...value, preview, error: '', fields: selectedFields(value.fields, preview.rows, selectedMedicineIds) })); }
+    try { const preview = await api.request(`${base}/${draft.id}`); setDraft(value => ({ ...value, preview, error: '', fields: selectedFields(value.fields, preview.rows, selectedMedicineIds, value.receipt && requestedQuantities ? [] : requestedQuantities) })); }
     catch (e) { setDraft(value => ({ ...value, error: e.message })); }
     finally { lock.current = false; working(false); }
   };
@@ -81,6 +88,8 @@ function FillDialog({ api, draft, setDraft, onClose, onNext, onSaved, onTargetSa
         if (!option || row.outstanding_units === 0 || !field.units) continue;
         const units = Number(field.units);
         if (!Number.isInteger(units) || units < 1) { setDraft(value => ({ ...value, error: 'Enter positive whole quantities for selected medicines.' })); return; }
+        const remaining = row.outstanding_units ?? (field.total ? Math.max(0, Number(field.total) - row.supplied_units) : Infinity);
+        if (units > Math.min(option.available_units, remaining)) { setDraft(value => ({ ...value, error: 'Quantity exceeds the current remaining balance or available stock. Enter a smaller quantity.' })); return; }
         const item = { prescription_id: row.id, units, batches: option.batches };
         if (row.manual_target && row.target_units === null) item.target_units = Number(field.total);
         items.push(item);
@@ -116,11 +125,14 @@ function FillDialog({ api, draft, setDraft, onClose, onNext, onSaved, onTargetSa
   </RecordDialog>;
 }
 
-export function PrescriptionQuickFill({ api, record, medicineIds, onClose, onSaved }) {
-  const selectedMedicineIds = medicineIds || [];
+const noMedicines = [];
+export function PrescriptionQuickFill(props) {
+  return <QuickFillSession key={JSON.stringify([props.record.id, props.medicineIds, props.requestedQuantities])} {...props} />;
+}
+function QuickFillSession({ api, record, medicineIds, requestedQuantities, onClose, onSaved }) {
+  const selectedMedicineIds = medicineIds || noMedicines;
   const [draft,setDraft] = useState({ id:record.id, requestKey:crypto.randomUUID(), preview:null, fields:{}, loadError:'', error:'', uncertain:false, lastAttempt:null, selectedMedicineIds });
-  useEffect(()=>{setDraft(value=>({...value,id:record.id,preview:null,fields:{},loadError:'',error:'',selectedMedicineIds}));},[record.id,JSON.stringify(selectedMedicineIds)]);
-  return <FillDialog api={api} draft={draft} setDraft={setDraft} selectedMedicineIds={selectedMedicineIds} onClose={onClose} onNext={onClose} onTargetSaved={()=>{}} onSaved={receipt=>onSaved(receipt)} />;
+  return <FillDialog api={api} draft={draft} setDraft={setDraft} selectedMedicineIds={selectedMedicineIds} requestedQuantities={requestedQuantities} onClose={onClose} onNext={onClose} onTargetSaved={()=>{}} onSaved={receipt=>{setDraft(value=>({...value,previousPreview:value.preview,preview:null,fields:{},receipt,reviewOnly:true,loadError:'',error:'',message:'',uncertain:false,lastAttempt:null,operation:null,requestKey:crypto.randomUUID()}));onSaved?.(receipt);}} />;
 }
 
 export function PrescriptionQueue({ api, active, onSaved, onBusyChange, initialRecordId }) {

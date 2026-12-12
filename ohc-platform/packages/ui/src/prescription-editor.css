@@ -65,6 +65,11 @@
 .rx-prescription .rx-search-favourites::after { inset:0; }
 .rx-prescription .rx-search-favourites[aria-pressed='true'] { color:var(--color-accent);background:var(--color-settings-active); }
 @media(pointer:coarse) { .rx-prescription .rx-search-control .rx-search-favourites { width:44px;min-width:44px;min-height:44px; } }
+.rx-prescription .rx-partial-dispense { display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;min-width:0; }
+.rx-prescription .rx-partial-dispense > label { margin:0;font-size:12px;line-height:20px; }
+.rx-prescription .rx-partial-dispense input[type='number'] { width:76px;min-width:60px;max-width:96px;min-height:36px;padding:6px 8px;font-size:14px; }
+.rx-prescription .rx-partial-dispense > small { font-size:12px;line-height:20px;color:var(--color-muted); }
+@media(pointer:coarse) { .rx-prescription .rx-partial-dispense input[type='number'] { min-height:44px;font-size:16px; } }
 
 /* Compact prescribing rows; preserve full medicine names and native controls. */
 @media screen {

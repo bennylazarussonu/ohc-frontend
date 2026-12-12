@@ -7,13 +7,17 @@ import { calculatedQuantity, directionFields, frequencyLabel, prescriptionDoseUn
 import './prescription-editor.css';
 
 const base = '/opd/prescribing';
-export const editorRows = rows => rows.map(row => ({ ...row, medicine_name: row.medicine_name || '', brand: row.brand || '', route_of_administration: row.route_of_administration || '', frequency: row.frequency || '', days: row.days ?? '', dose: row.dose ?? '', dose_unit: row.dose_unit || '', quantity: row.quantity ?? '', instructions: row.instructions || '', dispense_on_save: false, _structured: row.dose != null || row.quantity != null, _key: crypto.randomUUID() }));
+export const editorRows = rows => rows.map(row => ({ ...row, medicine_name: row.medicine_name || '', brand: row.brand || '', route_of_administration: row.route_of_administration || '', frequency: row.frequency || '', days: row.days ?? '', dose: row.dose ?? '', dose_unit: row.dose_unit || '', quantity: row.quantity ?? '', instructions: row.instructions || '', dispense_on_save: false, dispense_quantity: '', _structured: row.dose != null || row.quantity != null, _key: crypto.randomUUID() }));
 export const prescriptionPayload = rows => rows.map(row => ({ ...(row.id ? { id: row.id } : {}), medicine_id: row.medicine_id || null, medicine_name: row.medicine_name, brand: row.brand || '', days: row.days ? Number(row.days) : null, route_of_administration: row.route_of_administration || null, frequency: row.frequency || null,
   ...(row._structured ? { ...directionFields(row), ...(row.saved_directions_version ? { saved_directions_version: row.saved_directions_version, directions_reviewed: !!row.directions_reviewed } : {}) } : row.instructions ? { instructions: row.instructions } : {}) }));
 
+function availableStock(medicine, brand) {
+  if (!medicine) return 0;
+  return brand ? (medicine.stock_brands || []).filter(value => value.brand === brand).reduce((sum, value) => sum + value.available_units, 0) : medicine.available_units || 0;
+}
 function Availability({ medicine, brand, quantity }) {
   if (!medicine) return null;
-  const units = brand ? (medicine.stock_brands || []).filter(value => value.brand === brand).reduce((sum, value) => sum + value.available_units, 0) : medicine.available_units || 0;
+  const units = availableStock(medicine, brand);
   const short = units > 0 && Number(quantity) > units;
   return <span className={`rx-stock-note${units ? short ? ' is-short' : ' is-available' : ' is-empty'}`}>{units ? `${units} in stock${short ? ` · ${quantity} prescribed` : ''}` : 'Out of stock'}</span>;
 }
@@ -46,7 +50,7 @@ function DirectionSummary({ row }) {
   return <dl className="rx-direction-summary">{[['Dose', row.dose ? `${row.dose} ${row.dose_unit || ''}` : 'Not recorded'], ['Route', row.route_of_administration || 'Not recorded'], ['Frequency', frequencyLabel(row.frequency)], ['Duration', row.frequency === 'stat' ? 'Once only' : row.days ? `${row.days} days` : 'Not recorded'], ['Supply quantity', supplyQuantity(row) || 'Not recorded'], ['Instructions', row.instructions || 'None recorded']].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>;
 }
 
-function MedicineRow({ row, index, medicine, onChange, onRemove, disabled, onFavourite, onReview, focus, canDispense }) {
+function MedicineRow({ row, index, medicine, onChange, onRemove, disabled, onFavourite, onReview, focus, canDispense, supplied = 0 }) {
   const [expanded, setExpanded] = useState(false), root = useRef(null), id = useId();
   useEffect(() => { if (focus) root.current?.querySelector(row.medicine_id ? '.rx-dose-cell input' : 'input')?.focus({ preventScroll: true }); }, [focus, row.medicine_id]);
   const change = values => onChange({ ...values, ...(['dose', 'dose_unit', 'quantity', 'frequency', 'days', 'route_of_administration', 'instructions'].some(key => key in values) ? { saved_directions_version: null, directions_reviewed: false } : {}) });
@@ -55,6 +59,9 @@ function MedicineRow({ row, index, medicine, onChange, onRemove, disabled, onFav
   const needsQuantity = row._structured && !automatic && (!!quantity || directionsReady);
   const countUnit = row._structured && automatic && ['tablet', 'capsule'].includes(row.dose_unit) ? row.dose_unit : 'unit';
   const totalText = quantity ? `Total: ${quantity} ${countUnit}${Number(quantity) === 1 ? '' : 's'}` : needsQuantity ? 'Supply quantity needed' : 'Total calculated from directions';
+  const remaining = Math.max(0, Number(quantity || 0) - supplied);
+  const maximum = Math.floor(Math.min(remaining, availableStock(medicine, row.brand)));
+  const give = Number(row.dispense_quantity), validGive = Number.isInteger(give) && give > 0 && give <= maximum;
   const preference = medicine?.preference;
   const hasMedicine = Boolean(row.medicine_name.trim());
   return <div className="rx-prescription-line" ref={root}>
@@ -67,7 +74,7 @@ function MedicineRow({ row, index, medicine, onChange, onRemove, disabled, onFav
     <Field label="Frequency" aria-label={`Frequency ${index + 1}`} value={row.frequency} required={row._structured} onChange={event => change({ frequency: event.target.value, ...(event.target.value === 'stat' ? { days: '' } : {}), ...(event.target.value === 'PRN' || event.target.value === 'As directed' ? { quantity: '' } : {}) })}><option value="">Select</option>{prescriptionFrequencies.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</Field>
     <Field label="Days" aria-label={`Days ${index + 1}`} type="number" min="1" max="365" step="1" value={row.days} disabled={row.frequency === 'stat'} required={row._structured && row.frequency !== 'stat'} onChange={event => change({ days: event.target.value })} />
     {needsQuantity && <div className="rx-manual-supply"><Field label="Supply quantity" aria-label={`Supply quantity ${index + 1}`} type="number" min="1" max="1000000000" step="1" value={quantity} required onChange={event => change({ quantity: event.target.value, _structured: true })} hint="Stock units to supply, for example bottles or tubes." /></div>}
-    <div className="rx-line-tools"><div className="rx-line-summary"><output className="rx-supply-summary" aria-label={`Total supply for medicine ${index + 1}`}>{totalText}</output>{canDispense && <label className="rx-dispense-now"><input type="checkbox" checked={!!row.dispense_on_save} disabled={disabled} onChange={event => onChange({ dispense_on_save: event.target.checked })} /><span>Dispense now from OHC stock</span></label>}</div><div className="rx-direction-actions">
+    <div className="rx-line-tools"><div className="rx-line-summary"><output className="rx-supply-summary" aria-label={`Total supply for medicine ${index + 1}`}>{totalText}</output>{canDispense && <><label className="rx-dispense-now" title={!row.medicine_id ? 'Select a master medicine to dispense from OHC stock.' : maximum < 1 ? 'Enter a prescription quantity and check the remaining balance and usable stock.' : undefined}><input type="checkbox" checked={!!row.dispense_on_save} disabled={disabled || (!row.dispense_on_save && (!row.medicine_id || maximum < 1))} onChange={event => onChange({ dispense_on_save: event.target.checked, dispense_quantity: '' })} /><span>Dispense now from OHC stock</span></label>{row.dispense_on_save && <div className="rx-partial-dispense"><label htmlFor={`${id}-give`}>Give now</label><input id={`${id}-give`} aria-label={`Give now for medicine ${index + 1}`} aria-describedby={`${id}-give-hint`} aria-invalid={row.dispense_quantity !== '' && !validGive} type="number" min="1" max={maximum} step="1" required disabled={disabled} value={row.dispense_quantity} onChange={event => onChange({ dispense_quantity: event.target.value })} /><small id={`${id}-give-hint`}>{maximum > 0 ? `Max ${maximum}${validGive ? ` · ${remaining - give} pending` : ''}` : 'No stock or balance available'}</small></div>}</>}</div><div className="rx-direction-actions">
       <Button variant="secondary" aria-label={`Instructions ${index + 1}`} aria-expanded={expanded} aria-controls={expanded ? `${id}-instructions` : undefined} onClick={() => setExpanded(value => !value)}><SlidersHorizontal size={15} aria-hidden="true" />Instructions</Button>
       {row.medicine_id && <>{preference?.directions && <Button variant="secondary" aria-label={`Use saved directions for medicine ${index + 1}`} onClick={() => onReview('apply', row, medicine)}><ClipboardCheck size={15} aria-hidden="true" />Use saved directions</Button>}<Button variant="ghost" className="rx-save-directions" title="Save these directions for future prescriptions" aria-label={`Save directions for medicine ${index + 1}`} disabled={!validDirections(row) || !medicine} onClick={() => onReview('save', row, medicine)}><ClipboardCheck size={15} aria-hidden="true" />Save directions</Button></>}
     </div></div>
@@ -76,7 +83,7 @@ function MedicineRow({ row, index, medicine, onChange, onRemove, disabled, onFav
   </div>;
 }
 
-export function PrescriptionEditor({ api, rows, onChange, disabled, onBusyChange, canDispense = false }) {
+export function PrescriptionEditor({ api, rows, onChange, disabled, onBusyChange, canDispense = false, suppliedById = {} }) {
   const [query, setQuery] = useState(''), [catalogue, setCatalogue] = useState({}), [favouritesOnly, setFavouritesOnly] = useState(false);
   const [error, setError] = useState(''), [message, setMessage] = useState(''), [review, setReview] = useState(null), [confirmed, setConfirmed] = useState(false), [busy, setBusy] = useState(false), [added, setAdded] = useState(null), [retry, setRetry] = useState(0);
   const mounted = useRef(true), lock = useRef(false), loaded = useRef(new Set()), editor = useRef(null);
@@ -114,7 +121,7 @@ export function PrescriptionEditor({ api, rows, onChange, disabled, onBusyChange
   const showReview = (mode, row, medicine) => { setConfirmed(false); setError(''); setReview({ mode, key: row._key, row: { ...row }, medicine: catalogue[medicine.id] || medicine, directions: mode === 'apply' ? medicine.preference.directions : directionFields(row) }); };
   return <fieldset ref={editor} className="worker-fieldset rx-prescription" disabled={disabled || busy}><legend className="sr-only">Prescription</legend>
     <div className="rx-prescription-heading"><div><h3><Pill size={18} aria-hidden="true" />Prescription <small>{rows.length ? `${rows.length} medicine${rows.length === 1 ? '' : 's'}` : ''}</small></h3></div>{!adding && <Button variant="secondary" className="rx-add-medicine" onClick={() => { setQuery(''); setMessage(''); setFavouritesOnly(false); setAdded(null); setPickerFocus(true); setAdding(true); }}><Plus size={16} aria-hidden="true" />Add medicine</Button>}</div>
-    {rows.map((row, index) => <MedicineRow key={row._key} row={row} index={index} medicine={catalogue[row.medicine_id]} focus={added === row._key} disabled={disabled || busy} canDispense={canDispense} onChange={values => onChange(rows.map(item => item._key === row._key ? { ...item, ...values } : item))} onRemove={() => onChange(rows.filter(item => item._key !== row._key))} onFavourite={favourite} onReview={showReview} />)}
+    {rows.map((row, index) => <MedicineRow key={row._key} row={row} index={index} medicine={catalogue[row.medicine_id]} focus={added === row._key} disabled={disabled || busy} canDispense={canDispense} supplied={suppliedById[row.id] || 0} onChange={values => onChange(rows.map(item => item._key === row._key ? { ...item, ...values } : item))} onRemove={() => onChange(rows.filter(item => item._key !== row._key))} onFavourite={favourite} onReview={showReview} />)}
     {adding && <section className="rx-add-picker" aria-label="Add a medicine">
       <MedicineSearch api={api} value={query} onInput={setQuery} onSelect={medicine => select(medicine)} onFavourite={favourite} onResults={cacheResults} disabled={disabled || busy} favouritesOnly={favouritesOnly} onToggleFavourites={() => setFavouritesOnly(value => !value)} autoFocus={pickerFocus} />
       <div className="rx-add-picker-actions"><Button variant="ghost" onClick={() => { const [row] = editorRows([{ medicine_name: query.trim() }]); setAdded(row._key); onChange([...rows, row]); setQuery(''); setAdding(false); }}>Add unlisted medicine</Button><Button variant="ghost" onClick={() => { setAdding(false); setQuery(''); requestAnimationFrame(() => editor.current?.querySelector('.rx-add-medicine')?.focus()); }}>Cancel</Button></div>

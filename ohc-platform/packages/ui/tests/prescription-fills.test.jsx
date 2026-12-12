@@ -1,7 +1,7 @@
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it, vi } from 'vitest';
-import { PrescriptionQueue } from '../src/prescription-fills.jsx';
+import { PrescriptionQueue, PrescriptionQuickFill } from '../src/prescription-fills.jsx';
 
 const order = { id: 'a'.repeat(24), number: 3, version: 1, worker: { name: 'PRESCRIPTION WORKER', number: 7, employee_id: 'EMP-7' }, complaint: 'Headache', encounter_date: '2026-11-06', status: 'PENDING' };
 const row = { id: 'b'.repeat(24), medicine_id: 'c'.repeat(24), medicine_name: 'Ordered medicine', frequency: 'BID', days: 3, target_units: 6, supplied_units: 0, outstanding_units: 6, manual_target: false, stock_options: [{ id: 'option', brand: 'Brand', per_unit_cost: '1.2500', expiry_date: '2028-01-31', available_units: 7, batches: [{ batch_id: 'd'.repeat(24), batch_version: 1 }, { batch_id: 'e'.repeat(24), batch_version: 1 }] }] };
@@ -85,7 +85,7 @@ it('recovers a lost intended-total response using the same request after reopeni
   await userEvent.click(within(dialog).getByRole('button', { name: 'Close', exact: true }));
   await userEvent.click(screen.getByRole('button', { name: 'Resume last fill' }));
   api.request.mockResolvedValue({ ...shown, version: 2, rows: [{ ...manual, target_units: 4, outstanding_units: 4 }] });
-  await userEvent.click(screen.getByRole('button', { name: 'Retry unchanged fill' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Confirm dispensing save' }));
   await waitFor(() => expect(api.post.mock.calls.filter(([path]) => path.endsWith('/target'))).toHaveLength(2));
   expect(api.post.mock.calls.filter(([path]) => path.endsWith('/target'))[1][1]).toEqual(body);
 });
@@ -116,7 +116,7 @@ it('freezes an uncertain save and retries the exact request after close and resu
   await userEvent.click(within(dialog).getByRole('button', { name: 'Close', exact: true }));
   await userEvent.click(screen.getByRole('button', { name: 'Resume last fill' }));
   const resumed = await screen.findByRole('dialog', { name: 'Fill Prescription' });
-  await userEvent.click(within(resumed).getByRole('button', { name: 'Retry unchanged fill' }));
+  await userEvent.click(within(resumed).getByRole('button', { name: 'Confirm dispensing save' }));
   expect(api.post.mock.calls.filter(([path]) => path.endsWith('/fill'))[1][1]).toEqual(data);
   await act(async () => finish.resolve({ id: 'saved', number: 1, worker: order.worker }));
 });
@@ -147,7 +147,35 @@ it('shows unavailable/unlinked lines and keeps patient filters in POST bodies', 
   await waitFor(() => expect(api.post).toHaveBeenCalledWith('/dispensing/prescriptions/search', expect.objectContaining({ search: 'PATIENT', complaint: 'head', date_from: null, date_to: null })));
   await userEvent.click(await screen.findByRole('button', { name: 'Fill Prescription 3' }));
   const dialog = await screen.findByRole('dialog', { name: 'Fill Prescription' });
-  expect(await within(dialog).findByText(/Ask a clinician to link/)).toBeVisible();
+  expect(await within(dialog).findByText(/Ask the Doctor to select/)).toBeVisible();
   expect(within(dialog).getByRole('button', { name: 'Dispense', exact: true })).toBeDisabled();
 });
 
+
+it('carries the exact requested line quantity into quick fill without selecting another line of the same medicine', async () => {
+  const second = { ...row, id: 'f'.repeat(24) };
+  const api = server({ ...shown, rows: [row, second] });
+  render(<PrescriptionQuickFill api={api} record={order} requestedQuantities={[{ prescription_id: row.id, medicine_id: row.medicine_id, units: 2 }]} onClose={() => {}} onSaved={() => {}} />);
+  const dialog = await screen.findByRole('dialog', { name: 'Fill Prescription' });
+  expect(await within(dialog).findByLabelText('Units to dispense for medicine 1')).toHaveValue(2);
+  expect(within(dialog).getByLabelText('Units to dispense for medicine 2')).toHaveValue(null);
+  api.request.mockResolvedValue({ ...shown, status: 'PARTIAL', rows: [{ ...row, supplied_units: 2, outstanding_units: 4 }, second] });
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Dispense', exact: true }));
+  await waitFor(() => expect(api.post).toHaveBeenCalledWith(expect.stringMatching(/\/fill$/), expect.objectContaining({ items: [{ prescription_id: row.id, units: 2, batches: row.stock_options[0].batches }] })));
+  expect(await within(dialog).findByRole('status', { name: 'Supply saved' })).toHaveTextContent('Supply saved');
+  expect(await within(dialog).findByText('The remaining quantities below are still pending.')).toBeVisible();
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Continue supply', exact: true }));
+  expect(within(dialog).getByLabelText('Units to dispense for medicine 1')).toHaveValue(null);
+});
+
+it('blocks a stale requested quantity above the current stock even on direct form submission', async () => {
+  const api = server({ ...shown, rows: [{ ...row, stock_options: [{ ...row.stock_options[0], available_units: 1 }] }] });
+  render(<PrescriptionQuickFill api={api} record={order} requestedQuantities={[{ prescription_id: row.id, medicine_id: row.medicine_id, units: 3 }]} onClose={() => {}} onSaved={() => {}} />);
+  const dialog = await screen.findByRole('dialog', { name: 'Fill Prescription' });
+  const units = await within(dialog).findByLabelText('Units to dispense for medicine 1');
+  expect(units).toHaveValue(3);
+  expect(units).toHaveAttribute('max', '1');
+  fireEvent.submit(units.closest('form'));
+  expect(await within(dialog).findByRole('alert')).toHaveTextContent('remaining');
+  expect(api.post.mock.calls.some(([path]) => path.endsWith('/fill'))).toBe(false);
+});
