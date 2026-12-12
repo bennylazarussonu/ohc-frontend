@@ -1,0 +1,127 @@
+/* OPD screen density only. Clinical records and print layouts are unchanged. */
+@media screen {
+  .opd-workspace { min-width:0; }
+  .app-layout .content .opd-workspace .clinical-module-header {
+    gap:8px 20px;
+    margin-bottom:12px;
+    min-height:44px;
+  }
+  body .app-layout .content .opd-workspace .clinical-module-header h1 {
+    font-size:20px;
+    line-height:28px;
+    margin:0;
+  }
+  .app-layout .opd-workspace .clinical-module-header .opd-section-tabs .button {
+    min-height:44px;
+    padding:8px 12px;
+  }
+  .app-layout .content .opd-workspace .opd-entry-panel {
+    padding:0;
+    margin-bottom:0;
+    border:0;
+    background:transparent;
+  }
+  .opd-workspace .opd-entry-panel > .panel-heading {
+    position:absolute;
+    width:1px;
+    height:1px;
+    overflow:hidden;
+    clip-path:inset(50%);
+    white-space:nowrap;
+    padding:0;
+    margin:0;
+  }
+  .opd-workspace .clinical-worker-context { margin-bottom:12px; }
+  .opd-workspace .clinical-worker-context .clinical-worker-summary {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    align-items:center;
+    gap:8px 16px;
+    padding:8px 12px;
+  }
+  .opd-workspace .clinical-worker-title { gap:8px; }
+  .opd-workspace .clinical-worker-title > svg { width:20px;height:20px; }
+  .opd-workspace .clinical-worker-title h3 {
+    font-size:16px;
+    line-height:24px;
+    margin:0;
+    overflow-wrap:anywhere;
+  }
+  .opd-workspace .clinical-worker-meta {
+    margin-top:4px;
+    gap:0 12px;
+    font-size:12px;
+    line-height:20px;
+    overflow-wrap:anywhere;
+  }
+  .opd-workspace .clinical-worker-context .clinical-worker-summary-actions {
+    display:flex;
+    width:auto;
+    align-items:center;
+    justify-content:flex-end;
+    gap:8px;
+  }
+  .opd-workspace .clinical-context-actions { gap:4px; }
+  body .app-layout .opd-workspace .clinical-context-actions .button {
+    min-height:36px;
+    padding:6px 8px;
+    font-size:13px;
+    gap:4px;
+  }
+  .opd-workspace .clinical-identity-details {
+    margin:0;
+    padding:0;
+    border:0;
+    border-bottom:1px solid var(--color-rule);
+    background:transparent;
+  }
+  .opd-workspace .clinical-identity-details > summary {
+    display:list-item;
+    list-style-position:inside;
+    padding:6px 12px;
+    min-height:32px;
+    font-size:12px;
+    line-height:20px;
+  }
+  .opd-workspace .clinical-identity-details > summary:focus-visible {
+    outline:2px solid var(--color-focus);
+    outline-offset:2px;
+  }
+  .opd-workspace .clinical-identity-details > dl { margin:0;padding:8px 12px 12px; }
+  .opd-workspace .opd-encounter-toolbar { margin-bottom:12px;gap:8px; }
+  .opd-workspace .opd-admin-doctor { max-width:none; }
+  .opd-workspace .opd-admin-doctor .field {
+    display:grid;
+    grid-template-columns:112px minmax(200px,360px) minmax(0,1fr);
+    align-items:center;
+    gap:8px 12px;
+  }
+  .opd-workspace .opd-admin-doctor .field > label { margin:0;font-size:13px; }
+  .opd-workspace .opd-admin-doctor .field > select {
+    min-height:40px;
+    padding:8px 12px;
+  }
+  .opd-workspace .opd-admin-doctor .field > small { font-size:12px;line-height:20px; }
+}
+@media screen and (max-width:1100px) {
+  .opd-workspace .clinical-worker-context .clinical-worker-summary-actions { grid-column:1/-1;justify-content:flex-start; }
+  .opd-workspace .opd-admin-doctor .field { grid-template-columns:112px minmax(0,1fr);gap:4px 12px; }
+  .opd-workspace .opd-admin-doctor .field > small { grid-column:2; }
+}
+@media screen and (max-width:700px) {
+  .app-layout .content .opd-workspace .clinical-module-header { gap:4px;margin-bottom:8px;padding-bottom:8px; }
+  body .app-layout .content .opd-workspace .clinical-module-header h1 { font-size:18px;line-height:24px; }
+  .opd-workspace .clinical-worker-context .clinical-worker-summary { grid-template-columns:minmax(0,1fr);gap:8px;padding:8px; }
+  .opd-workspace .clinical-worker-context .clinical-worker-summary-actions { width:100%;gap:8px; }
+  .opd-workspace .clinical-context-actions {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    width:100%;
+  }
+  body .app-layout .opd-workspace .clinical-context-actions .button { min-width:0;min-height:44px;white-space:normal;font-size:12px;padding:6px; }
+  .opd-workspace .clinical-context-actions .button svg { flex:none; }
+  .opd-workspace .clinical-identity-details > summary { min-height:44px;padding:12px 8px; }
+  .opd-workspace .opd-admin-doctor .field { grid-template-columns:minmax(0,1fr);gap:4px; }
+  .opd-workspace .opd-admin-doctor .field > select { min-height:44px;font-size:16px; }
+  .opd-workspace .opd-admin-doctor .field > small { grid-column:auto; }
+}

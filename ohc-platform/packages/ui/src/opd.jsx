@@ -3,7 +3,9 @@ import { TemplateNoteField } from './template-note-field.jsx';
 import { useEffect, useId, useRef, useState } from 'react';
 import { ClipboardPlus, ClipboardList, FileText, ListChecks, Save, Send, Stethoscope } from 'lucide-react';
 import { Field, Loading, Notice, SurfacePanel, dateTime } from './components.jsx';
-import { Button, DataTable, DownloadMenu, FilterBar, FormLayout, PageHeader } from './components/ui/ohc';
+import { Button, DataTable, DownloadMenu, FilterBar, FormLayout } from './components/ui/ohc';
+import { ClinicalModuleHeader } from './clinical-module-header.jsx';
+import './opd-density.css';
 import { PrescriptionEditor, editorRows, prescriptionPayload } from './opd-prescription-editor.jsx';
 import { canAccess } from './access.js';
 import { OHCConsultationFields } from './ohc-consultation-shortcuts.jsx';
@@ -159,7 +161,7 @@ export function OPDPage({ api, session, initialWorkerId, active = true }) {
   }
   const [quickFill,setQuickFill] = useState(null);
   const savedRecord = (record,_action,medicineIds) => { setRevision(value => value + 1); setTab('new'); if (medicineIds?.length) setQuickFill({record,medicineIds}); else setSaved(record); };
-  return <div className="opd-workspace"><PageHeader title="OPD & Prescription" description="View saved OPDs and prescriptions, review waiting consultations or start a new visit." icon={<Stethoscope size={23} />} /><div className="opd-section-tabs" role="group" aria-label="OPD sections">{sections.map(([value, label, Icon]) => <Button key={value} variant="ghost" aria-pressed={tab === value} onClick={() => { setTab(value); setRevision(current => current + 1); }}><Icon size={17} aria-hidden="true" />{label}</Button>)}</div>
+  return <div className="opd-workspace"><ClinicalModuleHeader title="OPD & Prescription" icon={Stethoscope} items={sections} current={tab} onChange={value => { setTab(value); setRevision(current => current + 1); }} />
     {canAccess(session, 'opd:create') && <div hidden={tab !== 'new'}><OPDEntry api={api} session={session} onSaved={savedRecord} initialWorkerId={initialWorkerId} /></div>}{canReview && <>{canReview && <div hidden={tab !== 'consultation'}><OPDList api={api} session={session} consultation revision={`${revision}:${activation}`} onSaved={() => setRevision(value => value + 1)} /></div>}<div hidden={tab !== 'reports'}><OPDList api={api} session={session} revision={`${revision}:${activation}`} onSaved={() => setRevision(value => value + 1)} /></div></>}
     {quickFill && <PrescriptionQuickFill api={api} record={quickFill.record} medicineIds={quickFill.medicineIds} onSaved={()=>{}} onClose={()=>{setQuickFill(null);setSaved(quickFill.record);}} />}{saved && <OPDReportDialog api={api} record={saved} organisation={session.organisation} onClose={() => setSaved(null)} />}
   </div>;
