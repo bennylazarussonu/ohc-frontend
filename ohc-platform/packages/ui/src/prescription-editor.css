@@ -60,3 +60,52 @@
 .rx-prescription .rx-prescription-shortcuts .rx-favourite-shortcut { flex:0 1 240px;min-width:0;max-width:100%;justify-content:space-between;align-items:center;text-align:left; }
 .rx-prescription .rx-prescription-shortcuts .rx-favourite-name { display:block;flex:1;min-width:0;overflow-wrap:anywhere;white-space:normal;word-break:normal;line-height:1.45;color:inherit; }
 .opd-admin-doctor { width:100%;min-width:0;max-width:600px; }.opd-admin-doctor .field { margin:0; }.opd-admin-doctor select { min-width:0;width:100%; }
+
+/* Compact prescribing rows; preserve full medicine names and native controls. */
+@media screen {
+ .rx-prescription .rx-prescription-heading { flex-wrap:nowrap;gap:8px;margin-bottom:8px; }
+ .opd-consultation-form .opd-treatment-overview fieldset.rx-prescription .rx-prescription-heading { margin-bottom:8px;gap:8px; }
+ .rx-prescription .rx-prescription-heading > div { min-width:0; }
+ .rx-prescription .rx-prescription-heading h3 { flex-wrap:wrap; }
+ body .app-layout .rx-prescription .rx-prescription-heading .rx-add-medicine { flex:none;width:auto;margin:0;min-height:36px;padding:6px 8px;font-size:12px;border-style:solid;gap:4px; }
+ .rx-prescription .rx-prescription-line,
+ .opd-consultation-form .opd-treatment-overview fieldset.rx-prescription .rx-prescription-line { padding:12px 0;gap:8px 12px; }
+ .rx-prescription .rx-line-header-actions { top:8px; }
+ .rx-prescription .rx-medicine-name { font-size:14px;line-height:20px; }
+ .rx-prescription .rx-medicine-meta { display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;min-width:0;margin-top:4px; }
+ .rx-prescription .rx-line-medicine .rx-brand-input { flex:1 1 120px;width:auto;max-width:240px;min-height:28px;padding:4px 0; }
+ .rx-prescription .rx-medicine-meta .rx-stock-note { flex:0 1 auto;margin:0;font-size:12px;line-height:20px; }
+ .rx-prescription .rx-line-summary { display:flex;align-items:center;gap:4px 16px;flex-wrap:wrap;min-width:0; }
+ .rx-prescription .rx-line-tools { gap:4px 12px;padding:0; }
+ .rx-prescription .rx-supply-summary { font-size:13px;line-height:20px; }
+ .rx-prescription .rx-direction-actions { gap:4px; }
+ body .app-layout .rx-prescription .rx-line-tools .button { min-height:36px;padding:6px 8px;font-size:12px; }
+ .rx-prescription .rx-dispense-now { display:inline-flex;align-items:center;flex:0 1 auto;gap:8px;min-width:0;min-height:36px;margin:0;padding:4px 0;font-size:12px;line-height:20px;cursor:pointer; }
+ .rx-prescription .rx-dispense-now > span { min-width:0; }
+ .rx-prescription .rx-dispense-now input[type='checkbox'] { flex:0 0 18px;width:18px;min-width:18px;max-width:18px;height:18px;min-height:18px;max-height:18px;margin:0;padding:0;appearance:auto;accent-color:var(--color-selected); }
+ .rx-prescription .rx-prescription-note { margin-top:4px;padding-top:8px; }
+}
+@container(max-width:510px) {
+ .rx-prescription .rx-prescription-heading h3 { font-size:14px;line-height:20px;gap:4px 8px; }
+ .opd-consultation-form .opd-treatment-overview fieldset.rx-prescription .rx-prescription-heading h3 { font-size:14px;line-height:20px;gap:4px 8px; }
+ .rx-prescription .rx-prescription-heading h3 small { flex-basis:100%;padding-left:26px;font-size:12px;line-height:16px; }
+ .rx-prescription .rx-line-medicine .rx-brand-input { min-height:36px;font-size:16px; }
+ .rx-prescription .rx-direction-actions { width:auto;flex-wrap:wrap; }
+}
+@container(min-width:600px) {
+ .rx-prescription .rx-prescription-line,
+ .opd-consultation-form .opd-treatment-overview fieldset.rx-prescription .rx-prescription-line { grid-template-columns:minmax(150px,1.3fr) minmax(100px,1fr) minmax(140px,1.3fr) minmax(60px,.5fr); }
+}
+@container(max-width:360px) {
+ .rx-prescription .rx-prescription-line,
+ .opd-consultation-form .opd-treatment-overview fieldset.rx-prescription .rx-prescription-line { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .rx-prescription .rx-line-header-actions { position:absolute;right:0;top:8px; }
+ .rx-prescription .rx-line-medicine,
+ .opd-consultation-form .opd-treatment-overview fieldset.rx-prescription .rx-line-medicine { grid-row:1;padding-right:96px; }
+ .rx-prescription .rx-dose-cell { grid-column:1/-1; }
+}
+@media screen and (pointer:coarse) {
+ body .app-layout .rx-prescription .rx-prescription-heading .rx-add-medicine,
+ body .app-layout .rx-prescription .rx-line-tools .button,
+ .rx-prescription .rx-dispense-now { min-height:44px; }
+}
