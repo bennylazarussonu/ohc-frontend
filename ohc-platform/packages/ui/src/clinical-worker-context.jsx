@@ -32,17 +32,29 @@ export function ClinicalWorkerActions({ onChange, onEdit, onReload, disabled = f
   </div>;
 }
 
-export function ClinicalWorkerContext({ worker, actions, active = false }) {
+export function ClinicalWorkerContext({ worker, actions, active = false, sticky = false, children }) {
   const [reveal, setReveal] = useState(false);
   const region = useRef(null);
   useEffect(() => { if (active && !region.current?.closest('[hidden]')) region.current?.focus({ preventScroll: true }); }, [active, worker.id]);
+  useEffect(() => {
+    if (!sticky) return;
+    const section = region.current;
+    const header = section.querySelector(':scope > .clinical-worker-summary');
+    const measure = () => section.style.setProperty('--clinical-context-height', `${header.getBoundingClientRect().height + 16}px`);
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(header);
+    return () => observer.disconnect();
+  }, [sticky]);
   const fields = [['Father’s name', worker.fathers_name], ['Phone', worker.phone_no], ['Designation', worker.designation], ['Date of joining', dateOnly(worker.date_of_joining)], ['Residence', worker.residence], ['Identification marks', worker.identification_marks?.join('; ')], ['Last ID renewal', dateOnly(worker.last_id_renewal_date)], ['ID valid through', dateOnly(worker.id_valid_until)]];
-  return <section ref={region} tabIndex={-1} className="clinical-worker-context" aria-label="Selected worker">
+  return <section ref={region} tabIndex={-1} className={`clinical-worker-context${sticky ? ' clinical-worker-context-sticky' : ''}`} aria-label="Selected worker">
     <WorkerSummary worker={worker} heading="h3" actions={actions} />
     {worker.duplicate_aadhaar && <InlineNotice>Duplicate Aadhaar. Verify this worker’s identity before recording clinical care.</InlineNotice>}
     <details className="clinical-identity-details" onToggle={event => { if (!event.currentTarget.open) setReveal(false); }}><summary onClick={event => { if (event.currentTarget.parentElement.open) setReveal(false); }}>Identity &amp; contact details</summary><dl>
       <div><dt>Aadhaar</dt><dd><span>{reveal ? worker.aadhar_no : maskedAadhaar(worker.aadhar_no)}</span>{worker.aadhar_no && <Button variant="ghost" onClick={() => setReveal(value => !value)}>{reveal ? 'Hide Aadhaar' : 'Show Aadhaar'}</Button>}</dd></div>
       {fields.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value || 'Not recorded'}</dd></div>)}
     </dl></details>
+    {children}
   </section>;
 }

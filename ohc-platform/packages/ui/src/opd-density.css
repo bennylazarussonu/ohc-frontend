@@ -1,5 +1,33 @@
 /* OPD screen density only. Clinical records and print layouts are unchanged. */
 @media screen {
+  :is(.opd-workspace,.opd-editor-dialog) .clinical-worker-context-sticky > .clinical-worker-summary,
+  .opd-local-save-bar {
+    position:sticky;
+    top:0;
+    z-index:40;
+    background:var(--color-cotton);
+    box-shadow:0 2px 6px rgb(20 30 50 / 8%);
+  }
+  :is(.opd-workspace,.opd-editor-dialog) .clinical-worker-context-sticky:focus { outline:none; }
+  :is(.opd-workspace,.opd-editor-dialog) .clinical-worker-context-sticky:focus > .clinical-worker-summary {
+    outline:2px solid var(--color-focus);
+    outline-offset:2px;
+  }
+  .opd-save-slot { display:block;min-width:0; }
+  .opd-save-controls { display:flex;align-items:center;gap:8px; }
+  .opd-save-status { font-size:12px;line-height:20px;color:var(--color-muted); }
+  .opd-save-controls .button { flex:none; }
+  .opd-local-save-bar { display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;border:1px solid var(--color-rule);margin-bottom:12px;border-radius:6px; }
+  .opd-local-save-bar > strong { min-width:0;overflow-wrap:anywhere; }
+  .clinical-worker-context-sticky .opd-consultation-form :is(input,select,textarea,button) { scroll-margin-block-start:var(--clinical-context-height,120px); }
+}
+@media screen and (max-width:700px) {
+  .opd-workspace .clinical-worker-context-sticky .opd-save-slot { order:1;margin-left:auto; }
+  .opd-workspace .clinical-worker-context-sticky .clinical-context-actions { order:2; }
+  .opd-save-controls .button { min-height:44px; }
+  .opd-local-save-bar { flex-wrap:wrap; }
+}
+@media screen {
   .opd-workspace { min-width:0; }
   .app-layout .content .opd-workspace .clinical-module-header {
     gap:8px 20px;

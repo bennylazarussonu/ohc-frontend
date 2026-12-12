@@ -28,23 +28,28 @@ it('allows an Administrator to save a completed OPD using the available treating
   const api = apiFor();
   render(<OPDPage api={api} session={session} initialWorkerId={worker.id} />);
   await enterClinicalDetails();
-  await waitFor(() => expect(screen.getByRole('button', { name: 'Save OPD', exact: true })).toBeEnabled());
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Save', exact: true })).toBeEnabled());
   expect(screen.getByLabelText('Treating doctor')).toHaveValue(doctor.id);
-  await userEvent.click(screen.getByRole('button', { name: 'Save OPD', exact: true }));
+  await userEvent.click(screen.getByRole('button', { name: 'Save', exact: true }));
   await waitFor(() => expect(api.post).toHaveBeenCalledWith('/opd', expect.objectContaining({ status: 'Finished', treating_doctor_id: doctor.id })));
 });
 
-it('requires a Doctor choice when several are available, while allowing intentional queuing', async () => {
+it('uses one Save action and requires a Doctor choice when several are available', async () => {
   const api = apiFor([doctor, { ...doctor, id: '4'.repeat(24), name: 'SECOND DOCTOR' }]);
   render(<OPDPage api={api} session={session} initialWorkerId={worker.id} />);
   await enterClinicalDetails();
   await screen.findByLabelText('Treating doctor');
-  expect(screen.getByRole('button', { name: 'Save OPD', exact: true })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Save', exact: true })).toBeDisabled();
   await userEvent.selectOptions(screen.getByLabelText('Treating doctor'), doctor.id);
-  expect(screen.getByRole('button', { name: 'Save OPD', exact: true })).toBeEnabled();
-  await userEvent.click(screen.getByRole('button', { name: 'Save for Doctor consultation', exact: true }));
-  await waitFor(() => expect(api.post).toHaveBeenCalledWith('/opd', expect.objectContaining({ status: 'For Consultation' })));
-  expect(api.post.mock.calls.find(([path]) => path === '/opd')[1]).not.toHaveProperty('treating_doctor_id');
+  expect(screen.getByRole('button', { name: 'Save', exact: true })).toBeEnabled();
+  expect(screen.queryByRole('button', { name: 'Save for Doctor consultation', exact: true })).not.toBeInTheDocument();
+  expect(screen.getAllByRole('button', { name: 'Save', exact: true })).toHaveLength(1);
+  const save = screen.getByRole('button', { name: 'Save', exact: true });
+  expect(save.closest('.clinical-worker-summary')).not.toBeNull();
+  expect(save.form).toHaveClass('opd-consultation-form');
+  await userEvent.click(save);
+  await waitFor(() => expect(api.post).toHaveBeenCalledWith('/opd', expect.objectContaining({ status: 'Finished', treating_doctor_id: doctor.id })));
+  expect(api.post.mock.calls.find(([path]) => path === '/opd')[1].treating_doctor_id).toBe(doctor.id);
 });
 
 it('explains unavailable Doctors instead of silently turning an Admin consultation into a waiting visit', async () => {
@@ -52,6 +57,18 @@ it('explains unavailable Doctors instead of silently turning an Admin consultati
   render(<OPDPage api={api} session={session} initialWorkerId={worker.id} />);
   await enterClinicalDetails();
   expect(await screen.findByText(/No available treating doctors/)).toBeVisible();
-  expect(screen.getByRole('button', { name: 'Save OPD', exact: true })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Save', exact: true })).toBeDisabled();
   expect(api.post.mock.calls.filter(([path]) => path === '/opd')).toHaveLength(0);
+});
+
+it('keeps an authorised registration-only account on the consultation queue with one Save', async () => {
+  const api = apiFor();
+  const permissions = ['workers:read', 'opd:create', 'opd:read'];
+  const clerk = { ...session, user: { ...session.user, role: 'EMPLOYEE' }, permissions, access: { configured: true, permissions } };
+  render(<OPDPage api={api} session={clerk} initialWorkerId={worker.id} />);
+  await enterClinicalDetails();
+  expect(screen.getAllByRole('button', { name: 'Save', exact: true })).toHaveLength(1);
+  await userEvent.click(screen.getByRole('button', { name: 'Save', exact: true }));
+  await waitFor(() => expect(api.post).toHaveBeenCalledWith('/opd', expect.objectContaining({ status: 'For Consultation' })));
+  expect(api.post.mock.calls.find(([path]) => path === '/opd')[1]).not.toHaveProperty('treating_doctor_id');
 });

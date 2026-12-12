@@ -1,7 +1,8 @@
 import { AdministratorTreatingDoctor } from './opd-treating-doctor.jsx';
 import { TemplateNoteField } from './template-note-field.jsx';
 import { useEffect, useId, useRef, useState } from 'react';
-import { ClipboardPlus, ClipboardList, FileText, ListChecks, Save, Send, Stethoscope } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { ClipboardPlus, ClipboardList, FileText, Save, Stethoscope } from 'lucide-react';
 import { Field, Loading, Notice, SurfacePanel, dateTime } from './components.jsx';
 import { Button, DataTable, DownloadMenu, FilterBar, FormLayout } from './components/ui/ohc';
 import { ClinicalModuleHeader } from './clinical-module-header.jsx';
@@ -39,7 +40,8 @@ function buildClinical(form) {
   };
 }
 
-function EncounterForm({ api, session, worker, newWorker = false, record, consultation = false, onSaved, onBusyChange }) {
+function EncounterForm({ api, session, worker, newWorker = false, record, consultation = false, onSaved, onBusyChange, saveTarget }) {
+  const formId = useId();
   const clinical = record?.clinical || {};
   const [wordingOpen, setWordingOpen] = useState(false);
   const wordingPanelId = useId();
@@ -59,7 +61,8 @@ function EncounterForm({ api, session, worker, newWorker = false, record, consul
   const errorRegion = useRef(null);
   useEffect(() => { if (error) errorRegion.current?.focus(); }, [error]);
   const changeRows = value => { setDirty(true); setRows(value); };
-  return <form className="opd-consultation-form" onChange={() => setDirty(true)} onSubmit={async event => {
+  const action = <div className="opd-save-controls"><span className="opd-save-status" role="status">{busy ? 'Saving…' : record ? dirty ? 'Unsaved changes' : 'Editing saved OPD' : 'Not saved'}</span><Button permission={record || canFinish ? 'opd:complete' : 'opd:create'} type="submit" form={formId} value={canFinish ? 'Finished' : 'For Consultation'} title={consultation ? 'Save this consultation and prescription' : 'Save this OPD and prescription'} busy={busy} disabled={actionsDisabled}><Save size={16} aria-hidden="true" />Save</Button></div>;
+  return <form id={formId} className="opd-consultation-form" onChange={() => setDirty(true)} onSubmit={async event => {
     event.preventDefault(); if (busy || prescriptionBusy || !event.currentTarget.reportValidity()) return;
     const submitter = event.nativeEvent.submitter; const status = record ? 'Finished' : submitter?.value || (canFinish ? 'Finished' : 'For Consultation');
     if (status === 'Finished' && (!canFinish || ((usesSignedInDoctor || usesAdministratorDoctor) && !doctorReady))) { setError(usesAdministratorDoctor ? 'Select an available treating doctor to finish this consultation.' : 'The treating Doctor profile must be ready before saving this consultation.'); return; }
@@ -71,7 +74,7 @@ function EncounterForm({ api, session, worker, newWorker = false, record, consul
     setBusy(true); onBusyChange?.(true); setError('');
     try { const saved = record ? await api.patch(`/opd/${record.id}`, request) : await api.post('/opd', request); const dispenseRequests = status === 'Finished' ? rows.flatMap((row, index) => row.dispense_on_save && row.medicine_id && saved.prescriptions?.[index]?.id && saved.prescriptions[index].medicine_id === row.medicine_id ? [{ prescription_id: saved.prescriptions[index].id, medicine_id: row.medicine_id, units: Number(row.dispense_quantity) }] : []) : []; onSaved(saved, submitter?.value, dispenseRequests); }
     catch (e) { setError(e.message); } finally { setBusy(false); onBusyChange?.(false); }
-  }}><fieldset className="worker-fieldset" disabled={busy}><legend className="sr-only">OPD clinical record</legend>
+  }}>{saveTarget ? createPortal(action, saveTarget) : <header className="opd-local-save-bar"><strong>{worker?.name || 'New worker'}</strong>{action}</header>}<fieldset className="worker-fieldset" disabled={busy}><legend className="sr-only">OPD clinical record</legend>
     {newWorker && <FormLayout title="New worker details"><div className="opd-new-worker-fields"><WorkerFields api={api} worker={{}} includeClinical={false} /></div></FormLayout>}
     {usesAdministratorDoctor && <div className="opd-encounter-toolbar"><AdministratorTreatingDoctor api={api} selectedId={treatingDoctorId} onSelected={setTreatingDoctorId} onReady={setDoctorReady} disabled={busy} /></div>}
     {!usesAdministratorDoctor && (usesSignedInDoctor || record?.treating_doctor?.name) && <div className="opd-encounter-toolbar">{usesSignedInDoctor ? <SignedInDoctor api={api} onReady={setDoctorReady} /> : <div className="opd-doctor-identity"><Stethoscope size={18} aria-hidden="true" /><div><small>Treating Doctor · saved with this visit</small><strong>{record.treating_doctor.name}</strong></div></div>}</div>}
@@ -82,16 +85,17 @@ function EncounterForm({ api, session, worker, newWorker = false, record, consul
     <OPDObservations key={record?.worker_id || worker?.id || 'new'} api={api} workerId={!newWorker ? record?.worker_id || worker?.id : undefined} record={record} clinical={clinical} disabled={busy} onChanged={() => setDirty(true)} /></div>
     <div className="opd-treatment-overview"><section className="compact-opd-prescription" aria-label="Prescription editor">{canAccess(session, 'opd:prescribe') ? <PrescriptionEditor api={api} rows={rows} onChange={changeRows} disabled={busy} onBusyChange={setPrescriptionBusy} canDispense={canAccess(session, 'dispense:fill') && canAccess(session, 'stock:read')} suppliedById={Object.fromEntries((record?.dispensing?.rows || []).map(row => [row.id, row.supplied_units]))} /> : <p className="section-note">Prescribing is completed by an authorised clinician. You can save the visit for consultation.</p>}</section>
     <section className="opd-advice" aria-label="Advice, investigations and referral"><h3 className="opd-advice-heading"><FileText size={18} aria-hidden="true" />Advice, investigations &amp; referral</h3><div className="opd-advice-grid">{[['investigations_recommended', 'Investigations recommended'], ['further_advice', 'Further advice'], ['referral_advice', 'Referral advice']].map(([name,label]) => <TemplateNoteField key={name} template={`opd.${name}`} onDraftChange={() => setDirty(true)} label={label} name={name} multiline rows={2} maxLength={5000} defaultValue={clinical[name] || ''} />)}</div></section></div>
-  </fieldset><div ref={errorRegion} tabIndex={-1}><Notice>{error}</Notice></div><footer className="opd-action-bar" aria-label="Consultation actions"><span className="opd-draft-state" role="status">{busy ? 'Saving…' : record ? dirty ? 'Unsaved changes' : 'Editing saved OPD' : 'Not saved'}<small>{consultation ? 'Finish saves this consultation and prescription.' : 'Saved OPDs retain their prescription and report.'}</small></span><div className="ohc-action-group">{!record && usesAdministratorDoctor && <Button permission="opd:create" variant="secondary" type="submit" value="For Consultation" busy={busy} disabled={busy || prescriptionBusy}><Send size={16} aria-hidden="true" />Save for Doctor consultation</Button>}{consultation ? canFinish && <Button permission="opd:complete" type="submit" value="Finished" busy={busy} disabled={actionsDisabled}><ListChecks size={16} aria-hidden="true" />Finish Consultation</Button> : canFinish ? <Button permission="opd:complete" type="submit" value="Finished" busy={busy} disabled={actionsDisabled}><Save size={16} aria-hidden="true" />Save OPD</Button> : <Button permission="opd:create" type="submit" value="For Consultation" busy={busy} disabled={actionsDisabled}><Send size={16} aria-hidden="true" />Save for Doctor consultation</Button>}</div></footer></form>;
+  </fieldset><div ref={errorRegion} tabIndex={-1}><Notice>{error}</Notice></div></form>;
 
 }
 
 function ExistingWorkerEntry({ api, session, workerId, onChange, onSaved, busy, onBusyChange, active }) {
-  const worker = useRetainedResource(api, `/workers/${workerId}`); const [editing, setEditing] = useState(false);
+  const worker = useRetainedResource(api, `/workers/${workerId}`); const [editing, setEditing] = useState(false), [saveTarget, setSaveTarget] = useState(null);
   if (!worker.data) return worker.loading ? <Loading /> : <><Notice>{worker.error}</Notice><Button variant="secondary" onClick={onChange}>Change worker</Button></>;
-  return <><ClinicalWorkerContext active={active} worker={worker.data} actions={<ClinicalWorkerActions disabled={busy} onChange={onChange} onEdit={(session.permissions.includes('workers:manage') || session.permissions.includes('workers:update')) ? () => setEditing(true) : undefined} onReload={worker.reload} />} />
+  return <><ClinicalWorkerContext active={active} sticky worker={worker.data} actions={<><ClinicalWorkerActions disabled={busy} onChange={onChange} onEdit={(session.permissions.includes('workers:manage') || session.permissions.includes('workers:update')) ? () => setEditing(true) : undefined} onReload={worker.reload} /><span className="opd-save-slot" ref={setSaveTarget} /></>}>
     <Notice>{worker.error ? `Unable to refresh worker details: ${worker.error}. Reload before saving.` : ''}</Notice>
-    <div className="opd-case-layout"><div className="opd-case-editor"><EncounterForm api={api} session={session} worker={worker.data} onSaved={onSaved} onBusyChange={onBusyChange} /></div><aside className="opd-history-column"><ClinicalHistoryPanel api={api} workerId={workerId} kind="opd" organisation={session.organisation} compact /></aside></div>
+    <div className="opd-case-layout"><div className="opd-case-editor"><EncounterForm api={api} session={session} worker={worker.data} saveTarget={saveTarget} onSaved={onSaved} onBusyChange={onBusyChange} /></div><aside className="opd-history-column"><ClinicalHistoryPanel api={api} workerId={workerId} kind="opd" organisation={session.organisation} compact /></aside></div>
+    </ClinicalWorkerContext>
     {editing && <WorkerPanel api={api} target={{ id: workerId, mode: 'edit' }} onClose={() => setEditing(false)} onSaved={() => { setEditing(false); worker.reload(); }} />}
   </>;
 }
@@ -110,12 +114,12 @@ function OPDEntry({ api, session, onSaved, initialWorkerId }) {
 export function OPDRecord({ api, session, target, onClose, onSaved }) {
   const reportOpener = useRef(document.activeElement);
   const resource = useResource(api, `/opd/${target.id}`);
-  const [saved, setSaved] = useState(null), [fill, setFill] = useState(null), [busy, setBusy] = useState(false);
+  const [saved, setSaved] = useState(null), [fill, setFill] = useState(null), [busy, setBusy] = useState(false), [saveTarget, setSaveTarget] = useState(null);
   if (resource.loading || resource.error) return <RecordDialog title={target.edit ? 'Edit OPD' : 'OPD Report'} onClose={onClose}>{resource.loading ? <Loading /> : <><Notice>{resource.error}</Notice><Button variant="secondary" onClick={resource.reload}>Try again</Button></>}</RecordDialog>;
   if (fill) return <PrescriptionQuickFill api={api} record={fill.record} requestedQuantities={fill.requests} onSaved={()=>{}} onClose={()=>{setFill(null);setSaved(fill.record);}} />;
   if (saved) return <OPDReportDialog api={api} record={saved} organisation={session.organisation} returnFocusRef={reportOpener} onClose={() => { onSaved(); }} />;
   if (!target.edit) return <OPDReportDialog api={api} record={resource.data} organisation={session.organisation} returnFocusRef={reportOpener} onClose={onClose} />;
-  return <RecordDialog title={target.consultation ? 'Doctor Consultation' : 'Edit OPD'} description={`OPD ${resource.data.number} · ${resource.data.treating_doctor?.name || 'Awaiting Doctor'}`} className="opd-editor-dialog" busy={busy} onClose={onClose}><ClinicalWorkerContext worker={resource.data.worker} /><p className="opd-record-source">Recorded by {resource.data.handler.name} · {resource.data.handler.role}{resource.data.created_at ? ` · ${dateTime(resource.data.created_at)}` : ''}</p><div className="opd-case-layout"><div className="opd-case-editor"><EncounterForm api={api} session={session} worker={resource.data.worker} record={resource.data} consultation={target.consultation} onSaved={(record,_action,requests)=>requests?.length?setFill({record,requests}):setSaved(record)} onBusyChange={setBusy} /></div><aside className="opd-history-column"><ClinicalHistoryPanel api={api} workerId={resource.data.worker_id} kind="opd" organisation={session.organisation} compact excludeRecordId={resource.data.id} /></aside></div></RecordDialog>;
+  return <RecordDialog title={target.consultation ? 'Doctor Consultation' : 'Edit OPD'} description={`OPD ${resource.data.number} · ${resource.data.treating_doctor?.name || 'Awaiting Doctor'}`} className="opd-editor-dialog" busy={busy} onClose={onClose}><ClinicalWorkerContext sticky worker={resource.data.worker} actions={<span className="opd-save-slot" ref={setSaveTarget} />}><p className="opd-record-source">Recorded by {resource.data.handler.name} · {resource.data.handler.role}{resource.data.created_at ? ` · ${dateTime(resource.data.created_at)}` : ''}</p><div className="opd-case-layout"><div className="opd-case-editor"><EncounterForm api={api} session={session} worker={resource.data.worker} record={resource.data} saveTarget={saveTarget} consultation={target.consultation} onSaved={(record,_action,requests)=>requests?.length?setFill({record,requests}):setSaved(record)} onBusyChange={setBusy} /></div><aside className="opd-history-column"><ClinicalHistoryPanel api={api} workerId={resource.data.worker_id} kind="opd" organisation={session.organisation} compact excludeRecordId={resource.data.id} /></aside></div></ClinicalWorkerContext></RecordDialog>;
 }
 
 function OPDList({ api, session, consultation = false, revision, onSaved }) {
