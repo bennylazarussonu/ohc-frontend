@@ -16,11 +16,16 @@ import { FCACCReportDialog } from './fcacc-report.jsx';
 import { VisionDialog } from './renewals.jsx';
 import { dateOnly, WorkerFields, workerPayload } from './worker-fields.jsx';
 import { WorkerPanel } from './workers.jsx';
+import { randomNormalRenewalFindings } from './clinical-prefill.js';
 
-function FCACCFields({ record, prefill, visionActions }) {
+function today() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function FCACCFields({ record, prefill, visionActions, defaultsEnabled = false, assessorName = '' }) {
   const findings = record?.findings || prefill || {};
   return <>
-    <div className="fcacc-assessment-layout"><section className="fcacc-assessment-block"><h3><ClipboardCheck size={17} aria-hidden="true" />Certificate &amp; examination</h3><div className="fcacc-certificate-fields"><Field label="Competency Assessment By" name="competency_assessment_by" required maxLength={200} defaultValue={record?.competency_assessment_by || ''} /><Field label="Date of Issuance" name="date_of_issuance" type="date" required defaultValue={record?.date_of_issuance || ''} hint="Issuance date of the competency certificate." />
+    <div className="fcacc-assessment-layout"><section className="fcacc-assessment-block"><h3><ClipboardCheck size={17} aria-hidden="true" />Certificate &amp; examination</h3><div className="fcacc-certificate-fields"><Field label="Competency Assessment By" name="competency_assessment_by" required maxLength={200} defaultValue={record?.competency_assessment_by || (defaultsEnabled ? assessorName : '')} /><Field label="Date of Issuance" name="date_of_issuance" type="date" required defaultValue={record?.date_of_issuance || (defaultsEnabled ? today() : '')} hint="Issuance date of the competency certificate." />
       <ExaminationWording label="General Examination" name="general_examination" defaultValue={findings.general_examination || ''} />
       <TemplateNoteField template="fcacc.clearance" label="Certificate / clearance statement" name="clearance_statement" multiline rows={3} maxLength={5000} defaultValue={record?.clearance_statement || ''} hint="Included in the saved certificate." />
     </div></section><section className="fcacc-assessment-block"><h3><Activity size={17} aria-hidden="true" />Current observations</h3><div className="fcacc-measurement-fields">
@@ -39,8 +44,15 @@ function fcaccPayload(form, vision) {
   };
 }
 
-function FCACCForm({ api, session, worker, prefill, newWorker = false, disabled = false, onSaved }) {
+function FCACCForm({ api, session, worker, prefill, autoFill = false, newWorker = false, disabled = false, onSaved }) {
   const [requestKey] = useState(() => crypto.randomUUID());
+  const [draftPrefill] = useState(() => {
+    if (prefill || !autoFill || newWorker) return prefill;
+    const findings = randomNormalRenewalFindings(worker || {});
+    // Examination wording is resolved through the tenant wording provider.
+    // Keep the generated measurements, but let that component supply the text.
+    return { ...findings, general_examination: '' };
+  });
   const [vision, setVision] = useState(() => prefill?.vision || null);
   const [visionOpen, setVisionOpen] = useState(false);
   const [preview, setPreview] = useState(null);
@@ -60,7 +72,7 @@ function FCACCForm({ api, session, worker, prefill, newWorker = false, disabled 
       catch (e) { setError(e.message); } finally { setBusy(false); }
     }}><fieldset className="worker-fieldset" disabled={disabled || busy}><legend className="sr-only">FCACC assessment</legend>
       {newWorker && <><h3>New worker details</h3><WorkerFields api={api} worker={{}} includeClinical={false} /></>}
-      <FCACCFields prefill={prefill} visionActions={<div className="worker-actions fcacc-actions"><Button variant="secondary" onClick={() => setVisionOpen(true)}>Vision Examination: {vision ? 'Done' : 'Not Done'}</Button>{vision && <Button variant="secondary" onClick={() => setVision(null)}>Clear vision findings</Button>}</div>} />
+      <FCACCFields prefill={draftPrefill} defaultsEnabled={!!prefill || autoFill} assessorName={session.user?.name || ''} visionActions={<div className="worker-actions fcacc-actions"><Button variant="secondary" onClick={() => setVisionOpen(true)}>Vision Examination: {vision ? 'Done' : 'Not Done'}</Button>{vision && <Button variant="secondary" onClick={() => setVision(null)}>Clear vision findings</Button>}</div>} />
       {generated && <label className="clinical-review-check"><input type="checkbox" checked={reviewed} onChange={event => setReviewed(event.target.checked)} /> I confirm that I have reviewed and, where necessary, amended the recorded findings.</label>}
     </fieldset><Notice>{error}</Notice><div className="clinical-form-footer"><span>Review the certificate before confirming. Nothing is saved at preview.</span><Button permission="fcacc:create" type="submit" disabled={busy || disabled} busy={busy}><FileText size={16} aria-hidden="true" />Preview certificate</Button></div></form>
     {visionOpen && <VisionDialog vision={vision} onClose={() => setVisionOpen(false)} onSaved={value => { setVision(value); setVisionOpen(false); }} />}
@@ -81,7 +93,7 @@ function SelectedWorker({ api, session, workerId, onChange, onSaved }) {
     <ClinicalWorkerContext worker={resource.data} actions={<ClinicalWorkerActions onChange={onChange} onReload={resource.reload} reloading={resource.loading} onEdit={canAccess(session, 'workers:update') || session.permissions.includes('workers:manage') ? () => setEditing(true) : undefined} />} />
     <p className="section-note">FCACC does not change worker ID validity.</p><Notice>{resource.error ? `Unable to refresh worker details: ${resource.error}. Your findings are kept. Refresh worker details before confirming.` : ''}</Notice>
     {resource.data.duplicate_aadhaar && <Notice>Duplicate Aadhaar. Verify worker identity before recording this clearance.</Notice>}
-    {prefillResource.loading ? <Loading /> : <FCACCForm key={prefillResource.key} api={api} session={session} worker={resource.data} prefill={prefillResource.data?.prefill || null} disabled={resource.loading || !!resource.error || !!prefillResource.error} onSaved={onSaved} />}
+    {prefillResource.loading ? <Loading /> : <FCACCForm key={prefillResource.key} api={api} session={session} worker={resource.data} prefill={prefillResource.data?.prefill || null} autoFill={Object.hasOwn(prefillResource.data || {}, 'prefill')} disabled={resource.loading || !!resource.error || !!prefillResource.error} onSaved={onSaved} />}
     {editing && <WorkerPanel api={api} target={{ id: workerId, mode: 'edit' }} onClose={() => setEditing(false)} onSaved={() => { setEditing(false); resource.reload(); }} />}
   </>;
 }
