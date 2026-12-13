@@ -37,3 +37,4 @@
 @media(max-width:760px) { .capture-vision-fields .clinical-reference .form-grid { grid-template-columns:minmax(0,1fr); } }
 
 @media(max-width:760px) { .clinical-module-workspace .capture-vision-fields .clinical-reference .form-grid { grid-template-columns:minmax(0,1fr); } }
+.capture-vision-heading{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-bottom:12px}.capture-vision-heading h3{margin:0;font-size:15px}.capture-vision-heading .section-note{margin:0}.capture-replace ul{padding-left:20px;font-size:13px;overflow-wrap:anywhere}@media(max-width:760px){.capture-vision-heading .button,.capture-shortcuts .button{min-height:44px}}

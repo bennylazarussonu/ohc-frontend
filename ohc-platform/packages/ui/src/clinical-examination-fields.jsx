@@ -1,5 +1,5 @@
 import { useDraftWording } from './wording-context.jsx';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Check } from 'lucide-react';
 import { Button, Field } from './components.jsx';
 import { FieldWording } from './field-wording.jsx';
@@ -29,15 +29,20 @@ export function VisionFields({ vision = {}, wordingContext, wordingOutcome = 'fi
   const text = useDraftWording();
   const [values, setValues] = useState(() => Object.fromEntries(visionFields.map(([key]) => [key, vision[key] || ''])));
   const [replacement, setReplacement] = useState(null);
-  const correctedShortcut = () => setValues(old => ({ ...old, ...Object.fromEntries(['far_right_w', 'far_left_w', 'near_right_w', 'near_left_w'].filter(key => !old[key].trim()).map(key => [key, key.startsWith('far') ? '6/6' : 'N6'])) }));
+  const replacementRef = useRef(null);
+  useEffect(() => { if (replacement) replacementRef.current?.scrollIntoView?.({ block: 'nearest' }); }, [replacement]);
+  const applyUpdates = updates => {
+    if (Object.entries(updates).some(([key, value]) => values[key].trim() && values[key].trim() !== value)) { setReplacement(updates); return; }
+    setValues(old => ({ ...old, ...updates })); setReplacement(null);
+  };
+  const normalShortcut = suffix => applyUpdates({ [`far_right_${suffix}`]: '6/6', [`far_left_${suffix}`]: '6/6', [`near_right_${suffix}`]: 'N6', [`near_left_${suffix}`]: 'N6', ...(suffix === 'wo' ? { color_perception: 'Normal' } : {}) });
   const visionNote = suffix => {
     const keys = [`far_right_${suffix}`, `far_left_${suffix}`, `near_right_${suffix}`, `near_left_${suffix}`];
     return keys.every(key => values[key].trim()) ? text('vision.note', { distance_right: values[keys[0]].trim(), distance_left: values[keys[1]].trim(), near_right: values[keys[2]].trim(), near_left: values[keys[3]].trim() }) : '';
   };
 
   const apply = (keys, value) => {
-    if (keys.some(key => values[key].trim() && values[key].trim() !== value)) { setReplacement({ keys, value }); return; }
-    setValues(old => ({ ...old, ...Object.fromEntries(keys.map(key => [key, value])) }));
+    applyUpdates(Object.fromEntries(keys.map(key => [key, value])));
   };
   const input = key => {
     const label = visionFields.find(([name]) => name === key)[1];
@@ -47,14 +52,14 @@ export function VisionFields({ vision = {}, wordingContext, wordingOutcome = 'fi
   const pair = (title, right, left, action) => <div className="capture-vision-row"><strong>{title}</strong>{input(right)}{input(left)}{action && <div className="capture-vision-row-actions">{action}</div>}</div>;
   const heading = <div className="capture-vision-columns" aria-hidden="true"><span>Test</span><span>Right eye</span><span>Left eye</span><span>Tested result</span></div>;
   return <div className="capture-vision-fields">
-    {replacement && <div className="capture-replace" role="status"><p>A different result is already entered. Replace {replacement.keys.map(key => visionFields.find(([name]) => name === key)[1].toLowerCase()).join(' and ')} with {replacement.value}?</p><div className="worker-actions"><Button variant="secondary" onClick={() => setReplacement(null)}>Keep current results</Button><Button onClick={() => { setValues(old => ({ ...old, ...Object.fromEntries(replacement.keys.map(key => [key, replacement.value])) })); setReplacement(null); }}>Replace results</Button></div></div>}
-    <section className="capture-vision-matrix" aria-label="Vision without glasses"><h3>Without glasses</h3>{heading}
+    {replacement && <div ref={replacementRef} className="capture-replace" role="status"><p>A different result is already entered. Review these replacements before applying:</p><ul>{Object.entries(replacement).map(([key, value]) => <li key={key}>{visionFields.find(([name]) => name === key)[1]}: {values[key] || '—'} → {value}</li>)}</ul><div className="worker-actions"><Button variant="secondary" onClick={() => setReplacement(null)}>Keep current results</Button><Button onClick={() => { setValues(old => ({ ...old, ...replacement })); setReplacement(null); }}>Replace results</Button></div></div>}
+    <section className="capture-vision-matrix" aria-label="Vision without glasses"><div className="capture-vision-heading"><h3>Without glasses</h3><Button variant="secondary" aria-label="Tested without glasses: normal vision" onClick={() => normalShortcut('wo')}><Check size={14} aria-hidden="true" />Tested: normal</Button><span className="section-note">6/6 · N6 · Normal colour</span></div>{heading}
       {pair('Distance','far_right_wo','far_left_wo',<Button variant="secondary" aria-label="Tested: both eyes 6/6" onClick={() => apply(['far_right_wo','far_left_wo'],'6/6')}><Check size={14} aria-hidden="true" />Tested: 6/6</Button>)}
       {pair('Near','near_right_wo','near_left_wo',<Button variant="secondary" aria-label="Tested: both eyes N6" onClick={() => apply(['near_right_wo','near_left_wo'],'N6')}><Check size={14} aria-hidden="true" />Tested: N6</Button>)}
       <div className="capture-vision-row capture-vision-colour"><strong>Colour</strong>{input('color_perception')}<div className="capture-vision-row-actions"><Button variant="secondary" aria-label="Tested: normal colour perception" onClick={() => apply(['color_perception'],'Normal')}><Check size={14} aria-hidden="true" />Tested: normal</Button><Button variant="ghost" onClick={() => apply(['color_perception'],'Not tested')}>Not tested</Button></div></div>
       <p className="section-note">Distance: e.g. 6/6 or 6/9 · Near: e.g. N6 or N8. Use shortcuts only after testing.</p>
     </section>
-    <details className="clinical-reference" open={Object.entries(vision).some(([key,value]) => key.endsWith('_w') && value) || undefined}><summary>With glasses · if tested</summary><div className="capture-shortcuts"><Button variant="secondary" aria-label="Tested with glasses: both eyes 6/6 and N6" onClick={correctedShortcut}><Check size={14} aria-hidden="true" />Tested: 6/6 + N6</Button><span className="section-note">Fills empty fields only.</span></div><div className="capture-vision-matrix">{heading}{pair('Distance','far_right_w','far_left_w')}{pair('Near','near_right_w','near_left_w')}</div><p className="section-note">Enter all four corrected results or leave all four blank.</p></details>
+    <details className="clinical-reference" open={Object.entries(vision).some(([key,value]) => key.endsWith('_w') && value) || undefined}><summary>With glasses · if tested</summary><div className="capture-shortcuts"><Button variant="secondary" aria-label="Tested with glasses: normal vision" onClick={() => normalShortcut('w')}><Check size={14} aria-hidden="true" />Tested: normal</Button><span className="section-note">6/6 distance · N6 near · Both eyes</span></div><div className="capture-vision-matrix">{heading}{pair('Distance','far_right_w','far_left_w')}{pair('Near','near_right_w','near_left_w')}</div><p className="section-note">Enter all four corrected results or leave all four blank.</p></details>
     <details className="clinical-reference"><summary>Vision notes</summary><div className="form-grid">{input('without_glasses_diagnosis')}{input('with_glasses_diagnosis')}</div></details>
   </div>;
 }

@@ -19,7 +19,7 @@ import { RecordDialog } from './record-dialog.jsx';
 import { RenewalReportDialog } from './renewal-report.jsx';
 import { bloodLabel, dateOnly } from './worker-fields.jsx';
 import { WorkerPanel } from './workers.jsx';
-import { randomNormalRenewalFindings, randomVision } from './clinical-prefill.js';
+import { randomNormalRenewalFindings } from './clinical-prefill.js';
 import { ClinicalRowDetails } from './clinical-row-details.jsx';
 import { RenewalDoctorCertification } from './renewal-doctor-certification.jsx';
 
@@ -39,8 +39,9 @@ function RenewalExaminationForm({ api, session, history, disabled = false, onSav
   const formId = useId();
   const [requestKey] = useState(() => crypto.randomUUID());
   const [classroom] = useState(() => history?.classroom_prefill || null);
-  const [prefill] = useState(() => history?.classroom_prefill || { findings: randomNormalRenewalFindings(history?.worker, text('examination.general')), vision: randomVision() });
+  const [prefill] = useState(() => history?.classroom_prefill || { findings: randomNormalRenewalFindings(history?.worker, text('examination.general')), vision: null });
   const [vision, setVision] = useState(() => prefill.vision || null);
+  const [visionReviewed, setVisionReviewed] = useState(false);
   const [visionOpen, setVisionOpen] = useState(false);
   const [preview, setPreview] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -73,10 +74,10 @@ function RenewalExaminationForm({ api, session, history, disabled = false, onSav
     }}>{actionTarget ? createPortal(action, actionTarget) : <div className="renewal-local-actions">{action}</div>}<fieldset className="worker-fieldset" disabled={disabled || busy}><legend className="sr-only">ID renewal examination</legend>
       <details className="compact-renewal-history"><summary>Last renewal · {worker?.last_id_renewal_date ? dateOnly(worker.last_id_renewal_date) : 'Not recorded'}</summary><div className="form-grid"><Field label="Last Date of Renewal" name="previous_renewal_date" type="date" defaultValue={worker?.last_id_renewal_date || ''} disabled={!!worker?.last_id_renewal_date} hint={worker?.last_id_renewal_date ? 'Taken from recorded history.' : 'Only needed if no previous renewal is recorded. Leave blank if unknown.'} /></div></details>
       {!prefill && <ClinicalMeasurements key={worker?.id} api={api} workerId={worker?.id} target="renewal" disabled={disabled || busy} />}
-      <RenewalFields findings={prefill.findings || { blood: worker?.blood || null }} onAssessmentChange={setAssessment} onDraftChange={() => setCertificationRevision(value => value + 1)} visionActions={<div className="worker-actions fcacc-actions"><Button variant="secondary" onClick={() => setVisionOpen(true)}>Vision: {vision ? 'Done' : 'Not Done'}</Button>{vision && <Button variant="secondary" onClick={() => setVision(null)}>Clear vision findings</Button>}</div>} />
+      <RenewalFields vision={vision} visionReviewed={visionReviewed} findings={prefill.findings || { blood: worker?.blood || null }} onAssessmentChange={setAssessment} onDraftChange={() => setCertificationRevision(value => value + 1)} visionActions={<div className="worker-actions fcacc-actions"><Button variant="secondary" onClick={() => setVisionOpen(true)}>{vision ? 'Review vision' : 'Enter vision'}</Button>{vision && <Button variant="secondary" onClick={() => { setVision(null); }}>Clear vision findings</Button>}</div>} />
       {isDoctor && <RenewalDoctorCertification key={`${worker.id}:${worker.version}:${history.today || ''}`} prefill={certification} revision={certificationRevision} disabled={disabled || busy || assessment==='Unfit'} onReload={onReloadDoctor} />}
     </fieldset><Notice>{error}</Notice><p className="renewal-review-note">Review the report before confirming. Nothing is saved until you confirm.</p></form>
-    {visionOpen && <VisionDialog wordingContext="renewal" vision={vision} onClose={() => setVisionOpen(false)} onSaved={value => { setVision(value); setVisionOpen(false); setCertificationRevision(previous=>previous+1); }} />}
+    {visionOpen && <VisionDialog wordingContext="renewal" vision={vision} onClose={() => setVisionOpen(false)} onSaved={value => { setVision(value); setVisionReviewed(true); setVisionOpen(false); setCertificationRevision(previous=>previous+1); }} />}
     {preview && <RenewalReportDialog api={api} record={preview.report} organisation={session.organisation} preview busy={busy} error={error} onClose={() => { if (!busy) { setPreview(null); setError(''); } }} onConfirm={async () => {
       if (busy) return;
       setBusy(true); onBusyChange?.(true); setError('');
@@ -167,7 +168,7 @@ function EditRenewalForm({ api, record, onClose, onSaved }) {
       setBusy(true); setError('');
       try { await api.patch(`/id-renewals/${record.id}`, { version: record.version, worker_version: record.worker_current_version, findings }); onSaved(); }
       catch (e) { setError(e.message); } finally { setBusy(false); }
-    }}><fieldset className="worker-fieldset" disabled={busy}><legend className="sr-only">Corrected findings</legend><RenewalFields findings={record.findings} visionActions={<div className="worker-actions fcacc-actions"><Button variant="secondary" onClick={() => setVisionOpen(true)}>Vision: {vision ? 'Done' : 'Not Done'}</Button>{vision && <Button variant="secondary" onClick={() => setVision(null)}>Clear vision findings</Button>}</div>} /></fieldset><Notice>{error}</Notice><div className="worker-actions"><Button variant="secondary" disabled={busy} onClick={onClose}>Cancel</Button><Button permission="renewals:update" type="submit" disabled={busy} busy={busy}>Save Changes</Button></div></form>
+    }}><fieldset className="worker-fieldset" disabled={busy}><legend className="sr-only">Corrected findings</legend><RenewalFields vision={vision} findings={record.findings} visionActions={<div className="worker-actions fcacc-actions"><Button variant="secondary" onClick={() => setVisionOpen(true)}>{vision ? 'Review vision' : 'Enter vision'}</Button>{vision && <Button variant="secondary" onClick={() => { setVision(null); }}>Clear vision findings</Button>}</div>} /></fieldset><Notice>{error}</Notice><div className="worker-actions"><Button variant="secondary" disabled={busy} onClick={onClose}>Cancel</Button><Button permission="renewals:update" type="submit" disabled={busy} busy={busy}>Save Changes</Button></div></form>
     {visionOpen && <VisionDialog wordingContext="renewal" vision={vision} onClose={() => setVisionOpen(false)} onSaved={value => { setVision(value); setVisionOpen(false); }} />}
   </RecordDialog>;
 }
