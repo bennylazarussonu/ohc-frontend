@@ -1,9 +1,9 @@
 import { canAccess } from './access.js';
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Button, Field, Loading, Notice, StatusBadge } from './components.jsx';
-import { preemploymentVitals, visionFields } from './clinical-examination-fields.jsx';
+import { preemploymentVitals } from './clinical-examination-fields.jsx';
 import { PreemploymentFindings } from './preemployment-findings.jsx';
-import { ClinicalSteps } from './clinical-workflow.jsx';
+import { ReviewDetails, ReviewNavigation, ReviewSection, ReviewVitals, ReviewVision, ReviewWorker } from './clinical-review.jsx';
 import { RecordDialog } from './record-dialog.jsx';
 import { useResource } from './hooks.js';
 import { bloodLabel, dateOnly, WorkerFields, workerPayload } from './worker-fields.jsx';
@@ -42,17 +42,21 @@ export const medicalFields = [
 ];
 
 const vitalLabels = {...Object.fromEntries(preemploymentVitals.map(([name,label])=>[name,label])),bmi:'BMI (kg/m²)',body_surface_area:'Body surface area (m²)',chest_expansion:'Chest expansion (cm)'};
-const visionLabels = Object.fromEntries(visionFields.map(([name,label])=>[name,label]));
 const recordedEntries = values => Object.entries(values||{}).filter(([,value])=>value!==null && value!==undefined && (typeof value==='number'||typeof value==='boolean'||(typeof value==='string'&&value.trim())));
 
 function Findings({ record, onEditStation }) {
   const age = record.candidate.age ?? ageFromDateOfBirth(record.candidate.dob,record.date_of_examination);
   return <>
-    <dl className="medical-report-meta"><div><dt>Examination date</dt><dd>{dateOnly(record.date_of_examination)}</dd></div><div><dt>Status</dt><dd><StatusBadge tone={record.status==='Declared Fit'?'success':record.status==='Declared Unfit'?'warning':'info'}>{record.status}</StatusBadge></dd></div><div><dt>Age at registration</dt><dd>{age!=='' && age!==null && age!==undefined ? `${age} years` : 'Not recorded'}</dd></div><div><dt>Blood group</dt><dd>{bloodLabel(record.blood)}</dd></div></dl>
-    <section className="medical-report-measurements" aria-label="Measured findings">{[['Vitals',record.vitals_status,record.vitals,vitalLabels],['Vision',record.vision_status,record.vision,visionLabels]].map(([title,status,values,labels])=>{
-      const entries=recordedEntries(values);
-      return <details key={title} open={entries.length>0}><summary><strong>{title}</strong><StatusBadge tone={status==='Done'?'success':'warning'}>{status}</StatusBadge>{onEditStation && <Button variant="ghost" className="medical-report-edit-station" onClick={event => { event.preventDefault(); onEditStation(title.toLowerCase()); }}>{entries.length ? 'Edit' : 'Enter'}</Button>}</summary>{entries.length ? <dl className="medical-report-readings">{entries.map(([key,value])=><div key={key} className={String(value).length>40?'medical-report-reading-note':''}><dt>{labels[key]||key.replaceAll('_',' ')}</dt><dd>{typeof value==='boolean'?(value?'Yes':'No'):value}</dd></div>)}</dl> : <p className="section-note">No readings recorded</p>}</details>;
-    })}</section>
+    <ReviewSection id="worker" title="Candidate details"><ReviewWorker worker={record.candidate} /><ReviewDetails rows={[
+      ['Examination date', dateOnly(record.date_of_examination)], ['Status', <StatusBadge key="status" tone={record.status==='Declared Fit'?'success':record.status==='Declared Unfit'?'warning':'info'}>{record.status}</StatusBadge>],
+      ['Age at registration', age!=='' && age!==null && age!==undefined ? `${age} years` : '—'], ['Blood group', bloodLabel(record.blood)],
+      ['Employee ID', record.candidate.employee_id], ['Father’s Name', record.candidate.fathers_name], ['Date of birth', record.candidate.dob ? dateOnly(record.candidate.dob) : ''],
+      ['Aadhaar', record.candidate.aadhar_no], ['Residence', record.candidate.residence],
+    ]} /></ReviewSection>
+    <ReviewSection id="observations" title="Measured observations" action={<><StatusBadge tone={record.vitals_status==='Done'?'success':'warning'}>{record.vitals_status}</StatusBadge>{onEditStation && <Button variant="ghost" onClick={() => onEditStation('vitals')}>{record.vitals ? 'Edit vitals' : 'Enter vitals'}</Button>}</>}>
+      {recordedEntries(record.vitals).length ? <ReviewVitals rows={recordedEntries(record.vitals).map(([key, value]) => [vitalLabels[key] || key.replaceAll('_', ' '), typeof value === 'boolean' ? (value ? 'Yes' : 'No') : value])} /> : <p className="section-note">No readings recorded</p>}
+    </ReviewSection>
+    <ReviewSection id="vision" title="Vision Examination" action={<><StatusBadge tone={record.vision_status==='Done'?'success':'warning'}>{record.vision_status}</StatusBadge>{onEditStation && <Button variant="ghost" onClick={() => onEditStation('vision')}>{record.vision ? 'Edit vision' : 'Enter vision'}</Button>}</>}><ReviewVision vision={record.vision} /></ReviewSection>
   </>;
 }
 
@@ -65,12 +69,14 @@ export function MedicalReportDialog({ api, target, session, onClose, onSaved, on
   const [fitness, setFitness] = useState('');
   const [examinerId, setExaminerId] = useState(null);
   const [printing, setPrinting] = useState(false);
+  const body = useRef(null);
   const [reviewed, setReviewed] = useState(false);
   const record = resource.data;
   const canReview = canAccess(session, 'preemployment:finalize', ['ADMIN', 'DOCTOR'].includes(session.user.role)) && record?.status === 'On-Going' && record?.vitals_status === 'Done' && record?.vision_status === 'Done';
   const examinerOptions = (doctors.data?.items || []).filter(doctor => session.user.role !== 'DOCTOR' || doctor.user_id === session.user.id);
   if (printing) return <Suspense fallback={<Loading />}><PrintableReport api={api} record={record} organisation={session.organisation} medicalFields={medicalFields} onClose={() => setPrinting(false)} /></Suspense>;
-  return <RecordDialog className="clinical-module-workspace clinical-exam-dialog compact-medical-report" title="Medical report" busy={busy} onClose={onClose}>
+  return <RecordDialog className="clinical-module-workspace clinical-exam-dialog compact-medical-report fcacc-review-dialog clinical-review-medical" title="Medical report" description={record ? `Pre-employment · Examination ${record.number} · ${record.status}` : 'Pre-employment examination'} busy={busy} onClose={onClose}>
+    {record && <ReviewNavigation bodyRef={body} disabled={busy} items={[[ 'worker', 'Candidate' ], ['observations', 'Observations'], ['vision', 'Vision'], ['examination', 'Assessment']]} />}
     {resource.loading ? <Loading /> : resource.error ? <Notice>{resource.error}</Notice> : record && <>
       <form className="medical-report-form" onChangeCapture={event => { if (event.target.closest('[data-clinical-wording-draft]')) return; setError(''); if (event.target.name !== 'findings_reviewed') setReviewed(false); }} onInvalid={event => { const disclosure = event.target.closest('details'); if (disclosure) disclosure.open = true; }} onSubmit={async event => {
         event.preventDefault(); if (busy || !canReview) return;
@@ -85,10 +91,11 @@ export function MedicalReportDialog({ api, target, session, onClose, onSaved, on
         setBusy(true); setError('');
         try { await api.post(`/preemployment/${record.id}/finalize`, { version: record.version, candidate: { ...candidate, ...(!candidate.dob && record.candidate.age ? { age: record.candidate.age } : {}) }, findings, examiner_id: data.get('examiner_id'), fitness }); onSaved(`Examination declared ${fitness}.`); }
         catch (e) { setError(e.message); } finally { setBusy(false); }
-      }}><div className="medical-report-body">{header.loading ? <p role="status">Loading organisation letterhead…</p> : header.value?.image_data_url && <ReportLetterhead letterhead={header.value} organisation={session.organisation} />}{header.error && <><Notice>{header.error}</Notice><Button variant="secondary" onClick={header.reload}>Reload letterhead</Button></>}<p className="medical-report-worker"><strong>{record.candidate.name}</strong><span>Examination {record.number}</span></p><Findings record={record} onEditStation={onEditStation} /><fieldset className="worker-fieldset" disabled={busy || !canReview}><legend className="sr-only">Candidate and examination findings</legend><details className="clinical-reference medical-report-identity"><summary>Candidate identity & contact details</summary><WorkerFields api={api} worker={record.candidate} excludeWorkerId={record.source_worker_id || record.worker_id} candidate candidateRegistration compact captureDisabled={busy || !canReview} /></details>
+      }}><div className="medical-report-body" ref={body}>{header.loading ? <p role="status">Loading organisation letterhead…</p> : header.value?.image_data_url && <ReportLetterhead letterhead={header.value} organisation={session.organisation} />}{header.error && <><Notice>{header.error}</Notice><Button variant="secondary" onClick={header.reload}>Reload letterhead</Button></>}<Findings record={record} onEditStation={onEditStation} /><fieldset className="worker-fieldset" disabled={busy || !canReview}><legend className="sr-only">Candidate and examination findings</legend><details className="clinical-reference medical-report-identity"><summary>Candidate identity & contact details</summary><WorkerFields api={api} worker={record.candidate} excludeWorkerId={record.source_worker_id || record.worker_id} candidate candidateRegistration compact captureDisabled={busy || !canReview} /></details>
+        <ReviewSection id="examination" title="Medical assessment" icon="examination">
         {canReview || record.findings ? <PreemploymentFindings key={record.id} fields={medicalFields} examinationDate={record.date_of_examination} findings={record.findings || {}} fitness={fitness} editable={canReview} prefillNormal={!record.findings} onDraftChange={() => setReviewed(false)} onReset={() => { setFitness(''); setReviewed(false); }} /> : <p className="medical-report-pending">{record.vitals_status==='Done' && record.vision_status==='Done' ? 'Doctor assessment not yet recorded.' : 'Complete Vitals and Vision before Doctor review.'}</p>}
         {canReview && <div className="form-grid"><Field label="Medical examiner" name="examiner_id" required value={examinerId ?? (examinerOptions.length === 1 ? examinerOptions[0].id : '')} onChange={event => setExaminerId(event.target.value)}><option value="">Select examiner</option>{examinerOptions.map(doctor => <option key={doctor.id} value={doctor.id}>{doctor.name} · {doctor.regn_no}</option>)}</Field><Field label="Fitness declaration" value={fitness} onChange={e => setFitness(e.target.value)} required><option value="">Select Fit or Unfit</option><option>Fit</option><option>Unfit</option></Field></div>}
-      </fieldset>
+        </ReviewSection></fieldset>
       {record.examiner && <p>Certified by {record.examiner.name} · {record.examiner.qualification} · {record.examiner.regn_no}</p>}
       </div><div className="medical-report-footer">
       {canReview && <label className="clinical-review-check"><input name="findings_reviewed" type="checkbox" required checked={reviewed} disabled={busy} onChange={event => setReviewed(event.target.checked)} />I confirm that I have reviewed and, where necessary, amended all examination findings.</label>}

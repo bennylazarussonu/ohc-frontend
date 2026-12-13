@@ -1,7 +1,8 @@
 import { documentWording } from './wording-library.js';
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useRef, useState } from 'react';
 import { Button, Loading, Notice } from './components.jsx';
-import { ClinicalSteps } from './clinical-workflow.jsx';
+import { ReviewNavigation } from './clinical-review.jsx';
+import { RenewalReview } from './renewal-review.jsx';
 import { RecordDialog } from './record-dialog.jsx';
 import { bloodLabel, dateOnly } from './worker-fields.jsx';
 import { renewalMeasurements, visionFields } from './clinical-examination-fields.jsx';
@@ -32,18 +33,20 @@ export function RenewalReportContent({ record, organisation, preview = false, le
 
 function RenewalReportActions({ preview, busy, onClose, onPrint, onConfirm }) {
   const [reviewed, setReviewed] = useState(false);
-  return <>
+  return <div className="clinical-review-footer">
     {preview && <label className="capture-confirm"><input type="checkbox" checked={reviewed} disabled={busy} onChange={event => setReviewed(event.target.checked)} /><span>I have checked these readings against the examination and corrected any differences.</span></label>}
     <div className="worker-actions"><Button variant="secondary" disabled={busy} onClick={onClose}>{preview ? 'Back to form' : 'Close'}</Button><Button variant="secondary" disabled={busy} onClick={onPrint}>{preview ? 'Print Preview' : 'Print Report'}</Button>{preview && <Button busy={busy} disabled={busy || !reviewed} onClick={() => { if (reviewed && !busy) onConfirm?.(); }}>Confirm &amp; Save</Button>}</div>
-  </>;
+  </div>;
 }
 
 export function RenewalReportDialog({ api, record, organisation, preview = false, onConfirm, onClose, busy = false, error = '' }) {
   const [printing, setPrinting] = useState(false);
+  const body = useRef(null);
   const header = useLetterhead(api, organisation.id || organisation.slug || organisation.name);
-  const content = header.loading ? <p role="status">Loading organisation letterhead…</p> : <RenewalReportContent record={record} organisation={organisation} preview={preview} letterhead={header.value} />;
-  if (printing) return <Suspense fallback={<Loading />}><ClinicalPrintDialog api={api} organisation={organisation} title="Print ID Renewal" styles={clinicalDocumentPrintStyle} onClose={() => setPrinting(false)}>{letterhead => <RenewalPrintContent record={record} organisation={organisation} preview={preview} letterhead={letterhead} />}</ClinicalPrintDialog></Suspense>;
-  return <RecordDialog className="clinical-compact clinical-exam-dialog clinical-density-workspace" title={preview ? 'ID Renewal Preview' : 'ID Renewal Report'} busy={busy} onClose={onClose}>
-    <ClinicalSteps steps={['Eligibility', 'Examination', 'Review', 'Confirmation']} current={preview ? 2 : 3} />{!preview && <p className="clinical-saved-outcome" role="status">Renewal {record.number} saved · Valid through {dateOnly(record.valid_until)}</p>}{header.error && <><Notice>{header.error}</Notice><Button variant="secondary" onClick={header.reload}>Reload letterhead</Button></>}{content}<Notice>{error}</Notice><RenewalReportActions key={JSON.stringify({ record, preview })} preview={preview} busy={busy} onClose={onClose} onPrint={() => setPrinting(true)} onConfirm={onConfirm} />
+  const content = header.loading ? <p role="status">Loading organisation letterhead…</p> : <RenewalReview record={record} organisation={organisation} preview={preview} letterhead={header.value} />;
+  if (printing) return <Suspense fallback={<Loading />}><ClinicalPrintDialog api={api} organisation={organisation} title="Print ID Renewal" className="fcacc-review-dialog clinical-review-print" styles={clinicalDocumentPrintStyle} onClose={() => setPrinting(false)}>{letterhead => <RenewalPrintContent record={record} organisation={organisation} preview={preview} letterhead={letterhead} />}</ClinicalPrintDialog></Suspense>;
+  return <RecordDialog className="fcacc-review-dialog" title={preview ? 'ID Renewal Preview' : 'ID Renewal Report'} description={preview ? 'Review the findings before confirming this renewal.' : `Renewal ${record.number} · ${dateOnly(record.date_of_renewal)}`} busy={busy} onClose={onClose} footer={<><Notice>{error}</Notice><RenewalReportActions key={JSON.stringify({ record, preview })} preview={preview} busy={busy} onClose={onClose} onPrint={() => setPrinting(true)} onConfirm={onConfirm} /></>}>
+    <ReviewNavigation bodyRef={body} disabled={busy} items={[[ 'worker', 'Worker' ], ['observations', 'Observations'], ['examination', 'Examination'], ['vision', 'Vision'], ...(record.certification ? [['certification', 'Certification', 'examination']] : [])]} />
+    <div className="fcacc-review-body" ref={body}>{header.error && <><Notice>{header.error}</Notice><Button variant="secondary" onClick={header.reload}>Reload letterhead</Button></>}{content}</div>
   </RecordDialog>;
 }

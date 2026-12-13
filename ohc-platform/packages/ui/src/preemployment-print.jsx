@@ -1,4 +1,6 @@
 import { documentWording } from './wording-library.js';
+import './fcacc-review.css';
+import './clinical-review.css';
 import { itroshPrintStyle } from './itrosh-print.js';
 import { useRef, useState } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -80,9 +82,7 @@ export function PrintableReport({ api, record, organisation, medicalFields, onCl
   const [error, setError] = useState('');
   const [ready, setReady] = useState('');
   const html = '<!doctype html><html><head><meta charset="utf-8"><title>Pre-employment report</title><style>' + printStyle + itroshPrintStyle + clinicalDocumentPrintStyle + '</style></head><body>' + renderToStaticMarkup(<CertificatePages record={record} organisation={organisation} medicalFields={medicalFields} letterhead={header.value} />) + '</body></html>';
-  return <RecordDialog title="Print medical report" onClose={onClose} busy={busy}>
-    <p>Detailed examination report, Form XXXIX certificate, malaria instructions and tracking sheet. Use the browser’s Save as PDF option to save a copy.</p>
-    <Notice>{error}</Notice><Notice>{header.error ? `${header.error} The organisation name will be used.` : ''}</Notice>{header.error && <Button variant="secondary" onClick={header.reload}>Reload letterhead</Button>}<div className="worker-actions"><Button variant="secondary" onClick={onClose} disabled={busy}>Back to report</Button><Button busy={busy} disabled={busy || ready !== html || header.loading} onClick={async () => {
+  const actions = <div className="worker-actions"><Button variant="secondary" onClick={onClose} disabled={busy}>Back to report</Button><Button busy={busy} disabled={busy || ready !== html || header.loading} onClick={async () => {
       if (busy) return;
       setBusy(true); setError('');
       try {
@@ -92,7 +92,10 @@ export function PrintableReport({ api, record, organisation, medicalFields, onCl
         win.focus(); win.print();
       } catch { setError('Unable to print. Reload the preview and try again.'); }
       finally { setBusy(false); }
-    }}>Print / Save as PDF</Button></div>
+    }}>Print / Save as PDF</Button></div>;
+  return <RecordDialog title="Print medical report" className="fcacc-review-dialog clinical-review-print" onClose={onClose} busy={busy} footer={actions}>
+    <div className="fcacc-review-body"><p>Detailed examination report, Form XXXIX certificate, malaria instructions and tracking sheet. Use the browser’s Save as PDF option to save a copy.</p>
+    <Notice>{error}</Notice><Notice>{header.error ? `${header.error} The organisation name will be used.` : ''}</Notice>{header.error && <Button variant="secondary" onClick={header.reload}>Reload letterhead</Button>}
     {header.loading ? <p role="status">Loading organisation letterhead…</p> : <iframe key={`${organisation.id || organisation.name}:${header.value?.version ?? 'none'}`} ref={frameRef} title="Printable medical report" className="certificate-preview" srcDoc={html} onLoad={() => setReady(html)} />}
-  </RecordDialog>;
+    </div></RecordDialog>;
 }
