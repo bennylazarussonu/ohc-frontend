@@ -1,6 +1,20 @@
 export const prescriptionRoutes = ['Oral', 'External Usage', 'Gargle', 'Inhalation', 'Injection', 'Injection/Infusion', 'Instillation', 'Local', 'Mouthwall', 'Nasal', 'Per Rectal', 'Per Vaginum', 'Rectal/Vaginal', 'Topical', 'Transdermal'];
 export const prescriptionFrequencies = [['OD', 'Once daily'], ['BID', 'Twice daily'], ['TID', '3 times daily'], ['stat', 'Once only'], ['PRN', 'As needed'], ['As directed', 'As directed']];
 export const prescriptionDoseUnits = ['tablet', 'capsule', 'unit', 'mL', 'mg', 'g', 'drop', 'puff', 'sachet', 'application'];
+const unitRouteDefaults = new Map([
+  ['tablet', 'Oral'], ['capsule', 'Oral'], ['sachet', 'Oral'],
+  ['puff', 'Inhalation'], ['application', 'Topical'],
+]);
+// Editable common defaults, never a substitute for a medicine-specific or reviewed route.
+export const suggestedRouteForUnit = unit => unitRouteDefaults.get(unit) || '';
+export function doseUnitChange(row, unit) {
+  const change = { dose_unit: unit, quantity: '', _structured: true };
+  if (!row.route_of_administration || row._route_source === 'unit') {
+    change.route_of_administration = suggestedRouteForUnit(unit);
+    change._route_source = change.route_of_administration ? 'unit' : '';
+  }
+  return change;
+}
 export function inferredDoseUnit(name) {
   if (/\b(tab(?:let)?s?)(?=[\s._-]|$)/i.test(name)) return 'tablet';
   if (/\b(cap(?:sule)?s?)(?=[\s._-]|$)/i.test(name)) return 'capsule';
