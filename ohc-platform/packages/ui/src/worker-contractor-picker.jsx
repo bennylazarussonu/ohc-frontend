@@ -88,7 +88,7 @@ export function ContractorTypeahead({ api: suppliedApi, value, defaultValue = ''
 
   return <div ref={root} className="field agency-picker"><label htmlFor={id}>{label}</label>
     <div className="agency-picker-control">
-      <input ref={input} id={id} name={name} type="text" role="combobox" aria-expanded={visible} aria-autocomplete="list" aria-controls={`${id}-list`} aria-activedescendant={visible && active >= 0 && active < choices.length ? `${id}-option-${active}` : undefined} value={currentValue} maxLength={maxLength} required={required} placeholder={allowCustom ? `Choose or enter a ${itemLabel}` : `All ${pluralLabel}`} autoComplete="off" disabled={disabled} onFocus={show} onClick={show} onChange={event => { change(event.target.value); setSearch(event.target.value); setActive(-1); setOpen(true); }} onKeyDown={event => {
+      <input ref={input} id={id} name={name} type="text" role="combobox" aria-expanded={visible} aria-autocomplete="list" aria-controls={`${id}-list`} aria-activedescendant={visible && active >= 0 && active < choices.length ? `${id}-option-${active}` : undefined} value={currentValue} maxLength={maxLength} required={required} placeholder={allowCustom ? `Choose or enter ${/^[aeiou]/i.test(itemLabel) ? 'an' : 'a'} ${itemLabel}` : `All ${pluralLabel}`} autoComplete="off" disabled={disabled} onFocus={show} onClick={show} onChange={event => { change(event.target.value); setSearch(event.target.value); setActive(-1); setOpen(true); }} onKeyDown={event => {
         if (event.key === 'Escape' && visible) { event.preventDefault(); event.stopPropagation(); setOpen(false); }
         else if (event.key === 'Tab') setOpen(false);
         else if (['ArrowDown', 'ArrowUp'].includes(event.key)) {

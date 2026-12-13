@@ -34,6 +34,7 @@ it('keeps saved identity and custom designation values when opening Edit', () =>
   render(<form><WorkerFields compact worker={{ aadhar_no: '012345678901', designation: 'CUSTOM SAVED ROLE' }} /></form>);
   expect(screen.getByLabelText('Aadhaar No')).toHaveValue('012345678901');
   expect(screen.getByRole('combobox', { name: 'Designation / occupation' })).toHaveValue('CUSTOM SAVED ROLE');
+  expect(screen.getByRole('combobox', { name: 'Agency name' })).toHaveAttribute('placeholder', 'Choose or enter an agency');
   expect(screen.getByLabelText('Aadhaar No')).toHaveAttribute('inputmode', 'numeric');
 });
 
