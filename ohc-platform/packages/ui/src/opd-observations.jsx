@@ -19,11 +19,12 @@ function savedVitals(row) {
   return result;
 }
 
-export function OPDObservations({ api, workerId, record, clinical = {}, disabled = false, onChanged }) {
+export function OPDObservations({ api, workerId, record, clinical = {}, disabled = false, canVerify = false, onChanged }) {
   const [values, setValues] = useState(() => Object.fromEntries(['weight', 'height', ...vitalKeys].map(key => [key, String(clinical[key] ?? '')])));
   const [fallbackSample] = useState(() => randomNormalVitals());
   const currentValues = useRef(values), touched = useRef(new Set()), disabledNow = useRef(disabled), changed = useRef(onChanged);
   const [generated, setGenerated] = useState(record?.data_context === 'classroom');
+  const [clinicalReviewed, setClinicalReviewed] = useState(false);
   const [reference, setReference] = useState(clinical.height_reference || null);
   const [source, setSource] = useState(null), [applied, setApplied] = useState({}), [previous, setPrevious] = useState([]);
   const [sourceError, setSourceError] = useState(''), [historical, setHistorical] = useState(false), [revision, setRevision] = useState(0);
@@ -84,6 +85,7 @@ export function OPDObservations({ api, workerId, record, clinical = {}, disabled
     return () => { active = false; };
   }, [api, workerId, record?.id, record?.encounter_date, record?.data_context, revision, fallbackSample]);
   const change = (key, value) => {
+    setClinicalReviewed(false);
     touched.current.add(key); currentValues.current = { ...currentValues.current, [key]: value }; setValues(currentValues.current);
     setApplied(old => { const next = { ...old }; delete next[key]; return next; });
     if (key === 'height') setReference(null);
@@ -107,8 +109,10 @@ export function OPDObservations({ api, workerId, record, clinical = {}, disabled
     {Object.values(sources).map(({ row, fields }) => <p className="opd-reading-source" key={`${row.source}:${row.id}`}><strong>{fields.join(', ')}</strong> from {row.label} {row.number || ''} · {row.recorded_by?.name || 'Recorder not recorded'} · {row.recorded_at ? dateTime(row.recorded_at) : dateOnly(row.examination_date)}. Review before saving.{row.updated_at && <span> Updated by {row.updated_by?.name || 'Recorder not recorded'} · {dateTime(row.updated_at)}.</span>}{Array.isArray(row.notes) && row.notes.length > 0 && <span> {row.notes.join(' ')}</span>}</p>)}
     {previous.length > 0 && <details className="opd-reading-reference"><summary><History size={14} aria-hidden="true" />{historical ? 'Saved readings' : 'Earlier readings'} ({previous.length}) · reference only</summary>{previous.map(row => <div key={`${row.source}:${row.id}`}><strong>{row.label} {row.number || ''} · {dateOnly(row.examination_date)}</strong><small>{row.recorded_by?.name || 'Recorder not recorded'}{row.recorded_at ? ` · ${dateTime(row.recorded_at)}` : ''}</small><dl>{Object.entries(savedVitals(row)).map(([key, value]) => <div key={key}><dt>{labels[key]}</dt><dd>{value}</dd></div>)}</dl></div>)}</details>}
     {sourceError && <div className="opd-reading-source"><span>{sourceError}</span> <Button variant="ghost" disabled={disabled} onClick={() => setRevision(old => old + 1)}>Retry saved readings</Button></div>}
-    {generated && <input type="hidden" name="classroom_reviewed" value="true" />}
-    <input type="hidden" name="classroom" value={generated ? 'true' : 'false'} />
+    {generated && <div className="opd-reading-source"><p>This visit uses sample readings. Verify the patient's measured observations and consultation before using it for stock dispensing.</p>{canVerify && <label className="clinical-review-check"><input type="checkbox" checked={clinicalReviewed} disabled={disabled} onChange={event => { setClinicalReviewed(event.target.checked); onChanged?.(); }} />I have verified these observations against the patient and reviewed this consultation for clinical use.</label>}</div>}
+    {generated && !clinicalReviewed && <input type="hidden" name="classroom_reviewed" value="true" />}
+    <input type="hidden" name="clinical_reviewed" value={clinicalReviewed ? 'true' : 'false'} />
+    <input type="hidden" name="classroom" value={generated && !clinicalReviewed ? 'true' : 'false'} />
     <input type="hidden" name="height_reference" value={reference ? JSON.stringify(reference) : ''} /><input type="hidden" name="vitals_entry_mode" value={entryMode} />
   </FormLayout>;
 }

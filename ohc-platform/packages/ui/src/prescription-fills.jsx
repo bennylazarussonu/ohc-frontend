@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { canAccess } from './access.js';
+import { useOrganisationContext } from './access-context.jsx';
 import { Button, Empty, Field, Loading, Notice, Pagination, SurfacePanel, TableScroll } from './components.jsx';
 import { RecordDialog } from './record-dialog.jsx';
 import { dateOnly } from './worker-fields.jsx';
@@ -6,6 +8,7 @@ import { prescriptionAllocation } from './prescription-allocation.js';
 import './prescription-fills.css';
 
 const base = '/dispensing/prescriptions';
+const ReviewOPD = lazy(() => import('./opd.jsx').then(module => ({ default: module.OPDRecord })));
 function suggestedUnits(row, option) {
   const units = Math.min(row.outstanding_units ?? 0, option?.available_units ?? 0);
   return units > 0 ? String(units) : '';
@@ -127,7 +130,26 @@ function FillDialog({ api, draft, setDraft, onClose, onNext, onSaved, onTargetSa
 
 const noMedicines = [];
 export function PrescriptionQuickFill(props) {
-  return <QuickFillSession key={JSON.stringify([props.record.id, props.medicineIds, props.requestedQuantities])} {...props} />;
+  return <ReviewedQuickFill key={JSON.stringify([props.record.id, props.medicineIds, props.requestedQuantities])} {...props} />;
+}
+function ReviewedQuickFill(props) {
+  const { session } = useOrganisationContext();
+  const [record, setRecord] = useState(props.record);
+  const [reviewing, setReviewing] = useState(false);
+  const [error, setError] = useState('');
+  const reload = async () => {
+    try { setRecord(await props.api.request(`/opd/${record.id}`)); setReviewing(false); }
+    catch (e) { setError(e.message); setReviewing(false); }
+  };
+  if (record.data_context !== 'classroom') return <QuickFillSession {...props} record={record} onClose={() => props.onClose(record)} />;
+  if (reviewing) return <Suspense fallback={<Loading />}><ReviewOPD api={props.api} session={session} target={{ id: record.id, edit: true }} onClose={() => setReviewing(false)} onSaved={reload} /></Suspense>;
+  const canReview = session && ['ADMIN', 'DOCTOR'].includes(session.user.role) && canAccess(session, 'opd:update') && canAccess(session, 'opd:complete');
+  return <RecordDialog title="Review consultation before dispensing" onClose={props.onClose}>
+    <p><strong>{record.worker?.name}</strong> · OPD {record.number}</p>
+    <p>This consultation is saved as sample data. A Doctor or Administrator can verify the patient's observations and prescription, then save it for clinical use.</p>
+    <Notice>{error}</Notice>
+    <div className="worker-actions">{canReview ? <Button onClick={() => setReviewing(true)}>Review consultation</Button> : <p>Ask your Doctor or Administrator to review this OPD.</p>}<Button variant="secondary" onClick={props.onClose}>Close</Button></div>
+  </RecordDialog>;
 }
 function QuickFillSession({ api, record, medicineIds, requestedQuantities, onClose, onSaved }) {
   const selectedMedicineIds = medicineIds || noMedicines;

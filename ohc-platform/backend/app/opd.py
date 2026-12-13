@@ -36,6 +36,20 @@ def payload_fingerprint(data):
     return hashlib.sha256(data.model_dump_json(exclude=exclude).encode()).hexdigest()
 
 
+def reviewed_context(principal, data, sample):
+    """An explicit clinician verification can release this encounter from sample mode."""
+    if data.clinical_reviewed:
+        require_action(principal, 'opd:complete')
+        if principal['membership']['role'] not in ('ADMIN', 'DOCTOR') or data.status != 'Finished':
+            raise HTTPException(403, 'A Doctor or Administrator must complete the clinical review.')
+        if data.classroom:
+            raise HTTPException(422, 'Clinical verification cannot also mark this visit as a sample.')
+        return 'clinical'
+    if data.classroom != sample:
+        raise HTTPException(409, 'Reopen this record and review its readings before saving.')
+    return 'classroom' if sample else 'clinical'
+
+
 def public(record):
     return {
         **{
@@ -213,8 +227,7 @@ class OPD:
                     request_id,
                 )
             sample = bool(classroom_setup(self.db, org, worker['_id'], session))
-            if data.classroom != sample:
-                raise HTTPException(409, 'The sample-data setup changed. Reopen this worker before saving.')
+            context = reviewed_context(principal, data, sample)
             doctor = self.doctor(principal, data.treating_doctor_id, session)
             if doctor is None and data.status == 'Finished':
                 raise HTTPException(422, 'Select an available treating doctor to finish this consultation.')
@@ -242,7 +255,7 @@ class OPD:
                 status=data.status,
                 encounter_date=clinical_today().isoformat(),
                 clinical=self.clinical(data),
-                data_context="classroom" if sample else "clinical",
+                data_context=context,
                 prescriptions=self.rows(principal, data, session),
                 handler={
                     "id": str(actor),
@@ -268,6 +281,8 @@ class OPD:
                     "number": record["number"],
                     "status": record["status"],
                     "prescriptions": len(record["prescriptions"]),
+                    "clinical_reviewed": data.clinical_reviewed,
+                    "data_context": context,
                 },
             )
             return public(record)
@@ -286,8 +301,8 @@ class OPD:
             org = self.service.organisation_lock(principal, session, ["ADMIN", "DOCTOR"])
             record = self.get(principal, target, session)
             require_action(principal, 'opd:consult' if record['status'] == 'For Consultation' else 'opd:update')
-            if data.classroom != (record.get('data_context') == 'classroom'):
-                raise HTTPException(409, 'Reopen this record and review its readings before saving.')
+            previous_context = record.get('data_context', 'clinical')
+            context = reviewed_context(principal, data, previous_context == 'classroom')
             if record["version"] != data.version:
                 raise HTTPException(409, "This OPD changed. Reopen it and compare your corrections.")
             if record['status'] == 'For Consultation':
@@ -303,6 +318,7 @@ class OPD:
             validate_height(self.service, principal, worker, data, record['encounter_date'], previous=record['clinical'], session=session)
             record.update(
                 clinical=self.clinical(data, previous=record['clinical']),
+                data_context=context,
                 prescriptions=self.rows(
                     principal,
                     data,
@@ -336,6 +352,9 @@ class OPD:
                     "version": record["version"],
                     "status": "Finished",
                     "prescriptions": len(record["prescriptions"]),
+                    "clinical_reviewed": data.clinical_reviewed,
+                    "previous_data_context": previous_context,
+                    "data_context": context,
                 },
             )
             return public(record)
