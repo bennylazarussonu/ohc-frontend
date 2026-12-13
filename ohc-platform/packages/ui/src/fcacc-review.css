@@ -1,0 +1,52 @@
+.record-dialog.fcacc-review-dialog { width:min(1040px,calc(100vw - 32px));max-width:none;height:min(900px,calc(100dvh - 40px));max-height:calc(100dvh - 40px);padding:0;overflow:hidden; }
+.fcacc-review-dialog[open] { display:flex;flex-direction:column; }
+.fcacc-review-dialog > .record-dialog-heading { flex-shrink:0;align-items:center;margin:0;padding:16px 24px;border-bottom:1px solid var(--color-rule); }
+.fcacc-review-dialog .record-dialog-heading h2 { margin:0;font-size:22px; }
+.fcacc-review-dialog .record-dialog-description { margin:4px 0 0;font-size:13px;color:var(--color-muted); }
+.fcacc-review-nav { display:flex;gap:4px;flex-shrink:0;overflow-x:auto;padding:8px 20px;border-bottom:1px solid var(--color-rule); }
+.fcacc-review-nav .button { min-height:38px;padding:6px 12px;font-size:13px;white-space:nowrap; }
+.fcacc-review-nav .button[aria-pressed="true"] { background:var(--color-blue-soft,#e8effa);color:var(--color-ink); }
+.fcacc-review-body { flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:16px 24px 24px; }
+.fcacc-review-letterhead { max-width:680px;margin:0 auto 12px; }
+.fcacc-review-letterhead img { width:100%;height:auto;max-height:100px;object-fit:contain; }
+.fcacc-review-letterhead .report-organisation-name { margin:4px 0;font-size:12px; }
+.fcacc-review-letterhead h1 { font-size:18px;margin:0; }
+.fcacc-review-document-title { font-weight:600;font-size:14px;margin:0 0 16px; }
+.fcacc-review-section { scroll-margin-top:12px;margin:0 0 14px;padding:16px;border:1px solid var(--color-rule);border-radius:8px; }
+.fcacc-review-section:focus-visible { outline:2px solid var(--color-primary,#1554ce);outline-offset:2px; }
+.fcacc-review-section h3 { display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:16px; }
+.fcacc-review-worker { display:flex;flex-direction:column;gap:4px;margin-bottom:14px;overflow-wrap:anywhere; }
+.fcacc-review-worker strong { font-size:20px;line-height:1.4; }
+.fcacc-review-worker span { font-size:13px;color:var(--color-muted); }
+.fcacc-review-details { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 20px;margin:0; }
+.fcacc-review-details dt,.fcacc-review-vitals dt { font-size:12px;color:var(--color-muted);line-height:1.5; }
+.fcacc-review-details dd { margin:3px 0 0;font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere; }
+.fcacc-review-vitals { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0; }
+.fcacc-review-vitals > div { padding:12px;background:var(--color-surface,#f3f6fa);border:1px solid var(--color-rule);border-radius:6px; }
+.fcacc-review-vitals dd { margin:4px 0 0;font-size:24px;line-height:1.3;font-weight:600; }
+.fcacc-review-note { margin-top:14px;padding-top:12px;border-top:1px solid var(--color-rule); }
+.fcacc-review-note h4 { margin:0 0 5px;font-size:12px;color:var(--color-muted);font-weight:500; }
+.fcacc-review-note p { margin:0;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere; }
+.fcacc-review-vision-table table { width:100%;border-collapse:collapse;margin-bottom:12px;font-size:13px; }
+.fcacc-review-vision-table :is(th,td) { padding:9px 8px;text-align:left;border-bottom:1px solid var(--color-rule);white-space:normal; }
+.fcacc-review-vision-table thead { background:var(--color-surface,#f3f6fa); }
+.fcacc-review-vision-table tbody th { font-weight:500; }
+.fcacc-review-pending { margin:0;font-size:14px;color:var(--color-muted); }
+.fcacc-review-dialog > .form-dialog-footer { padding:12px 24px;align-items:center; }
+.fcacc-review-save-note { margin-right:auto;font-size:13px;color:var(--color-muted); }
+.fcacc-review-dialog .form-dialog-footer .button { min-height:40px;font-size:13px; }
+@media(max-width:600px) {
+ .record-dialog.fcacc-review-dialog { width:calc(100vw - 12px);height:calc(100dvh - 12px);max-height:calc(100dvh - 12px);border-radius:10px; }
+ .fcacc-review-dialog > .record-dialog-heading { padding:12px 14px; }
+ .fcacc-review-dialog .record-dialog-heading h2 { font-size:19px; }
+ .fcacc-review-nav { padding:6px 10px; }
+ .fcacc-review-nav .button { flex:1;min-width:0;justify-content:center;padding:6px 4px;font-size:12px;gap:4px; }
+ .fcacc-review-body { padding:12px; }
+ .fcacc-review-section { padding:12px; }
+ .fcacc-review-details { grid-template-columns:repeat(2,minmax(0,1fr));gap:12px; }
+ .fcacc-review-vitals { grid-template-columns:repeat(2,minmax(0,1fr));gap:8px; }
+ .fcacc-review-dialog > .form-dialog-footer { padding:10px;gap:6px; }
+ .fcacc-review-save-note { flex-basis:100%; }
+ .fcacc-review-dialog .form-dialog-footer .button { flex:1;padding:8px 6px;font-size:12px;gap:4px; }
+}
+@media(max-width:360px) { .fcacc-review-nav .button svg { display:none; } }
