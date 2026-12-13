@@ -6,7 +6,7 @@ import './clinical-review.css';
 
 export const reviewIcons = { worker: UserRound, observations: Activity, examination: ClipboardCheck, vision: Eye };
 
-export function ReviewNavigation({ bodyRef, items, disabled = false }) {
+export function ReviewNavigation({ bodyRef, items, disabled = false, inline = false }) {
   const [active, setActive] = useState(items[0][0]);
   return <nav className="fcacc-review-nav" aria-label="Report sections">{items.map(([key, label, icon = key]) => {
     const Icon = reviewIcons[icon] || ClipboardCheck;
@@ -15,7 +15,11 @@ export function ReviewNavigation({ bodyRef, items, disabled = false }) {
       if (!target) return;
       setActive(key);
       for (let parent = target.parentElement; parent && parent !== body; parent = parent.parentElement) if (parent.tagName === 'DETAILS') parent.open = true;
-      body.scrollTo({ top: body.scrollTop + target.getBoundingClientRect().top - body.getBoundingClientRect().top - 12, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+      if (inline) {
+        const scroller = body.closest('.content') || body;
+        scroller.scrollTo({ top: scroller.scrollTop + target.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 64, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+      }
+      else body.scrollTo({ top: body.scrollTop + target.getBoundingClientRect().top - body.getBoundingClientRect().top - 12, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
       target.focus({ preventScroll: true });
     }}><Icon size={16} aria-hidden="true" />{label}</Button>;
   })}</nav>;

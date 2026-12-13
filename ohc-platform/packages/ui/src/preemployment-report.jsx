@@ -61,7 +61,14 @@ function Findings({ record, onEditStation }) {
   </>;
 }
 
-export function MedicalReportDialog({ api, target, session, onClose, onSaved, onEditStation, fullscreen = false }) {
+function MedicalReportFrame({ embedded, children, title, description, onClose, busy, ...props }) {
+  if (!embedded) return <RecordDialog {...props} title={title} description={description} onClose={onClose} busy={busy}>{children}</RecordDialog>;
+  return <section className="clinical-module-workspace compact-medical-report clinical-review-medical preemp-inline-review" aria-label="Medical report">
+    <div className="preemp-inline-review-heading"><div><h2>Doctor review</h2><p>{description}</p></div><Button variant="secondary" disabled={busy} onClick={onClose}>Back to examination</Button></div>{children}
+  </section>;
+}
+
+export function MedicalReportDialog({ api, target, session, onClose, onSaved, onEditStation, fullscreen = false, embedded = false, refreshKey = 0 }) {
   const header = useLetterhead(session.organisation ? api : null, session.organisation?.id || session.organisation?.slug || session.organisation?.name || '');
   const resource = useResource(api, `/preemployment/${target.id}`);
   const doctors = useExaminers(api);
@@ -72,12 +79,14 @@ export function MedicalReportDialog({ api, target, session, onClose, onSaved, on
   const [printing, setPrinting] = useState(false);
   const body = useRef(null);
   const [reviewed, setReviewed] = useState(false);
+  const lastRefresh = useRef(refreshKey);
+  useEffect(() => { if (lastRefresh.current !== refreshKey) { lastRefresh.current = refreshKey; resource.reload(); setReviewed(false); } }, [refreshKey, resource.reload]);
   const record = resource.data;
   const canReview = canAccess(session, 'preemployment:finalize', ['ADMIN', 'DOCTOR'].includes(session.user.role)) && record?.status === 'On-Going' && record?.vitals_status === 'Done' && record?.vision_status === 'Done';
   const examinerOptions = (doctors.data?.items || []).filter(doctor => session.user.role !== 'DOCTOR' || doctor.user_id === session.user.id);
   if (printing) return <Suspense fallback={<Loading />}><PrintableReport api={api} record={record} organisation={session.organisation} medicalFields={medicalFields} onClose={() => setPrinting(false)} /></Suspense>;
-  return <RecordDialog className={`clinical-module-workspace clinical-exam-dialog compact-medical-report fcacc-review-dialog clinical-review-medical${fullscreen ? ' preemp-fullscreen preemp-fullscreen-report' : ''}`} title="Medical report" headerActions={fullscreen && <ExaminationScreenContext record={record} station="report" />} description={fullscreen ? undefined : record ? `Pre-employment · Examination ${record.number} · ${record.status}` : 'Pre-employment examination'} busy={busy} onClose={onClose}>
-    {record && <ReviewNavigation bodyRef={body} disabled={busy} items={[[ 'worker', 'Candidate' ], ['observations', 'Observations'], ['vision', 'Vision'], ['examination', 'Assessment']]} />}
+  return <MedicalReportFrame embedded={embedded} className={`clinical-module-workspace clinical-exam-dialog compact-medical-report fcacc-review-dialog clinical-review-medical${fullscreen ? ' preemp-fullscreen preemp-fullscreen-report' : ''}`} title="Medical report" headerActions={fullscreen && <ExaminationScreenContext record={record} station="report" />} description={fullscreen ? undefined : record ? `Pre-employment · Examination ${record.number} · ${record.status}` : 'Pre-employment examination'} busy={busy} onClose={onClose}>
+    {record && <ReviewNavigation inline={embedded} bodyRef={body} disabled={busy} items={[[ 'worker', 'Candidate' ], ['observations', 'Observations'], ['vision', 'Vision'], ['examination', 'Assessment']]} />}
     {resource.loading ? <Loading /> : resource.error ? <Notice>{resource.error}</Notice> : record && <>
       <form className="medical-report-form" onChangeCapture={event => { if (event.target.closest('[data-clinical-wording-draft]')) return; setError(''); if (event.target.name !== 'findings_reviewed') setReviewed(false); }} onInvalid={event => { const disclosure = event.target.closest('details'); if (disclosure) disclosure.open = true; }} onSubmit={async event => {
         event.preventDefault(); if (busy || !canReview) return;
@@ -102,9 +111,9 @@ export function MedicalReportDialog({ api, target, session, onClose, onSaved, on
       {canReview && <label className="clinical-review-check"><input name="findings_reviewed" type="checkbox" required checked={reviewed} disabled={busy} onChange={event => setReviewed(event.target.checked)} />I confirm that I have reviewed and, where necessary, amended all examination findings.</label>}
 
       {canReview && <><p className="section-note">Correct measurements in Vitals/Vision before declaring fitness. Review the examination wording, record your assessment and choose Fit or Unfit explicitly.</p><Notice>{doctors.error || (!doctors.loading && !examinerOptions.length ? 'No available examiner. An Admin must add or activate a doctor before certification.' : '')}</Notice></>}
-      <Notice>{error}</Notice><div className="worker-actions medical-report-actions"><Button variant="secondary" disabled={busy} onClick={onClose}>Close</Button>{record.finalized_at && <Button variant="secondary" disabled={busy} onClick={() => setPrinting(true)}>Print report</Button>}{canReview && <Button permission="preemployment:finalize" type="submit" busy={busy} disabled={busy || !examinerOptions.length}>Declare fitness</Button>}</div></div></form>
+      <Notice>{error}</Notice><div className="worker-actions medical-report-actions"><Button variant="secondary" disabled={busy} onClick={onClose}>{embedded ? 'Back to examination' : 'Close'}</Button>{record.finalized_at && <Button variant="secondary" disabled={busy} onClick={() => setPrinting(true)}>Print report</Button>}{canReview && <Button permission="preemployment:finalize" type="submit" busy={busy} disabled={busy || !examinerOptions.length}>Declare fitness</Button>}</div></div></form>
     </>}
-  </RecordDialog>;
+  </MedicalReportFrame>;
 }
 
 export function BloodDialog({ api, target, onClose, onSaved }) {

@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { canAccess } from './access.js';
 import { Button, Field, Loading, Notice, SurfacePanel } from './components.jsx';
 import { Activity, ClipboardCheck, Droplets, FileText, UserPlus, ShieldCheck } from 'lucide-react';
@@ -124,25 +124,32 @@ function CombinedExamination({ api, session, record, resource, onSaved, onBack }
 
 function FocusedExamination({ api, session, id, initial, onSaved, onList, onAnother }) {
   const resource = useRetainedResource(api, `/preemployment/${id}`);
-  const [cached, setCached] = useState(initial), [report, setReport] = useState(false);
+  const [cached, setCached] = useState(initial), [reviewOpened, setReviewOpened] = useState(false), [reviewRevision, setReviewRevision] = useState(0);
+  const route = useClinicalSearch();
+  const report = new URLSearchParams(route).get('panel') === 'review';
+  const workspace = useRef(null);
+  useEffect(() => { workspace.current?.closest('.content')?.scrollTo({ top: 0 }); window.scrollTo(0, 0); }, [id, report]);
+  if (report && !reviewOpened) setReviewOpened(true);
+  const showReport = () => navigate(`?view=pre-emp&tab=entry&examination=${id}&panel=review`);
+  const showExamination = () => navigate(`?view=pre-emp&tab=entry&examination=${id}`);
   const record = resource.data || cached || initial;
   const canReview = canAccess(session, 'preemployment:finalize', ['ADMIN', 'DOCTOR'].includes(session.user.role));
   const canExamine = canAccess(session, 'preemployment:examine');
   const ongoing = record?.status === 'On-Going';
-  const saved = updated => { setCached(updated); resource.reload(); onSaved('Vitals and Vision saved. Ready for Doctor review.'); if (canReview) setReport(true); };
-  return <section className="preemp-journey preemp-combined-workspace" aria-label="Current worker examination">
+  const saved = updated => { setCached(updated); resource.reload(); onSaved('Vitals and Vision saved. Ready for Doctor review.'); setReviewRevision(value => value + 1); if (canReview) showReport(); };
+  return <section ref={workspace} className="preemp-journey preemp-combined-workspace" aria-label="Current worker examination">
 
     {!record ? resource.error ? <><Notice>{resource.error}</Notice><Button onClick={resource.reload}>Reload examination</Button></> : <Loading /> : <>
       <div className="preemp-journey-heading"><div><h2>{record.candidate.name}</h2><p>Examination {record.number} · {[record.candidate.employee_id, record.candidate.contractor_name].filter(Boolean).join(' · ') || dateOnly(record.date_of_examination)}</p></div><ClinicalStatus tone={ongoing ? 'attention' : record.status === 'Declared Fit' ? 'success' : 'neutral'}>{record.status}</ClinicalStatus><div className="preemp-journey-toolbar"><Button variant="secondary" onClick={onList}>All examinations</Button>{canAccess(session, 'preemployment:create') && <Button variant="ghost" onClick={onAnother}>Choose another worker</Button>}</div></div>
       <ClinicalSteps steps={['Registration', 'Examination', 'Doctor review', 'Outcome']} current={['Declared Fit','Declared Unfit'].includes(record.status) ? 3 : record.vitals_status === 'Done' && record.vision_status === 'Done' ? 2 : 1} />
-      {ongoing && canExamine ? <CombinedExamination key={id} api={api} session={session} record={record} resource={resource} onSaved={saved} onBack={onList} /> : <p role="status">{ongoing ? 'Awaiting authorised staff to record Vitals and Vision.' : 'Examination completed. Open the report to review the outcome.'}</p>}
-      {record.vitals_status === 'Done' && record.vision_status === 'Done' && <Button variant="secondary" disabled={resource.loading || !!resource.error} onClick={() => setReport(true)}>{ongoing && canReview ? 'Review & declare fitness' : 'View medical report'}</Button>}
+      {ongoing && canExamine ? <div hidden={report}><CombinedExamination key={id} api={api} session={session} record={record} resource={resource} onSaved={saved} onBack={onList} /></div> : <p role="status">{ongoing ? 'Awaiting authorised staff to record Vitals and Vision.' : 'Examination completed. Open the report to review the outcome.'}</p>}
+      {record.vitals_status === 'Done' && record.vision_status === 'Done' && <Button variant="secondary" disabled={resource.loading || !!resource.error} hidden={report} onClick={showReport}>{ongoing && canReview ? 'Review & declare fitness' : 'View medical report'}</Button>}
     </>}
-    {report && <MedicalReportDialog api={api} session={session} target={{ id }} onClose={() => setReport(false)} onEditStation={() => setReport(false)} onSaved={message => { setReport(false); resource.reload(); onSaved(message); }} />}
+    {reviewOpened && <div hidden={!report}><MedicalReportDialog embedded refreshKey={reviewRevision} api={api} session={session} target={{ id }} onClose={showExamination} onEditStation={showExamination} onSaved={message => { setReviewRevision(value => value + 1); resource.reload(); onSaved(message); }} /></div>}
   </section>;
 }
 
-function ExaminationList({ api, tab, onSaved, session, revision: parentRevision }) {
+function ExaminationList({ api, tab, onSaved, onOpen, session, revision: parentRevision }) {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const [dates, setDates] = useState({ date_from: '', date_to: '' });
@@ -187,23 +194,23 @@ function ExaminationList({ api, tab, onSaved, session, revision: parentRevision 
     { id: 'date', header: 'Examination date', cell: row => dateOnly(row.date_of_examination) },
     { id: 'status', header: 'Status', cell: row => <ClinicalStatus tone={row.status === 'Declared Fit' ? 'success' : row.status === 'On-Going' ? 'attention' : 'neutral'}>{row.status}</ClinicalStatus> },
     { id: 'blood', header: 'Blood group', cell: row => row.blood_status === 'Done' ? bloodLabel(row.blood) : 'Pending' },
-    { id: 'action', header: 'Action', cell: row => <div className="clinical-blood-actions">{tab === 'blood_pending' && <Button permission="preemployment:examine" disabled={busy} onClick={() => setTarget({ id: row.id, station: 'blood' })}>Enter blood group</Button>}<Button variant="ghost" disabled={busy} onClick={() => setTarget({ id: row.id, station: 'report' })}>Medical report</Button></div> },
+    { id: 'action', header: 'Action', cell: row => <div className="clinical-blood-actions">{tab === 'blood_pending' && <Button permission="preemployment:examine" disabled={busy} onClick={() => setTarget({ id: row.id, station: 'blood' })}>Enter blood group</Button>}<Button variant="ghost" disabled={busy} onClick={() => onOpen(row, 'report')}>Medical report</Button></div> },
   ] : tab === 'exam' ? [
     { id: 'id', header: 'ID', cell: row => row.number },
-    { id: 'candidate', header: 'Name', cell: row => <><div className="clinical-row-title"><Button variant="ghost" disabled={busy} onClick={() => setTarget({ id: row.id, station: 'report' })}>{row.candidate.name}</Button><ClinicalRowDetails name={row.candidate.name} /></div><small className="cell-subtitle">{[row.candidate.employee_id, row.candidate.contractor_name].filter(Boolean).join(' · ')}</small><small className="cell-subtitle">{dateOnly(row.date_of_examination)} · {row.status}</small></> },
+    { id: 'candidate', header: 'Name', cell: row => <><div className="clinical-row-title"><Button variant="ghost" disabled={busy} onClick={() => onOpen(row, 'report')}>{row.candidate.name}</Button><ClinicalRowDetails name={row.candidate.name} /></div><small className="cell-subtitle">{[row.candidate.employee_id, row.candidate.contractor_name].filter(Boolean).join(' · ')}</small><small className="cell-subtitle">{dateOnly(row.date_of_examination)} · {row.status}</small></> },
     { id: 'aadhaar', header: 'Aadhar', cell: row => row.candidate.aadhar_no || '—' },
-    ...['vitals', 'vision'].map(station => ({ id: station, header: station === 'vitals' ? 'Vitals' : 'Vision', cell: row => <Button variant="secondary" disabled={busy || row.status !== 'On-Going'} onClick={() => setTarget({ id: row.id, station })}>{station === 'vitals' ? 'Vitals' : 'Vision'}: {row[station + '_status']}</Button> })),
+    ...['vitals', 'vision'].map(station => ({ id: station, header: station === 'vitals' ? 'Vitals' : 'Vision', cell: row => <Button variant="secondary" disabled={busy || row.status !== 'On-Going'} onClick={() => onOpen(row, station)}>{station === 'vitals' ? 'Vitals' : 'Vision'}: {row[station + '_status']}</Button> })),
     { id: 'cancel', header: 'Cancel', cell: row => row.status === 'On-Going' ? <Button permission="preemployment:examine" variant="ghost" disabled={busy} onClick={() => action(row, 'cancel')}>Cancel examination</Button> : row.status === 'Cancelled' ? <Button permission="preemployment:examine" variant="ghost" disabled={busy} onClick={() => action(row, 'restore')}>Revoke cancellation</Button> : '—' },
   ] : [
     { id: 'candidate', header: 'Candidate / examination', cell: row => <><div className="clinical-row-title"><strong>{row.candidate.name}</strong><ClinicalRowDetails name={row.candidate.name} /></div><small className="cell-subtitle">{row.candidate.employee_id || 'Employee ID not recorded'} · #{row.number}</small><small className="cell-subtitle">{[row.candidate.designation, row.candidate.contractor_name].filter(Boolean).join(' · ') || 'Agency not recorded'}</small></> },
     { id: 'date', header: 'Examination date', cell: row => dateOnly(row.date_of_examination) },
     { id: 'status', header: 'Status', cell: row => <ClinicalStatus tone={row.status === 'Declared Fit' ? 'success' : row.status === 'On-Going' ? 'attention' : 'neutral'}>{row.status}</ClinicalStatus> },
-    ...['vitals','vision'].map(station => ({ id: station, header: station === 'vitals' ? 'Vitals' : 'Vision', cell: row => <Button variant="ghost" disabled={busy || row.status !== 'On-Going'} onClick={() => setTarget({ id: row.id, station })}>{station === 'vitals' ? 'Vitals' : 'Vision'}: {row[station + '_status']}</Button> })),
+    ...['vitals','vision'].map(station => ({ id: station, header: station === 'vitals' ? 'Vitals' : 'Vision', cell: row => <Button variant="ghost" disabled={busy || row.status !== 'On-Going'} onClick={() => onOpen(row, station)}>{station === 'vitals' ? 'Vitals' : 'Vision'}: {row[station + '_status']}</Button> })),
     { id: 'blood', header: 'Blood group', cell: row => row.blood_status === 'Done' ? bloodLabel(row.blood) : 'Pending' },
-    { id: 'action', header: 'Next action', cell: row => <div className="clinical-next-actions"><Button variant={row.status === 'On-Going' && row.vitals_status === 'Done' && row.vision_status === 'Done' ? 'primary' : 'secondary'} disabled={busy} onClick={() => setTarget({ id: row.id, station: 'report' })}>{row.status === 'On-Going' && row.vitals_status === 'Done' && row.vision_status === 'Done' && ['ADMIN','DOCTOR'].includes(session.user.role) ? 'Review & declare fitness' : 'Medical report'}</Button>{tab === 'blood_pending' && <Button permission="preemployment:examine" disabled={busy} onClick={() => setTarget({ id: row.id, station: 'blood' })}>Enter blood group</Button>}<details><summary>More actions</summary><div className="worker-row-actions">{row.status === 'On-Going' && <><Button permission="preemployment:examine" variant="ghost" disabled={busy} onClick={() => action(row, 'cancel')}>Cancel examination</Button>{row.vitals_status === 'Done' && row.vision_status === 'Done' && <Button permission="preemployment:examine" variant="ghost" disabled={busy} onClick={() => action(row, 'return')}>Return to stations</Button>}</>}{row.status === 'Cancelled' && <Button permission="preemployment:examine" variant="ghost" disabled={busy} onClick={() => action(row, 'restore')}>Revoke cancellation</Button>}{!['On-Going','Cancelled'].includes(row.status) && <span>No further examination actions.</span>}</div></details></div> },
+    { id: 'action', header: 'Next action', cell: row => <div className="clinical-next-actions"><Button variant={row.status === 'On-Going' && row.vitals_status === 'Done' && row.vision_status === 'Done' ? 'primary' : 'secondary'} disabled={busy} onClick={() => onOpen(row, 'report')}>{row.status === 'On-Going' && row.vitals_status === 'Done' && row.vision_status === 'Done' && ['ADMIN','DOCTOR'].includes(session.user.role) ? 'Review & declare fitness' : 'Medical report'}</Button>{tab === 'blood_pending' && <Button permission="preemployment:examine" disabled={busy} onClick={() => setTarget({ id: row.id, station: 'blood' })}>Enter blood group</Button>}<details><summary>More actions</summary><div className="worker-row-actions">{row.status === 'On-Going' && <><Button permission="preemployment:examine" variant="ghost" disabled={busy} onClick={() => action(row, 'cancel')}>Cancel examination</Button>{row.vitals_status === 'Done' && row.vision_status === 'Done' && <Button permission="preemployment:examine" variant="ghost" disabled={busy} onClick={() => action(row, 'return')}>Return to stations</Button>}</>}{row.status === 'Cancelled' && <Button permission="preemployment:examine" variant="ghost" disabled={busy} onClick={() => action(row, 'restore')}>Revoke cancellation</Button>}{!['On-Going','Cancelled'].includes(row.status) && <span>No further examination actions.</span>}</div></details></div> },
   ];
   return <><Notice>{error}</Notice><DataTable title={tab === 'exam' ? 'Examination parameters' : tab === 'ready' ? 'Ready for Doctor review' : tab.startsWith('blood_') ? 'Blood group follow-up' : 'Examination records'} caption="Pre-employment examinations" meta="Latest examination first" toolbar={toolbar} columns={columns.map(column => ({ ...column, className: 'clinical-cell-' + column.id }))} rows={state.key === key ? state.data?.items || [] : []} rowKey={row => row.id} tableClassName={`clinical-record-table clinical-examination-table${tab === 'exam' ? ' clinical-parameters-table' : tab.startsWith('blood_') ? ' clinical-blood-table' : ''}`} loading={state.key !== key} error={state.key === key ? state.error : ''} onRetry={() => setRevision(v => v + 1)} emptyTitle="No matching examinations" emptyDescription="Choose a worker in Start examination, or check the other stages and filters." pagination={{ page, pageSize: 10, total: state.data?.total || 0, onPage: setPage }} />
-    {target && (target.station === 'report' ? <MedicalReportDialog api={api} target={target} session={session} onClose={() => setTarget(null)} onSaved={saved} onEditStation={station => setTarget({ id: target.id, station })} /> : target.station === 'blood' ? <BloodDialog api={api} target={target} onClose={() => setTarget(null)} onSaved={saved} /> : <StationDialog api={api} session={session} target={target} onClose={() => setTarget(null)} onSaved={saved} />)}
+    {target?.station === 'blood' && <BloodDialog api={api} target={target} onClose={() => setTarget(null)} onSaved={saved} />}
   </>;
 }
 
@@ -246,15 +253,16 @@ export function PreEmploymentPage({ api, session, active = true }) {
   const saved = text => { setMessage(text); setRevision(value => value + 1); };
   const listTab = tab === 'reports' ? reportTab : tab === 'blood' ? bloodTab : tab;
   const openExamination = (text, record) => { saved(text); setOpenedRecord(record); setRetainedId(record.id); select('entry'); navigate(`?view=pre-emp&tab=entry&examination=${record.id}`); };
+  const openFromList = (record, station) => { setOpenedRecord(record); setRetainedId(record.id); select('entry'); navigate(`?view=pre-emp&tab=entry&examination=${record.id}${station === 'report' ? '&panel=review' : ''}`); };
   const leaveExamination = destination => { setOpenedRecord(null); setRetainedId(null); select(destination); navigate(`?view=pre-emp&tab=${destination}`); };
   const browseExaminations = () => { setReportTab('all'); setLists(old => ({ ...old, all: true })); select('reports'); navigate(`?view=pre-emp&tab=reports&stage=all&examination=${focusedId}`); };
-  return <div className="clinical-module-workspace clinical-medical-workspace compact-clinical-workspace"><ClinicalModuleHeader title="Pre-Employment" icon={ClipboardCheck} items={tabs.filter(([key]) => key !== 'entry' || canAccess(session, 'preemployment:create'))} current={tab} onChange={value => { select(value); navigate(`?view=pre-emp&tab=${value}${focusedId ? `&examination=${focusedId}` : ''}`); }} />
+  return <div className="clinical-module-workspace clinical-medical-workspace compact-clinical-workspace"><ClinicalModuleHeader title="Pre-Employment" icon={ClipboardCheck} items={tabs.filter(([key]) => key !== 'entry' || focusedId || canAccess(session, 'preemployment:create'))} current={tab} onChange={value => { select(value); navigate(`?view=pre-emp&tab=${value}${focusedId ? `&examination=${focusedId}` : ''}`); }} />
     <Notice success>{message}</Notice>
     {focusedId && tab !== 'entry' && <div className="preemp-open-examination" role="status"><div><strong>Current examination is open</strong>{openedRecord?.id === focusedId && <span>{openedRecord.candidate.name} · Examination {openedRecord.number}</span>}</div><Button onClick={() => { select('entry'); navigate(`?view=pre-emp&tab=entry&examination=${focusedId}`); }}>Resume examination</Button></div>}
     {entryOpened && canAccess(session, 'preemployment:create') && <div hidden={tab !== 'entry' || !!focusedId}><CandidateEntry api={api} onSaved={openExamination} /></div>}
     {focusedId && <div hidden={tab !== 'entry'}><FocusedExamination key={focusedId} api={api} session={session} id={focusedId} initial={openedRecord?.id === focusedId ? openedRecord : undefined} onSaved={saved} onList={browseExaminations} onAnother={() => leaveExamination('entry')} /></div>}
     <div hidden={tab !== 'reports'}><ClinicalTabs label="Report status" items={[["ready", "Ready for review"], ["fit", "Fit"], ["unfit", "Unfit"], ["cancelled", "Cancelled"], ["all", "All"]]} current={reportTab} onChange={value => { setReportTab(value); setLists(previous => ({ ...previous, [value]: true })); }} /></div>
     <div hidden={tab !== 'blood'}><ClinicalTabs label="Blood status" items={[["blood_pending", "Pending"], ["blood_completed", "Completed"]]} current={bloodTab} onChange={value => { setBloodTab(value); setLists(previous => ({ ...previous, [value]: true })); }} /></div>
-    {Object.keys(lists).map(key => <div key={key} hidden={listTab !== key}><ExaminationList api={api} session={session} tab={key} revision={`${revision}:${activation}`} onSaved={saved} /></div>)}
+    {Object.keys(lists).map(key => <div key={key} hidden={listTab !== key}><ExaminationList api={api} session={session} tab={key} revision={`${revision}:${activation}`} onSaved={saved} onOpen={openFromList} /></div>)}
   </div>;
 }

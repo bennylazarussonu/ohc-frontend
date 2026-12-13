@@ -7,7 +7,7 @@ const worker = { id: '1'.repeat(24), number: 7, version: 1, name: 'DUMMY WORKER'
 const initial = { id: '2'.repeat(24), number: 17, version: 1, candidate: worker, source_worker_id: worker.id, status: 'On-Going', vitals_status: 'Not Done', vision_status: 'Not Done', blood_status: 'Not Done', date_of_examination: '2026-12-13', vitals: null, vision: null };
 const session = { user: { id: '3'.repeat(24), role: 'ADMIN' }, organisation: { id: '4'.repeat(24), name: 'DUMMY OHC' } };
 const clone = value => JSON.parse(JSON.stringify(value));
-beforeEach(() => window.history.replaceState({}, '', '/?view=pre-emp&tab=entry'));
+beforeEach(() => { window.scrollTo = vi.fn(); window.history.replaceState({}, '', '/?view=pre-emp&tab=entry'); });
 
 function apiFor(start = initial) {
   let row = clone(start);
@@ -51,7 +51,8 @@ it('shows Vitals and both Vision sections inline; saves both atomically before D
  for(const name of ['Vision without glasses','Vision with glasses'])expect(within(form).getByRole('region',{name})).toBeVisible();
  for(const label of ['Distance right without glasses','Distance right with glasses'])expect(within(form).getByLabelText(label)).toHaveValue('');
  await fillExamination();await userEvent.click(within(form).getByRole('button',{name:'Save & continue to Doctor review'}));
- expect(await screen.findByRole('dialog',{name:'Medical report',exact:true})).not.toHaveClass('preemp-fullscreen');
+ expect(await screen.findByRole('region',{name:'Medical report',exact:true})).toBeVisible();
+ expect(screen.queryByRole('dialog',{name:'Medical report',exact:true})).not.toBeInTheDocument();
  expect(api.post).toHaveBeenCalledWith(`/preemployment/${initial.id}/examination`,expect.objectContaining({version:1,reviewed:true,vitals:expect.objectContaining({height:170}),vision:expect.objectContaining({far_right_wo:'6/6',far_right_w:''})}));
  expect(api.post.mock.calls.some(([path])=>path.endsWith('/vitals')||path.endsWith('/vision')||path.endsWith('/finalize'))).toBe(false);
 });
@@ -106,10 +107,26 @@ it('keeps both drafts when browsing tabs and returning to the module',async()=>{
  expect(within(screen.getByRole('form',{name:'Vitals and Vision'})).getByLabelText('Distance right without glasses')).toHaveValue('6/9');
  expect(api.post.mock.calls.filter(([path])=>path==='/preemployment')).toHaveLength(1);
 });
-it('keeps the Examination parameters queue and station dialog unchanged',async()=>{
+it('keeps the Examination parameters table but opens either measurements in the combined workspace',async()=>{
  window.history.replaceState({},'','/?view=pre-emp&tab=exam');const api=apiFor(),post=api.post.getMockImplementation();
  api.post.mockImplementation((path,body)=>path==='/preemployment/search'?Promise.resolve({items:[initial],total:1}):post(path,body));
  render(<PreEmploymentPage api={api} session={session}/>);await userEvent.click(await screen.findByRole('button',{name:'Vitals: Not Done',exact:true}));
- const dialog=await screen.findByRole('dialog',{name:'Vitals',exact:true});expect(dialog).not.toHaveClass('preemp-fullscreen');
- expect(await within(dialog).findByRole('button',{name:'Save Vitals',exact:true})).toBeVisible();expect(dialog.querySelector(':scope > form')).not.toBeNull();
+ expect(await screen.findByRole('form',{name:'Vitals and Vision'})).toBeVisible();
+ expect(screen.queryByRole('dialog',{name:'Vitals',exact:true})).not.toBeInTheDocument();
+ expect(window.location.search).toContain('examination='+initial.id);
+});
+it('opens Doctor review from the report list inline and preserves its draft when correcting measurements',async()=>{
+ window.history.replaceState({},'','/?view=pre-emp&tab=reports&stage=ready');
+ const ready={...initial,vitals_status:'Done',vision_status:'Done',vitals:{height:170,weight:70},vision:{far_right_wo:'6/6',far_left_wo:'6/6',near_right_wo:'N6',near_left_wo:'N6',color_perception:'Normal'}};
+ const api=apiFor(ready),post=api.post.getMockImplementation();
+ api.post.mockImplementation((path,body)=>path==='/preemployment/search'?Promise.resolve({items:[ready],total:1}):post(path,body));
+ render(<PreEmploymentPage api={api} session={session}/>);await userEvent.click(await screen.findByRole('button',{name:'Review & declare fitness',exact:true}));
+ const review=await screen.findByRole('region',{name:'Medical report',exact:true});expect(review).toBeVisible();
+ expect(screen.queryByRole('dialog',{name:'Medical report',exact:true})).not.toBeInTheDocument();
+ const field=await within(review).findByLabelText('Observations',{exact:true});await userEvent.clear(field);await userEvent.type(field,'DUMMY retained review');
+ await userEvent.click(within(review).getAllByRole('button',{name:'Back to examination',exact:true})[0]);
+ expect(screen.getByRole('form',{name:'Vitals and Vision'})).toBeVisible();
+ await userEvent.click(screen.getByRole('button',{name:'Review & declare fitness',exact:true}));
+ expect(within(screen.getByRole('region',{name:'Medical report',exact:true})).getByLabelText('Observations',{exact:true})).toHaveValue('DUMMY retained review');
+ expect(api.post.mock.calls.some(([path])=>path.endsWith('/finalize'))).toBe(false);
 });
