@@ -37,16 +37,20 @@ async function start(api) {
 it('follows the returned examination from registration through Vitals and Vision to Doctor review even when the queue is empty', async () => {
   const api = apiFor(); await start(api);
   let dialog = await screen.findByRole('dialog', { name: 'Vitals', exact: true });
+  expect(dialog).toHaveClass('preemp-fullscreen');
+  expect(dialog.querySelector('.form-dialog-footer button[type="submit"]').form).toBe(dialog.querySelector('form'));
   expect(window.location.search).toContain('examination=' + initial.id);
   expect(screen.getByRole('region', { name: 'Current worker examination' })).toHaveTextContent(worker.name);
   const readings = [['Temperature (°F)','98.6'],['Height (cm)','170'],['Weight (kg)','70'],['Pulse (beats/min)','72'],['Systolic BP (mmHg)','120'],['Diastolic BP (mmHg)','80'],['Respiratory rate (/min)','16'],['SpO₂ (%)','98']];
   for (const [label, value] of readings) await userEvent.type(await within(dialog).findByLabelText(label), value);
   await userEvent.click(within(dialog).getByRole('button', { name: 'Save Vitals & continue' }));
   dialog = await screen.findByRole('dialog', { name: 'Vision', exact: true });
+  expect(dialog).toHaveClass('preemp-fullscreen');
   await userEvent.click(await within(dialog).findByRole('button', { name: 'Tested without glasses: normal vision' }));
   await userEvent.click(within(dialog).getByRole('button', { name: 'Save Vision & continue' }));
   dialog = await screen.findByRole('dialog', { name: 'Medical report', exact: true });
-  expect(within(dialog).getByText(worker.name, { exact: true })).toBeVisible();
+  expect(dialog).toHaveClass('preemp-fullscreen');
+  expect(dialog.querySelector('.preemp-screen-context')).toHaveTextContent(worker.name);
   expect(api.post.mock.calls.filter(([path]) => path === '/preemployment')).toHaveLength(1);
   expect(api.post.mock.calls.some(([path]) => path.endsWith('/finalize'))).toBe(false);
 });
@@ -145,4 +149,16 @@ it('retains the examination and its station draft when leaving the module and re
   await userEvent.click(screen.getByRole('button', { name: 'Continue to Vitals' }));
   expect(within(await screen.findByRole('dialog', { name: 'Vitals', exact: true })).getByLabelText('Height (cm)')).toHaveValue(171);
   expect(api.post.mock.calls.filter(([path]) => path === '/preemployment')).toHaveLength(1);
+});
+
+it('leaves the Examination parameters queue and its station dialog unchanged', async () => {
+  window.history.replaceState({}, '', '/?view=pre-emp&tab=exam');
+  const api=apiFor(), original=api.post.getMockImplementation();
+  api.post.mockImplementation((path,body)=>path==='/preemployment/search'?Promise.resolve({items:[initial],total:1}):original(path,body));
+  render(<PreEmploymentPage api={api} session={session} />);
+  await userEvent.click(await screen.findByRole('button',{name:'Vitals: Not Done',exact:true}));
+  const dialog=await screen.findByRole('dialog',{name:'Vitals',exact:true});
+  expect(dialog).not.toHaveClass('preemp-fullscreen');
+  expect(await within(dialog).findByRole('button',{name:'Save Vitals',exact:true})).toBeVisible();
+  expect(dialog.querySelector(':scope > form')).not.toBeNull();
 });

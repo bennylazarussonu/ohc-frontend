@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { canAccess } from './access.js';
 import { Button, Field, Loading, Notice, SurfacePanel } from './components.jsx';
 import { Activity, ClipboardCheck, Droplets, FileText, UserPlus, ShieldCheck } from 'lucide-react';
@@ -17,6 +17,7 @@ import { PreemploymentWorkerRegister } from './preemployment-worker-register.jsx
 import { ClinicalRowDetails } from './clinical-row-details.jsx';
 import { navigate } from './navigation.js';
 import './preemployment-journey.css';
+import { ExaminationScreenContext } from './examination-screen-context.jsx';
 
 const tabs = [['exam', 'Examination parameters', Activity], ['entry', 'Start examination', UserPlus], ['reports', 'Doctor review & reports', ClipboardCheck], ['blood', 'Blood group', Droplets]];
 export { preemploymentVitals as vitalsFields, visionFields } from './clinical-examination-fields.jsx';
@@ -40,7 +41,12 @@ function CandidateEntry({ api, onSaved }) {
   </details></fieldset><Notice>{error}</Notice><div className="clinical-form-footer"><span>Required: name, designation, identification marks and date of birth or age.</span><Button permission="preemployment:create" type="submit" busy={busy} disabled={busy}>{busy ? 'Opening examination…' : 'Start examination'}</Button></div></form></>}</SurfacePanel>;
 }
 
+function StationBody({ fullscreen, children }) {
+  return fullscreen ? <div className="preemp-fullscreen-scroll">{children}</div> : children;
+}
+
 function StationDialog({ api, session, target, onClose, onSaved, continuing = false }) {
+  const formId = useId();
   const resource = useRetainedResource(api, `/preemployment/${target.id}`);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -51,13 +57,14 @@ function StationDialog({ api, session, target, onClose, onSaved, continuing = fa
   const [reviewed, setReviewed] = useState(false);
   const [reloadReview, setReloadReview] = useState(false), [updatedReviewed, setUpdatedReviewed] = useState(false);
   const reloadSaved = () => { setReloadReview(true); setUpdatedReviewed(false); setError(''); resource.reload(); };
-  return <RecordDialog className="clinical-module-workspace clinical-exam-dialog compact-clinical-dialog" title={vitals ? 'Vitals' : 'Vision'} trapFocus busy={busy} onClose={onClose}>
+  const controls = <><Button variant="secondary" disabled={busy} onClick={onClose}>{continuing ? 'Back to examination' : 'Cancel'}</Button><Button permission="preemployment:examine" type="submit" form={formId} disabled={busy || resource.loading || !!resource.error || record?.status !== 'On-Going'} busy={busy}>{continuing ? `Save ${vitals ? 'Vitals' : 'Vision'} & continue` : `Save ${vitals ? 'Vitals' : 'Vision'}`}</Button></>;
+  return <RecordDialog className={`clinical-module-workspace clinical-exam-dialog compact-clinical-dialog${continuing ? ' preemp-fullscreen preemp-fullscreen-station' : ''}`} title={vitals ? 'Vitals' : 'Vision'} headerActions={continuing && <ExaminationScreenContext record={record} station={target.station} />} footer={continuing && record ? controls : undefined} trapFocus busy={busy} onClose={onClose}><StationBody fullscreen={continuing}>
     {resource.loading && !record ? <Loading /> : !record ? <><Notice>{resource.error}</Notice><Button onClick={resource.reload}>Reload examination</Button></> : record && <>
-      <ClinicalSteps steps={['Registration', 'Examination', 'Doctor review', 'Outcome']} current={1} /><p><strong>{record.candidate.name}</strong> · Examination {record.number}</p>
+      {!continuing && <><ClinicalSteps steps={['Registration', 'Examination', 'Doctor review', 'Outcome']} current={1} /><p><strong>{record.candidate.name}</strong> · Examination {record.number}</p></>}
       <p className="section-note">Review the recorded findings, then save.</p>
       {resource.error && <Notice>{resource.error}</Notice>}
       {reloadReview && <div className="preemp-reloaded-results"><strong>Latest saved results</strong><p className="section-note">Your unsaved entries are kept below. Compare them with the latest saved readings before continuing.</p><dl>{(vitals ? vitalsFields : visionFields).map(([key,label]) => <div key={key}><dt>{label}</dt><dd>{record[vitals ? 'vitals' : 'vision']?.[key] ?? '—'}</dd></div>)}</dl></div>}
-      <form onChangeCapture={event => { if (reloadReview && event.target.name !== 'updated_results_reviewed') setUpdatedReviewed(false); }} onSubmit={async event => {
+      <form id={formId} onChangeCapture={event => { if (reloadReview && event.target.name !== 'updated_results_reviewed') setUpdatedReviewed(false); }} onSubmit={async event => {
         event.preventDefault(); if (busy || !canExamine) return;
         if (resource.loading || resource.error || reloadReview && !updatedReviewed) { setError('Review the latest saved results before continuing.'); return; }
         const data = new FormData(event.currentTarget);
@@ -73,9 +80,9 @@ function StationDialog({ api, session, target, onClose, onSaved, continuing = fa
       {generated && <label className="clinical-review-check"><input type="checkbox" checked={reviewed} onChange={event => setReviewed(event.target.checked)} /> I confirm that I have reviewed and, where necessary, amended the recorded findings.</label>}
       {reloadReview && <label className="clinical-review-check"><input name="updated_results_reviewed" type="checkbox" required checked={updatedReviewed} disabled={resource.loading || !!resource.error} onChange={event => setUpdatedReviewed(event.target.checked)} />I have compared my entries with the latest saved results.</label>}
       {vitals && record.vitals && <p className="section-note">Saved BMI: {record.vitals.bmi} · Body surface area: {record.vitals.body_surface_area} m² · Chest expansion: {record.vitals.chest_expansion ?? 'Not recorded'} cm. Calculated values update when you save.</p>}
-      <Notice>{error}</Notice>{(error || resource.error) && <Button variant="secondary" disabled={busy || resource.loading} onClick={reloadSaved}>Reload saved results</Button>}<div className="worker-actions"><Button variant="secondary" disabled={busy} onClick={onClose}>{continuing ? 'Back to examination' : 'Cancel'}</Button><Button permission="preemployment:examine" type="submit" disabled={busy || resource.loading || !!resource.error || record.status !== 'On-Going'} busy={busy}>{continuing ? `Save ${vitals ? 'Vitals' : 'Vision'} & continue` : `Save ${vitals ? 'Vitals' : 'Vision'}`}</Button></div></form>
+      <Notice>{error}</Notice>{(error || resource.error) && <Button variant="secondary" disabled={busy || resource.loading} onClick={reloadSaved}>Reload saved results</Button>}{!continuing && <div className="worker-actions">{controls}</div>}</form>
     </>}
-  </RecordDialog>;
+  </StationBody></RecordDialog>;
 }
 
 export function nextExaminationStep(record) {
@@ -114,7 +121,7 @@ function FocusedExamination({ api, session, id, initial, onSaved, onList, onAnot
       {ongoing && <div className="preemp-journey-next"><div><strong>Next: {step === 'report' ? 'Doctor review' : step === 'vision' ? 'Vision examination' : 'Vital measurements'}</strong><p>{allowed(step) ? 'Continue this worker’s examination. Each step is saved separately.' : 'Awaiting authorised staff for this step. Saved progress remains available here.'}</p></div>{allowed(step) && <Button disabled={!usable} onClick={() => openTarget(step)}>{labels[step]}</Button>}</div>}
       {!ongoing && record.status !== 'Cancelled' && <p role="status">Examination completed. The outcome and report are available above.</p>}
     </>}
-    {Object.keys(panels).map(station => <div key={station} hidden={target !== station}>{station === 'report' ? <MedicalReportDialog api={api} session={session} target={{ id }} onClose={() => setTarget(null)} onEditStation={next => { setPanels(old => { const panels = { ...old }; delete panels.report; return panels; }); openTarget(next); }} onSaved={message => saved(message, undefined, station)} /> : <StationDialog api={api} session={session} target={{ id, station }} continuing onClose={() => setTarget(null)} onSaved={(message, updated) => saved(message, updated, station)} />}</div>)}
+    {Object.keys(panels).map(station => <div key={station} hidden={target !== station}>{station === 'report' ? <MedicalReportDialog fullscreen api={api} session={session} target={{ id }} onClose={() => setTarget(null)} onEditStation={next => { setPanels(old => { const panels = { ...old }; delete panels.report; return panels; }); openTarget(next); }} onSaved={message => saved(message, undefined, station)} /> : <StationDialog api={api} session={session} target={{ id, station }} continuing onClose={() => setTarget(null)} onSaved={(message, updated) => saved(message, updated, station)} />}</div>)}
   </section>;
 }
 

@@ -1,4 +1,5 @@
 import { canAccess } from './access.js';
+import { ExaminationScreenContext } from './examination-screen-context.jsx';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Button, Field, Loading, Notice, StatusBadge } from './components.jsx';
 import { preemploymentVitals } from './clinical-examination-fields.jsx';
@@ -60,7 +61,7 @@ function Findings({ record, onEditStation }) {
   </>;
 }
 
-export function MedicalReportDialog({ api, target, session, onClose, onSaved, onEditStation }) {
+export function MedicalReportDialog({ api, target, session, onClose, onSaved, onEditStation, fullscreen = false }) {
   const header = useLetterhead(session.organisation ? api : null, session.organisation?.id || session.organisation?.slug || session.organisation?.name || '');
   const resource = useResource(api, `/preemployment/${target.id}`);
   const doctors = useExaminers(api);
@@ -75,7 +76,7 @@ export function MedicalReportDialog({ api, target, session, onClose, onSaved, on
   const canReview = canAccess(session, 'preemployment:finalize', ['ADMIN', 'DOCTOR'].includes(session.user.role)) && record?.status === 'On-Going' && record?.vitals_status === 'Done' && record?.vision_status === 'Done';
   const examinerOptions = (doctors.data?.items || []).filter(doctor => session.user.role !== 'DOCTOR' || doctor.user_id === session.user.id);
   if (printing) return <Suspense fallback={<Loading />}><PrintableReport api={api} record={record} organisation={session.organisation} medicalFields={medicalFields} onClose={() => setPrinting(false)} /></Suspense>;
-  return <RecordDialog className="clinical-module-workspace clinical-exam-dialog compact-medical-report fcacc-review-dialog clinical-review-medical" title="Medical report" description={record ? `Pre-employment · Examination ${record.number} · ${record.status}` : 'Pre-employment examination'} busy={busy} onClose={onClose}>
+  return <RecordDialog className={`clinical-module-workspace clinical-exam-dialog compact-medical-report fcacc-review-dialog clinical-review-medical${fullscreen ? ' preemp-fullscreen preemp-fullscreen-report' : ''}`} title="Medical report" headerActions={fullscreen && <ExaminationScreenContext record={record} station="report" />} description={fullscreen ? undefined : record ? `Pre-employment · Examination ${record.number} · ${record.status}` : 'Pre-employment examination'} busy={busy} onClose={onClose}>
     {record && <ReviewNavigation bodyRef={body} disabled={busy} items={[[ 'worker', 'Candidate' ], ['observations', 'Observations'], ['vision', 'Vision'], ['examination', 'Assessment']]} />}
     {resource.loading ? <Loading /> : resource.error ? <Notice>{resource.error}</Notice> : record && <>
       <form className="medical-report-form" onChangeCapture={event => { if (event.target.closest('[data-clinical-wording-draft]')) return; setError(''); if (event.target.name !== 'findings_reviewed') setReviewed(false); }} onInvalid={event => { const disclosure = event.target.closest('details'); if (disclosure) disclosure.open = true; }} onSubmit={async event => {
