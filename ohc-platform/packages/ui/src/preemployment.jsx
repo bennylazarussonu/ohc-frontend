@@ -195,12 +195,23 @@ export function PreEmploymentPage({ api, session, active = true }) {
   const [lists, setLists] = useState({ exam: true });
   const [entryOpened, setEntryOpened] = useState(canAccess(session, 'preemployment:create'));
   const [openedRecord, setOpenedRecord] = useState(null);
-  const examinationId = new URLSearchParams(route).get('examination');
-  const focusedId = /^[a-f0-9]{24}$/i.test(examinationId || '') ? examinationId : null;
+  const [retainedId, setRetainedId] = useState(null);
+  const routeParams = new URLSearchParams(route);
+  const examinationId = routeParams.get('view') === 'pre-emp' ? routeParams.get('examination') : null;
+  const requestedId = /^[a-f0-9]{24}$/i.test(examinationId || '') ? examinationId : null;
+  const focusedId = requestedId || retainedId;
+  useEffect(() => {
+    const params = new URLSearchParams(route);
+    if (!active || params.get('view') !== 'pre-emp' || params.has('examination') || !retainedId) return;
+    params.set('examination', retainedId);
+    window.history.replaceState({}, '', `?${params}`);
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  }, [active, route, retainedId]);
   const select = value => { setTab(value); if (value === 'entry') setEntryOpened(true); else setLists(previous => ({ ...previous, [value === 'reports' ? reportTab : value === 'blood' ? bloodTab : 'exam']: true })); };
   const routeKey = `${activation}:${route}`;
   if (active && routeKey !== appliedRoute) {
     setAppliedRoute(routeKey);
+    if (requestedId && requestedId !== retainedId) setRetainedId(requestedId);
     const params = new URLSearchParams(route), requestedTab = params.get('tab');
     if (params.get('view') === 'pre-emp' && ['exam', 'reports', 'blood', 'entry'].includes(requestedTab)) {
       if (requestedTab === 'reports' && ['ready', 'fit', 'unfit', 'cancelled', 'all'].includes(params.get('stage'))) {
@@ -210,8 +221,8 @@ export function PreEmploymentPage({ api, session, active = true }) {
   }
   const saved = text => { setMessage(text); setRevision(value => value + 1); };
   const listTab = tab === 'reports' ? reportTab : tab === 'blood' ? bloodTab : tab;
-  const openExamination = (text, record) => { saved(text); setOpenedRecord(record); select('entry'); navigate(`?view=pre-emp&tab=entry&examination=${record.id}`); };
-  const leaveExamination = destination => { setOpenedRecord(null); select(destination); navigate(`?view=pre-emp&tab=${destination}`); };
+  const openExamination = (text, record) => { saved(text); setOpenedRecord(record); setRetainedId(record.id); select('entry'); navigate(`?view=pre-emp&tab=entry&examination=${record.id}`); };
+  const leaveExamination = destination => { setOpenedRecord(null); setRetainedId(null); select(destination); navigate(`?view=pre-emp&tab=${destination}`); };
   const browseExaminations = () => { setReportTab('all'); setLists(old => ({ ...old, all: true })); select('reports'); navigate(`?view=pre-emp&tab=reports&stage=all&examination=${focusedId}`); };
   return <div className="clinical-module-workspace clinical-medical-workspace compact-clinical-workspace"><ClinicalModuleHeader title="Pre-Employment" icon={ClipboardCheck} items={tabs.filter(([key]) => key !== 'entry' || canAccess(session, 'preemployment:create'))} current={tab} onChange={value => { select(value); navigate(`?view=pre-emp&tab=${value}${focusedId ? `&examination=${focusedId}` : ''}`); }} />
     <Notice success>{message}</Notice>

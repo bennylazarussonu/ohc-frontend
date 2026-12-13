@@ -1,4 +1,4 @@
-import { render, screen, within, waitFor } from '@testing-library/react';
+import { act, render, screen, within, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { PreEmploymentPage, nextExaminationStep } from '../src/preemployment.jsx';
@@ -127,4 +127,22 @@ it('reloads a changed examination without losing typed readings and requires rev
   await userEvent.click(within(dialog).getByRole('checkbox', { name: 'I have compared my entries with the latest saved results.' }));
   await userEvent.click(within(dialog).getByRole('button', { name: 'Save Vitals & continue' }));
   await waitFor(() => expect(api.post).toHaveBeenCalledWith(`/preemployment/${initial.id}/vitals`, expect.objectContaining({version:2,height:170})));
+});
+
+it('retains the examination and its station draft when leaving the module and returning', async () => {
+  const api = apiFor();
+  const view = render(<PreEmploymentPage api={api} session={session} />);
+  await userEvent.click(await screen.findByRole('button', { name: 'Select worker 7' }));
+  await userEvent.click(within(screen.getByRole('group', { name: 'Candidate identity' }).closest('form')).getByRole('button', { name: 'Start examination', exact: true }));
+  const dialog = await screen.findByRole('dialog', { name: 'Vitals', exact: true });
+  await userEvent.type(await within(dialog).findByLabelText('Height (cm)'), '171');
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Back to examination' }));
+  view.rerender(<PreEmploymentPage api={api} session={session} active={false} />);
+  act(() => { window.history.pushState({}, '', '/?view=opd'); window.dispatchEvent(new PopStateEvent('popstate')); });
+  act(() => { window.history.pushState({}, '', '/?view=pre-emp'); window.dispatchEvent(new PopStateEvent('popstate')); });
+  view.rerender(<PreEmploymentPage api={api} session={session} active />);
+  await waitFor(() => expect(window.location.search).toContain('examination=' + initial.id));
+  await userEvent.click(screen.getByRole('button', { name: 'Continue to Vitals' }));
+  expect(within(await screen.findByRole('dialog', { name: 'Vitals', exact: true })).getByLabelText('Height (cm)')).toHaveValue(171);
+  expect(api.post.mock.calls.filter(([path]) => path === '/preemployment')).toHaveLength(1);
 });
