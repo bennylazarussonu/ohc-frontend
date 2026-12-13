@@ -22,12 +22,12 @@ it('keeps draft wording in the side panel until explicitly applied', async () =>
   const changed = vi.fn(), assessed = vi.fn();
   render(<RenewalExaminationFields findings={findings} onDraftChange={changed} onAssessmentChange={assessed} />);
   expect(screen.queryByRole('button', { name: 'Use standard wording' })).not.toBeInTheDocument();
-  await userEvent.click(screen.getByRole('button', { name: 'Renewal wording shortcuts' }));
-  const drawer = screen.getByRole('dialog', { name: 'Renewal wording' });
+  await userEvent.click(screen.getByRole('button', { name: 'General condition wording shortcuts' }));
+  const drawer = screen.getByRole('dialog', { name: 'General condition wording' });
   await userEvent.click(within(drawer).getByRole('button', { name: 'Use standard wording' }));
   expect(screen.getByLabelText('General condition')).toHaveValue(findings.general_condition);
   await userEvent.click(within(drawer).getByRole('button', { name: 'Close', exact: true }));
-  await userEvent.click(screen.getByRole('button', { name: 'Renewal wording shortcuts' }));
+  await userEvent.click(screen.getByRole('button', { name: 'General condition wording shortcuts' }));
   expect(within(drawer).getByLabelText('General condition wording preview')).toHaveValue(wordingDefaults['examination.general']);
   await userEvent.click(within(drawer).getByRole('button', { name: 'Apply wording' }));
   expect(screen.getByLabelText('General condition')).toHaveValue(wordingDefaults['examination.general']);
@@ -38,10 +38,11 @@ it('keeps draft wording in the side panel until explicitly applied', async () =>
 it('defers only after applying Unfit wording and preserves manual remarks when returning to Fit', async () => {
   const assessed = vi.fn();
   render(<RenewalExaminationFields findings={findings} onAssessmentChange={assessed} />);
-  await userEvent.click(screen.getByRole('button', { name: 'Renewal wording shortcuts' }));
-  const drawer = screen.getByRole('dialog', { name: 'Renewal wording' });
+  await userEvent.selectOptions(screen.getByLabelText('Renewal assessment'), 'Unfit');
+  await userEvent.click(screen.getByRole('button', { name: 'Remarks wording shortcuts' }));
+  const drawer = screen.getByRole('dialog', { name: 'Remarks wording' });
   await userEvent.click(within(drawer).getByRole('button', { name: 'Unfit wording' }));
-  expect(assessed).not.toHaveBeenCalled();
+  expect(assessed).toHaveBeenCalledOnce();
   expect(screen.getByLabelText('Remarks')).toHaveValue(findings.remarks);
   await userEvent.click(within(drawer).getByRole('button', { name: 'Apply wording' }));
   expect(assessed).toHaveBeenLastCalledWith('Unfit');
@@ -54,8 +55,8 @@ it('defers only after applying Unfit wording and preserves manual remarks when r
 it('closing a wording panel does not close the containing renewal editor', async () => {
   const close = vi.fn();
   render(<RecordDialog title="Edit ID Renewal" onClose={close}><RenewalExaminationFields findings={findings} /></RecordDialog>);
-  await userEvent.click(screen.getByRole('button', { name: 'Renewal wording shortcuts' }));
-  const drawer = screen.getByRole('dialog', { name: 'Renewal wording' });
+  await userEvent.click(screen.getByRole('button', { name: 'General condition wording shortcuts' }));
+  const drawer = screen.getByRole('dialog', { name: 'General condition wording' });
   expect(within(drawer).queryByRole('button', { name: 'Unfit wording' })).not.toBeInTheDocument();
   fireEvent(drawer, new Event('cancel', { bubbles: true, cancelable: true }));
   await waitFor(() => expect(drawer).not.toBeVisible());
@@ -83,8 +84,10 @@ it('keeps ineligible and Unfit renewals blocked without changing validity', asyn
   view.unmount();
   const api = apiFor();
   render(<RenewalsPage api={api} session={session} initialWorkerId={worker.id} />);
-  await userEvent.click(await screen.findByRole('button', { name: 'Renewal wording shortcuts' }));
-  const drawer = screen.getByRole('dialog', { name: 'Renewal wording' });
+  await screen.findByLabelText('Renewal assessment');
+  await userEvent.selectOptions(screen.getByLabelText('Renewal assessment'), 'Unfit');
+  await userEvent.click(screen.getByRole('button', { name: 'Remarks wording shortcuts' }));
+  const drawer = screen.getByRole('dialog', { name: 'Remarks wording' });
   await userEvent.click(within(drawer).getByRole('button', { name: 'Unfit wording' }));
   await userEvent.click(within(drawer).getByRole('button', { name: 'Apply wording' }));
   expect(screen.getByRole('button', { name: 'Review renewal', exact: true })).toBeDisabled();
@@ -97,12 +100,12 @@ it('requires renewed Doctor approval after applying changed wording but not just
   render(<RenewalsPage api={api} session={{ ...session, user: { ...session.user, role: 'DOCTOR' } }} initialWorkerId={worker.id} />);
   const approved = await screen.findByRole('checkbox', { name: /I have personally examined/ });
   await userEvent.click(approved);
-  await userEvent.click(screen.getByRole('button', { name: 'Renewal wording shortcuts' }));
-  let drawer = screen.getByRole('dialog', { name: 'Renewal wording' });
+  await userEvent.click(screen.getByRole('button', { name: 'General condition wording shortcuts' }));
+  let drawer = screen.getByRole('dialog', { name: 'General condition wording' });
   await userEvent.click(within(drawer).getByRole('button', { name: 'Close', exact: true }));
   expect(approved).toBeChecked();
-  await userEvent.click(screen.getByRole('button', { name: 'Renewal wording shortcuts' }));
-  drawer = screen.getByRole('dialog', { name: 'Renewal wording' });
+  await userEvent.click(screen.getByRole('button', { name: 'General condition wording shortcuts' }));
+  drawer = screen.getByRole('dialog', { name: 'General condition wording' });
   await userEvent.click(within(drawer).getByRole('button', { name: 'Use standard wording' }));
   await userEvent.click(within(drawer).getByRole('button', { name: 'Apply wording' }));
   expect(approved).not.toBeChecked();

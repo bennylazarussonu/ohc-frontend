@@ -72,7 +72,7 @@ export function MedicalReportDialog({ api, target, session, onClose, onSaved, on
   if (printing) return <Suspense fallback={<Loading />}><PrintableReport api={api} record={record} organisation={session.organisation} medicalFields={medicalFields} onClose={() => setPrinting(false)} /></Suspense>;
   return <RecordDialog className="clinical-module-workspace clinical-exam-dialog compact-medical-report" title="Medical report" busy={busy} onClose={onClose}>
     {resource.loading ? <Loading /> : resource.error ? <Notice>{resource.error}</Notice> : record && <>
-      <form className="medical-report-form" onChangeCapture={event => { setError(''); if (event.target.name !== 'findings_reviewed') setReviewed(false); }} onInvalid={event => { const disclosure = event.target.closest('details'); if (disclosure) disclosure.open = true; }} onSubmit={async event => {
+      <form className="medical-report-form" onChangeCapture={event => { if (event.target.closest('[data-clinical-wording-draft]')) return; setError(''); if (event.target.name !== 'findings_reviewed') setReviewed(false); }} onInvalid={event => { const disclosure = event.target.closest('details'); if (disclosure) disclosure.open = true; }} onSubmit={async event => {
         event.preventDefault(); if (busy || !canReview) return;
         if (!reviewed) { setError('Confirm that you have reviewed all examination findings.'); return; }
         const form = event.currentTarget; const data = new FormData(form);

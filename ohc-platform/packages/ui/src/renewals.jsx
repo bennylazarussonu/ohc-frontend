@@ -54,7 +54,7 @@ function RenewalExaminationForm({ api, session, history, disabled = false, onSav
   const action = <div className="renewal-save-controls"><span role="status">{busy ? 'Preparing preview...' : assessment === 'Unfit' ? 'Renewal deferred' : 'Not saved'}</span><Button permission="renewals:create" type="submit" form={formId} disabled={reviewDisabled} busy={busy} title="Review the report before confirming this renewal"><ClipboardCheck size={16} aria-hidden="true" />Review renewal</Button></div>;
 
   return <>
-    <form id={formId} className="clinical-renewal-form" onChangeCapture={event=>{if(!event.target.closest('[data-renewal-wording-draft]')&&event.target.name!=='certification_reviewed')setCertificationRevision(value=>value+1);}} onClickCapture={event=>{if(!event.target.closest('[data-renewal-wording-draft], [data-renewal-wording-toggle]')&&event.target.closest('button[type="button"]'))setCertificationRevision(value=>value+1);}} onSubmit={async event => {
+    <form id={formId} className="clinical-renewal-form" onChangeCapture={event=>{if(!event.target.closest('[data-clinical-wording-draft]')&&event.target.name!=='certification_reviewed')setCertificationRevision(value=>value+1);}} onClickCapture={event=>{if(!event.target.closest('[data-clinical-wording-draft], [data-clinical-wording-toggle]')&&event.target.closest('button[type="button"]'))setCertificationRevision(value=>value+1);}} onSubmit={async event => {
       event.preventDefault(); if (busy || disabled) return;
       if(assessment==='Unfit'){setError('Renewal is deferred for this Unfit assessment. Existing validity has not been changed.');return;}
       const form = event.currentTarget; const fields = new FormData(form);

@@ -1,7 +1,8 @@
 import { useDraftWording } from './wording-context.jsx';
 import { useState } from 'react';
-import { Check, FilePenLine } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { Button, Field } from './components.jsx';
+import { FieldWording } from './field-wording.jsx';
 import { ExaminationWording } from './examination-wording.jsx';
 import './clinical-capture.css';
 
@@ -33,12 +34,16 @@ export function VisionFields({ vision = {} }) {
     const keys = [`far_right_${suffix}`, `far_left_${suffix}`, `near_right_${suffix}`, `near_left_${suffix}`];
     return keys.every(key => values[key].trim()) ? text('vision.note', { distance_right: values[keys[0]].trim(), distance_left: values[keys[1]].trim(), near_right: values[keys[2]].trim(), near_left: values[keys[3]].trim() }) : '';
   };
-  const fillNotes = () => setValues(old => ({ ...old, without_glasses_diagnosis: old.without_glasses_diagnosis.trim() ? old.without_glasses_diagnosis : visionNote('wo'), with_glasses_diagnosis: old.with_glasses_diagnosis.trim() ? old.with_glasses_diagnosis : visionNote('w') }));
+
   const apply = (keys, value) => {
     if (keys.some(key => values[key].trim() && values[key].trim() !== value)) { setReplacement({ keys, value }); return; }
     setValues(old => ({ ...old, ...Object.fromEntries(keys.map(key => [key, value])) }));
   };
-  const input = key => <Field key={key} name={key} label={visionFields.find(([name]) => name === key)[1]} value={values[key]} multiline={key.includes('diagnosis')} rows={3} onChange={event => { setReplacement(null); setValues(old => ({ ...old, [key]: event.target.value })); }} required={key.endsWith('_wo') || key === 'color_perception'} maxLength={key.includes('diagnosis') ? 1000 : key === 'color_perception' ? 200 : 30} />;
+  const input = key => {
+    const label = visionFields.find(([name]) => name === key)[1];
+    if (key.includes('diagnosis')) return <FieldWording key={key} name={key} label={label} multiline rows={3} maxLength={1000} value={values[key]} contextKey={visionNote(key === 'without_glasses_diagnosis' ? 'wo' : 'w')} shortcuts={[{ label: 'Use entered readings', value: visionNote(key === 'without_glasses_diagnosis' ? 'wo' : 'w') }]} wordingHint="Wording uses this result's entered distance and near readings only. Review before applying." onChange={value => { setReplacement(null); setValues(old => ({ ...old, [key]: value })); }} />;
+    return <Field key={key} name={key} label={label} value={values[key]} onChange={event => { setReplacement(null); setValues(old => ({ ...old, [key]: event.target.value })); }} required={key.endsWith('_wo') || key === 'color_perception'} maxLength={key === 'color_perception' ? 200 : 30} />;
+  };
   const pair = (title, right, left, action) => <div className="capture-vision-row"><strong>{title}</strong>{input(right)}{input(left)}{action && <div className="capture-vision-row-actions">{action}</div>}</div>;
   const heading = <div className="capture-vision-columns" aria-hidden="true"><span>Test</span><span>Right eye</span><span>Left eye</span><span>Tested result</span></div>;
   return <div className="capture-vision-fields">
@@ -50,7 +55,7 @@ export function VisionFields({ vision = {} }) {
       <p className="section-note">Distance: e.g. 6/6 or 6/9 · Near: e.g. N6 or N8. Use shortcuts only after testing.</p>
     </section>
     <details className="clinical-reference" open={Object.entries(vision).some(([key,value]) => key.endsWith('_w') && value) || undefined}><summary>With glasses · if tested</summary><div className="capture-shortcuts"><Button variant="secondary" aria-label="Tested with glasses: both eyes 6/6 and N6" onClick={correctedShortcut}><Check size={14} aria-hidden="true" />Tested: 6/6 + N6</Button><span className="section-note">Fills empty fields only.</span></div><div className="capture-vision-matrix">{heading}{pair('Distance','far_right_w','far_left_w')}{pair('Near','near_right_w','near_left_w')}</div><p className="section-note">Enter all four corrected results or leave all four blank.</p></details>
-    <details className="clinical-reference"><summary>Vision notes</summary><div className="capture-shortcuts"><Button variant="secondary" aria-label="Fill vision wording from entered results" disabled={!((visionNote('wo') && !values.without_glasses_diagnosis.trim()) || (visionNote('w') && !values.with_glasses_diagnosis.trim()))} onClick={fillNotes}><FilePenLine size={14} aria-hidden="true" />Wording shortcut</Button><span className="section-note">Uses the entered readings. Your notes are kept.</span></div><div className="form-grid">{input('without_glasses_diagnosis')}{input('with_glasses_diagnosis')}</div></details>
+    <details className="clinical-reference"><summary>Vision notes</summary><div className="form-grid">{input('without_glasses_diagnosis')}{input('with_glasses_diagnosis')}</div></details>
   </div>;
 }
 
