@@ -16,6 +16,7 @@ def public(doctor):
     return {
         "id": str(doctor["_id"]),
         "user_id": str(doctor["user_id"]),
+        "version": doctor.get("version", 1),
         **{key: doctor[key] for key in ["number", "name", "qualification", "designation", "regn_no"]},
         "available": doctor.get("available", True),
         "created_at": doctor["created_at"].isoformat(),
@@ -38,6 +39,39 @@ def username_base(name):
 class Doctors:
     def __init__(self, service):
         self.service, self.db = service, service.db
+
+    def save_own_admin(self, principal, data, request_id):
+        """Clinical credentials for the existing admin login; no account provisioning."""
+        def action(session):
+            org = self.service.admin_lock(principal, session)
+            actor, timestamp = principal['user']['_id'], datetime.now(timezone.utc)
+            query = {'organisation_id': org, 'user_id': actor}
+            record = self.db.doctors.find_one(query, session=session)
+            if (record.get('version', 1) if record else 0) != data.version:
+                raise HTTPException(409, 'Your clinical profile changed. Reopen it before saving.')
+            fields = data.model_dump(exclude={'version'})
+            key = registration_key(fields['regn_no'])
+            duplicate = self.db.doctors.find_one({'organisation_id': org, 'registration_key': key}, session=session)
+            if duplicate and (not record or duplicate['_id'] != record['_id']):
+                raise HTTPException(409, 'This registration number belongs to another doctor profile. Ask the Administrator to review the existing profile.')
+            if record:
+                record.update(fields, registration_key=key, version=record.get('version', 1) + 1,
+                              updated_at=timestamp, updated_by=actor)
+                self.db.doctors.replace_one({'_id': record['_id'], **query}, record, session=session)
+            else:
+                sequence = self.db.counters.find_one_and_update(
+                    {'_id': f'doctor:{org}'},
+                    {'$inc': {'value': 1}, '$setOnInsert': {'schema_version': 1, 'created_at': timestamp, 'created_by': actor},
+                     '$set': {'updated_at': timestamp, 'updated_by': actor}},
+                    upsert=True, return_document=ReturnDocument.AFTER, session=session)
+                record = persisted(DoctorDocument, **query, number=sequence['value'], **fields,
+                                   registration_key=key, created_at=timestamp, updated_at=timestamp,
+                                   created_by=actor, updated_by=actor)
+                self.db.doctors.insert_one(record, session=session)
+            self.service.audit(session, 'doctor.self_profile_saved', actor, org, record['_id'], request_id,
+                               metadata={'version': record['version'], 'user_id': str(actor)})
+            return self.get(principal, own=True, session=session)
+        return self.service.transact(action, duplicate_detail='This clinical profile or registration already exists. Reload and review it.')
 
     def create(self, principal, data, request_id, organisation_id=None):
         password = secrets.token_urlsafe(24)
@@ -158,7 +192,7 @@ class Doctors:
                             {"$eq": [{"$arrayElemAt": ["$account.active", 0]}, True]},
                             {"$eq": [{"$arrayElemAt": ["$account.kind", 0]}, "organisation"]},
                             {"$eq": [{"$arrayElemAt": ["$membership.active", 0]}, True]},
-                            {"$eq": [{"$arrayElemAt": ["$membership.role", 0]}, "DOCTOR"]},
+                            {"$in": [{"$arrayElemAt": ["$membership.role", 0]}, ["DOCTOR", "ADMIN"]]},
                             {"$eq": [{"$arrayElemAt": ["$membership.organisation_id", 0]}, org_id]},
                         ]
                     }
@@ -192,7 +226,7 @@ class Doctors:
 
     def get(self, principal, target=None, own=False, session=None):
         if own:
-            if principal["membership"]["role"] != "DOCTOR":
+            if principal["membership"]["role"] not in ("DOCTOR", "ADMIN"):
                 raise HTTPException(404, "Linked doctor record not found")
             extra = {"user_id": principal["user"]["_id"]}
         else:

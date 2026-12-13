@@ -103,10 +103,23 @@ class DoctorCreate(Input):
         return value.strip()
 
 
+class DoctorSelfSave(DoctorCreate):
+    version: int = Field(default=0, ge=0)
+    qualification: str = Field(min_length=1, max_length=200)
+
+    @field_validator("qualification")
+    @classmethod
+    def require_qualification(cls, value):
+        if not value.strip():
+            raise ValueError("Enter your clinical qualification")
+        return value.strip()
+
+
 class PublicDoctor(BaseModel):
     id: str
     number: int
     user_id: str
+    version: int = 1
     name: str
     qualification: str
     designation: str

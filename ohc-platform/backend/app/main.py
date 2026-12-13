@@ -22,6 +22,7 @@ from .request_metadata import capture_request
 from .schemas import (
     DoctorCreate,
     DoctorCreated,
+    DoctorSelfSave,
     Login,
     NotificationCreate,
     NotificationPage,
@@ -611,6 +612,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             @router.get("/doctors/me", response_model=PublicDoctor)
             def my_doctor(p=Depends(ready_principal), svc=Depends(service)):
                 return svc.doctors.get(p, own=True)
+
+            @router.put('/doctors/me', response_model=PublicDoctor, dependencies=[Depends(csrf_check)])
+            def save_my_doctor(data: DoctorSelfSave, request: Request, p=Depends(admin), svc=Depends(service)):
+                return svc.doctors.save_own_admin(p, data, request.state.request_id)
 
             @router.get("/doctors/{target}", response_model=PublicDoctor)
             def doctor(target: str, p=Depends(ready_principal), svc=Depends(service)):

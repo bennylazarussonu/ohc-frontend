@@ -1,0 +1,35 @@
+/* Independent full-width stages keep shortcut editing out of the clinical layout. */
+.opd-consultation-form.opd-compact-flow .opd-current-recorder { font-size:12px;color:var(--color-muted);margin:-4px 0 12px; }
+.opd-consultation-form.opd-compact-flow .opd-consultation-overview,
+.opd-consultation-form.opd-compact-flow .opd-treatment-overview { display:grid;grid-template-columns:minmax(0,1fr);gap:12px; }
+.opd-consultation-form.opd-compact-flow .opd-observations-strip { margin-bottom:12px; }
+.opd-consultation-form.opd-compact-flow .opd-observations-strip .opd-current-readings { grid-template-columns:repeat(7,minmax(0,1fr));gap:12px; }
+.opd-consultation-form.opd-compact-flow .opd-consultation-overview .opd-notes-grid { grid-template-columns:repeat(3,minmax(0,1fr));gap:12px; }
+.opd-consultation-form.opd-compact-flow .opd-consultation-overview .opd-notes-grid > * { min-width:0;grid-column:auto;grid-row:auto; }
+.opd-consultation-form.opd-compact-flow .opd-treatment-overview > section { padding:12px 14px; }
+.opd-consultation-form.opd-compact-flow .opd-treatment-overview .opd-advice-grid { grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:10px; }
+.opd-consultation-form.opd-compact-flow :is(.opd-notes-grid,.opd-advice-grid) textarea { field-sizing:content;min-height:72px;max-height:240px;resize:vertical; }
+.opd-consultation-form.opd-compact-flow .opd-advice-grid > div > .button { font-size:12px;min-height:32px;padding:4px 8px; }
+body .record-dialog.opd-wording-drawer { width:min(520px,calc(100vw - 16px));max-width:none;height:100dvh;max-height:100dvh;margin:0 0 0 auto;padding:18px;border-radius:12px 0 0 12px; }
+.opd-wording-drawer > .record-dialog-heading { margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--color-rule); }
+.opd-wording-drawer .ohc-consultation-shortcut-title { flex-wrap:wrap; }
+.opd-wording-drawer .ohc-consultation-shortcut-settings { width:100%;flex-wrap:wrap; }
+.opd-wording-drawer .ohc-consultation-quick-section { padding:12px;margin-bottom:12px; }
+.opd-wording-drawer :is(.ohc-consultation-complaint,.ohc-consultation-assessment) { margin-top:12px; }
+.opd-wording-drawer .ohc-consultation-prompt-grid { grid-template-columns:repeat(2,minmax(0,1fr));gap:10px; }
+.opd-wording-drawer > .form-dialog-footer { display:flex;justify-content:flex-end;gap:8px;position:sticky;bottom:-18px;background:var(--color-cotton);border-top:1px solid var(--color-rule);padding:12px 0;margin-top:16px;z-index:2; }
+.doctor-self-profile { display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:14px;border:1px solid var(--color-rule);border-radius:8px;margin-bottom:16px;background:var(--color-cotton); }
+.doctor-self-profile h2 { margin:0;font-size:16px; }.doctor-self-profile p { font-size:13px;margin:4px 0 0;max-width:70ch;overflow-wrap:anywhere; }
+@media(max-width:1100px) { .opd-consultation-form.opd-compact-flow .opd-observations-strip .opd-current-readings { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+@media(max-width:800px) { .opd-consultation-form.opd-compact-flow :is(.opd-notes-grid,.opd-treatment-overview .opd-advice-grid) { grid-template-columns:minmax(0,1fr); } }
+@media(max-width:600px) {
+ .opd-consultation-form.opd-compact-flow .opd-observations-strip .opd-current-readings { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ body .record-dialog.opd-wording-drawer { width:100vw;max-width:100vw;margin:0;padding:12px;border-radius:0; }
+ .opd-wording-drawer > .form-dialog-footer { bottom:-12px; }
+ .opd-wording-drawer :is(input,select,textarea) { font-size:16px; }
+ .opd-wording-drawer .button { min-height:44px; }
+}
+
+body .record-dialog.opd-wording-drawer[open] { display:flex;flex-direction:column;overflow:hidden; }
+.opd-wording-drawer > .record-dialog-heading,.opd-wording-drawer > .form-dialog-footer { flex:none; }
+.opd-wording-drawer > .opd-wording-body { overflow-y:auto;min-height:0;padding-right:4px; }

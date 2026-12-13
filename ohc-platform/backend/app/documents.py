@@ -77,6 +77,7 @@ class NotificationDocument(Entity):
 class DoctorDocument(Entity):
     organisation_id: ObjectId
     user_id: ObjectId
+    version: int = Field(default=1, ge=1)
     number: int = Field(ge=1)
     name: str
     qualification: str

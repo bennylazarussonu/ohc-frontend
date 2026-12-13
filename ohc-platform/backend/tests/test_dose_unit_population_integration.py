@@ -6,7 +6,6 @@ import unittest
 from uuid import uuid4
 
 import test_admin_opd_integration as fixtures
-from fastapi import HTTPException
 from app.medicine_schemas import MedicineCreate
 from app.opd_schemas import OPDCreate
 
@@ -72,7 +71,7 @@ class DoseUnitPopulationTests(unittest.TestCase):
         self.assertEqual(list(self.db.medicines.find({})), before)
         self.assertEqual(self.db.audit.count_documents({'action': 'medicine.dose_unit_populated'}), 0)
 
-    def test_blank_master_reproduces_error_then_admin_and_doctor_can_save(self):
+    def test_doctor_choice_saves_before_and_after_master_population(self):
         m = self.db.medicines.find_one({'drug_name_and_dose': 'CAP.ACITRETIN_25MG'})
         def data():
             return OPDCreate(request_key=uuid4(), worker_id=str(self.f.worker['_id']),
@@ -81,10 +80,9 @@ class DoseUnitPopulationTests(unittest.TestCase):
                 prescriptions=[{'medicine_id': str(m['_id']), 'medicine_name': m['drug_name_and_dose'],
                     'dose': 2, 'dose_unit': 'capsule', 'frequency': 'OD', 'days': 3,
                     'route_of_administration': 'Oral', 'quantity': 6}])
-        with self.assertRaises(HTTPException) as error:
-            self.svc.opd.create(self.f.admin, data(), 'dummy-blocked')
-        self.assertIn('dose unit in the medicine catalogue', error.exception.detail)
-        self.assertEqual(self.db.opd.count_documents({}), 0)
+        saved = self.svc.opd.create(self.f.admin, data(), 'dummy-before-backfill')
+        self.assertEqual(saved['prescriptions'][0]['dose_unit'], 'capsule')
+        self.assertNotIn('dose_unit', self.db.medicines.find_one({'_id': m['_id']}))
         population.apply_plan(self.svc, self.plan(), self.org, 'dummy-backfill')
         for actor in [self.f.admin, self.f.doctor]:
             result = self.svc.opd.create(actor, data(), 'dummy-save')

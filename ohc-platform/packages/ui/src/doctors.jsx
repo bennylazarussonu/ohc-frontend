@@ -5,6 +5,7 @@ import { SettingsPage } from './settings-page.jsx';
 import { CredentialHandoff } from './credential-handoff.jsx';
 import { goToPage, pageFromUrl, useResource } from './hooks.js';
 import { FormDialog } from './components/ui/form-dialog.jsx';
+import { DoctorSelfProfile } from './doctor-self-profile.jsx';
 
 function AddDoctor({ api, onSaved, onStarting, onClose }) {
   const formId = useId();
@@ -47,6 +48,7 @@ export function DoctorsPage({ api, session }) {
     { id: 'availability', header: 'Clinical selection', cell: doctor => <StatusBadge tone={doctor.available ? 'success' : 'neutral'}>{doctor.available ? 'Available' : 'Unavailable'}</StatusBadge> },
   ];
   return <SettingsPage wide title="Doctors" description="Doctor records, qualifications and clinical registration details." actions={session.permissions.includes('users:manage') && <Button onClick={() => { setAdding(true); setHandoff(null); setMessage(''); }}><Plus size={17} />Add Doctor</Button>}>
+    {session.user?.role === 'ADMIN' && <DoctorSelfProfile api={api} user={session.user} onSaved={() => resource.reload()} />}
     {adding && session.permissions.includes('users:manage') && <AddDoctor api={api} onClose={() => setAdding(false)} onStarting={() => { setHandoff(null); setMessage(''); }} onSaved={result => {
       setAdding(false); setHandoff(result.credentials); setCreated(result.doctor); setMessage(`${result.doctor.name}: doctor and login created successfully.`); resource.reload();
     }} />}

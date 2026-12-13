@@ -28,7 +28,7 @@ function useShortcutPreferences(session) {
   return [preferences, change];
 }
 
-export function OHCConsultationFields({ api, session, complaint, diagnosis, onComplaintChange, onDiagnosisChange, onTemplate, disabled = false, compact = false, shortcutsOpen: controlledOpen, showShortcutToggle = true, shortcutPanelId }) {
+export function OHCConsultationFields({ api, session, complaint, diagnosis, onComplaintChange, onDiagnosisChange, onTemplate, disabled = false, compact = false, shortcutsOpen: controlledOpen, showShortcutToggle = true, shortcutPanelId, suggestions = true, complaintLabel = 'Presenting Complaint', diagnosisLabel = 'Diagnosis' }) {
   const text = useDraftWording();
   const id = useId();
   const [localShortcutsOpen, setShortcutsOpen] = useState(!compact);
@@ -105,7 +105,7 @@ export function OHCConsultationFields({ api, session, complaint, diagnosis, onCo
           if (!result.error) { if (result.changed) applyValue('complaint', result.value, drafts); setDrafts(previous => ({ ...previous, [group.id]: { ...draft, lastWording: held.wording } })); setHeld(null); }
         }}>Add selected wording</Button><small>{held.wording}</small></div>}
       </section>}
-      <OPDTemplateField compact={compact} api={api} field="complaint" label="Presenting Complaint" value={complaint} onChange={onComplaintChange} onTemplate={onTemplate} disabled={disabled} />
+      <OPDTemplateField suggestions={suggestions} compact={compact} api={api} field="complaint" label={complaintLabel} value={complaint} onChange={onComplaintChange} onTemplate={onTemplate} disabled={disabled} />
     </div>
     <div className="ohc-consultation-assessment">
       {expanded && <section className="ohc-consultation-quick-section" aria-label="Assessment shortcuts" onChange={ignoreFormChange}>
@@ -118,7 +118,7 @@ export function OHCConsultationFields({ api, session, complaint, diagnosis, onCo
           <small className="ohc-consultation-help">Add after assessment. Complaint choices never assign a diagnosis.</small>
         </> : <p className="ohc-consultation-help">An authorised clinician completes the assessment. Record the worker’s complaint and send the visit for consultation.</p>}
       </section>}
-      <OPDTemplateField compact={compact} api={api} field="diagnosis" label="Diagnosis" value={diagnosis} onChange={onDiagnosisChange} onTemplate={onTemplate} disabled={disabled} />
+      <OPDTemplateField suggestions={suggestions} compact={compact} api={api} field="diagnosis" label={diagnosisLabel} value={diagnosis} onChange={onDiagnosisChange} onTemplate={onTemplate} disabled={disabled} />
     </div>
     {enabled && (error || undo) && <div className="ohc-consultation-feedback" id={`${id}-feedback`}><Notice>{error}</Notice>{undo && <Button variant="ghost" disabled={disabled} onClick={undoWording}><Undo2 size={14} aria-hidden="true" />Undo last wording</Button>}</div>}
   </>;

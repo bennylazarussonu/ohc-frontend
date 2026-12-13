@@ -87,7 +87,14 @@ class OPD:
     def doctor(self, principal, target, session=None):
         role = principal["membership"]["role"]
         if role != 'DOCTOR' and target is None:
-            return None
+            if role != 'ADMIN':
+                return None
+            try:
+                return self.service.doctors.get(principal, own=True, session=session)
+            except HTTPException as error:
+                if error.status_code == 404:
+                    return None
+                raise
         doctor = self.service.doctors.get(
             principal, own=role == "DOCTOR", target=None if role == "DOCTOR" else target, session=session
         )
@@ -153,21 +160,14 @@ class OPD:
                 None,
             )
             if saved:
-                changed_directions = any(saved.get(key) != row.get(key) for key in NEW_DIRECTION_FIELDS)
-                if changed_directions and row.get("dose") is not None:
-                    medicine = self.service.medicines.get(principal, row["medicine_id"], session=session)
-                    master_dose_unit = medicine.get("dose_unit", "")
-                    if not master_dose_unit:
-                        raise HTTPException(422, "Set this medicine's dose unit in the medicine catalogue before prescribing")
-                    row["dose_unit"] = master_dose_unit
+                # The clinician's validated dose unit belongs to this visit. A catalogue
+                # default must neither block a correction nor rewrite its directions.
                 row["medicine_name"], row["brand"] = saved["medicine_name"], saved["brand"]
                 continue
             medicine = self.service.medicines.get(principal, row["medicine_id"], session=session)
             row["medicine_name"] = medicine["drug_name_and_dose"]
-            master_dose_unit = medicine.get("dose_unit", "")
-            if row.get("dose") is not None and not master_dose_unit:
-                raise HTTPException(422, "Set this medicine's dose unit in the medicine catalogue before prescribing")
-            row["dose_unit"] = master_dose_unit or None
+            # PrescriptionRow validates the supplied dose/unit pair. The master is
+            # an optional editor default, not a prerequisite for prescribing.
             brands = {brand.casefold(): brand for brand in medicine["brands"]}
             if row["brand"] and row["brand"].casefold() not in brands:
                 raise HTTPException(422, "Select one of the catalogue brands for the selected medicine")
