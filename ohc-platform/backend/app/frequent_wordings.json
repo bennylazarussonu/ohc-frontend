@@ -1,0 +1,1440 @@
+{
+  "version": 1,
+  "source_export": "2026-11-20",
+  "organisations": {
+    "6af5bd63bb1214223755cba9": {
+      "preemployment.fit.presentation": {
+        "label": "Presentation",
+        "cohort": "Fit",
+        "options": [
+          {
+            "text": "Individual presented for health-check at the workplace (First Aid Unit, BKC, Mumbai - 400051) with no significant complaint/s or past illnesses like, epilepsy, mental depression, height phobia, headache, vertigo, insomnia, anxiety or drug allergy.",
+            "count": 3543
+          }
+        ]
+      },
+      "preemployment.fit.general_examination": {
+        "label": "General examination",
+        "cohort": "Fit",
+        "options": [
+          {
+            "text": "Individual with normal physical appearance, stature & gait. Noted to be adequately hydrated with no fever, pallor, oedema, cyanosis, clubbing, icterus, raised venous pulse or any visible skin lesion. No sign of any communicable/ contagious disease noted.",
+            "count": 3540
+          },
+          {
+            "text": "Individual with normal physical appearance, stature & gait. Noted to be adequately hydrated with no fever, pallor, oedema, cyanosis, clubbing, icterus, raised venous pulse or any visible skin lesion. No sign of any communicable/ contagious disease noted. Contracture left upper limb on the hand and wrist with limited grip.",
+            "count": 1
+          },
+          {
+            "text": "Individual with normal physical appearance, stature & gait. Noted to be adequately hydrated with no fever, pallor, oedema, cyanosis, clubbing,raised venous pulse or any visible skin lesion. No sign of any communicable/ contagious disease noted.",
+            "count": 1
+          },
+          {
+            "text": "Individual with normal stature & gait, past amputated right index finger. Noted to be adequately hydrated with no fever, pallor, oedema, cyanosis, clubbing, icterus, raised venous pulse or any visible skin lesion. No sign of any communicable/ contagious disease noted.",
+            "count": 1
+          }
+        ]
+      },
+      "preemployment.fit.physical_examination": {
+        "label": "Physical examination",
+        "cohort": "Fit",
+        "options": [
+          {
+            "text": "Examination of the head eyes, ears, nose and throat revealed no abnormality, as follows. The pupils were of equal size with no squint or nystagmus and reacting simultaneously to light and accommodation. The external ears were normal, with no otorrhoea. Nose had no inflamed turbinales, polyp or septal deviation. The gums (gingival lining) were normal with proper teeth contour devoid of dentures. No congestion or tonsillitis in throat with no significant lymphadenopathy on the neck.",
+            "count": 3535
+          }
+        ]
+      },
+      "preemployment.fit.central_nervous_system": {
+        "label": "Central nervous system",
+        "cohort": "Fit",
+        "options": [
+          {
+            "text": "Conscious, well oriented, coherent with normal speech, emotion, intelligence, and memory. No cranial nerve defect or dysfunction noted.",
+            "count": 3536
+          },
+          {
+            "text": "CONSCIOUS, WELL ORIENTED, COHERENT WITH NORMAL SPEECH, EMOTION, INTELLIGENCE AND MEMORY. NO CRANIAL NERVE DEFECT / DYSFUNCTION NOTED",
+            "count": 6
+          },
+          {
+            "text": "Conscious, well oriented, coherent with normal speech, emotion, intelligence, and memory. No cranial nerve defect or dysfunction noted. mild hearing deficit both ears. more on right.",
+            "count": 1
+          },
+          {
+            "text": "Conscious, well oriented, coherent with speech altered due to cleft palate, emotion, intelligence, and memory. No cranial nerve defect or dysfunction noted.",
+            "count": 1
+          }
+        ]
+      },
+      "preemployment.fit.cardiovascular_system": {
+        "label": "Cardiovascular system",
+        "cohort": "Fit",
+        "options": [
+          {
+            "text": "Left sided heart with normal, regular, rhythmic heart sounds.",
+            "count": 3537
+          },
+          {
+            "text": "LEFT SIDED HEART WITH NORMAL REGULAR RHYTHMIC HEART SOUNDS",
+            "count": 6
+          },
+          {
+            "text": "Palpable pan systolic murmur although with regular rhythm",
+            "count": 1
+          }
+        ]
+      },
+      "preemployment.fit.respiratory_system": {
+        "label": "Respiratory system",
+        "cohort": "Fit",
+        "options": [
+          {
+            "text": "Normal chest contour with bilateral equal expansion. Auscultation revealed normal vesicular breath sounds bilaterally, suggestive of good air entry (clear lungs) with no respiratory illness.",
+            "count": 3544
+          }
+        ]
+      },
+      "preemployment.fit.gastrointestinal_system": {
+        "label": "Gastrointestinal system",
+        "cohort": "Fit",
+        "options": [
+          {
+            "text": "No tenderness or palpable masses suggestive of nil organomegaly.",
+            "count": 3540
+          },
+          {
+            "text": "Hepatomegaly suggestive o ALD",
+            "count": 1
+          },
+          {
+            "text": "Left direct inguinal hernia",
+            "count": 1
+          },
+          {
+            "text": "No tenderness or palpable masses , mild hepatomegaly",
+            "count": 1
+          },
+          {
+            "text": "No tenderness with no signs of organomegaly.",
+            "count": 1
+          }
+        ]
+      },
+      "preemployment.fit.genitourinary_system": {
+        "label": "Genitourinary system",
+        "cohort": "Fit",
+        "options": [
+          {
+            "text": "Normal genitalia with no hernias or notable tumors.",
+            "count": 3532
+          },
+          {
+            "text": "NORMAL GENITALIA WITH NO HERNIAS OR NOTABLE TUMOR/S.",
+            "count": 6
+          },
+          {
+            "text": "Normal genitalia with history of right hernioplasty 15 year back no notable tumors.",
+            "count": 1
+          },
+          {
+            "text": "Normal genitalia with no hernias or notable tumors. OPERATED FOR HYDROCELE REPAIR BOTH TESTES 4 YEAR BACK , DETAILS NOT AVAILABLE",
+            "count": 1
+          }
+        ]
+      },
+      "preemployment.fit.musculoskeletal_system": {
+        "label": "Musculoskeletal system",
+        "cohort": "Fit",
+        "options": [
+          {
+            "text": "Normal gait and stable stature with no deformity or disability.",
+            "count": 3536
+          },
+          {
+            "text": "NORMAL GAIT, STABLE STATURE WITH NO DEFORMITY OR DISABILITY.",
+            "count": 6
+          },
+          {
+            "text": "Normal gait and stable stature with decreased grip in the right hand due to radial nerve injury in the past",
+            "count": 1
+          },
+          {
+            "text": "Normal gait and stable stature with old amputated tip of left ring finger.",
+            "count": 1
+          }
+        ]
+      },
+      "preemployment.fit.observations": {
+        "label": "Observations",
+        "cohort": "Fit",
+        "options": []
+      },
+      "preemployment.fit.clinical_impression": {
+        "label": "Clinical impression",
+        "cohort": "Fit",
+        "options": [
+          {
+            "text": "PHYSICALLY AND MENTALLY DECLARED FIT FOR JOB PLACEMENT/ CONTINUATION OF WORK",
+            "count": 3498
+          },
+          {
+            "text": "DECLARED PHYSICALLY AND MENTALLY FIT. HOWEVER , IN VIEW OF DEFECTIVE COLOR PERCEPTION IS NOT RECOMMENDED FOR DRIVING, TRAFFIC SIGNALLING, OPERATING MACHINES, ELECTICAL WORKS (WIRING), SIGNALLING, ETC. MAY BE SUITABLY ENGAGED.",
+            "count": 1
+          },
+          {
+            "text": "FIT FOR JOB PLACEMENT/ CONTINUATION OF WORK",
+            "count": 1
+          },
+          {
+            "text": "PHYSICALLY AND MENTALLY DECLARED FIT FOR JOB PLACEMENT IN VIEW OF UNDERWEIGHT",
+            "count": 1
+          },
+          {
+            "text": "PHYSICALLY AND MENTALLY DECLARED FIT FOR JOB PLACEMENT/ CONTINUATION OF WORK .",
+            "count": 1
+          },
+          {
+            "text": "PHYSICALLY AND MENTALLY DECLARED FIT FOR JOB PLACEMENT/ CONTINUATION OF WORK (KEPT PENDING IN VIEW OF SCABIES).",
+            "count": 1
+          },
+          {
+            "text": "PHYSICALLY AND MENTALLY DECLARED FIT FOR JOB PLACEMENT/ CONTINUATION OF WORK (SUBJECT TO CATARACT SURGERY WITHIN 3 MONTHS)",
+            "count": 1
+          },
+          {
+            "text": "PHYSICALLY AND MENTALLY DECLARED FIT FOR JOB PLACEMENT/ CONTINUATION OF WORK DUE THEIR OWN RISK , NEWLY DIAGNOSED HYPERTENSION STARTED ANTIHYPERTENSIVE DRUGS REGULAR FOLLOW UP",
+            "count": 1
+          },
+          {
+            "text": "PHYSICALLY AND MENTALLY DECLARED FIT FOR JOB PLACEMENT/ CONTINUATION OF WORK HOWEVER IN VIEW OF PARTIAL VISUAL IMPAIRMENT HE MAY BE CONFINED TO WORK OUTSIDE PROJECT SITE COVERING UPKEEP AND ADMINISTRATIVE JOBS . NEED OPTHALMOLOGY CONSULTATION",
+            "count": 1
+          },
+          {
+            "text": "PHYSICALLY AND MENTALLY DECLARED FIT FOR JOB PLACEMENT/ CONTINUATION OF WORK HOWEVER TO BE PLACED SUITABLY IN VIEW OF HEARING DEFICIT IN BOTH EARS (NOT RECOMMENDED FOR WORK AT SITE). TO BE PLACED AS HELPER AT KITCHEN, HOUSEKEEPING, ETC. ADV: CONSULTATION OTORHINOLARYNGOLOGIST WITH CORRECTION OF PERFORATION AFTER EVALUATION & TREATMENT OF OTITIS.",
+            "count": 1
+          }
+        ]
+      },
+      "preemployment.fit.final_recommendation": {
+        "label": "Final recommendation",
+        "cohort": "Fit",
+        "options": [
+          {
+            "text": "FIT FOR DUTY FOR EMPLOYMENT",
+            "count": 3525
+          },
+          {
+            "text": "FIT FOR DUTY FOR EMPLOYMENT IN VIEW OF UNDERWEIGHT",
+            "count": 2
+          },
+          {
+            "text": "FIT (GUARDED) FOR DUTY FOR EMPLOYMENT. NOT TO BE PLACED IN AREAS OF WORK REQUIRING PRECISION VISION, BINOCULAR AND DEPTH PERCEPTION.",
+            "count": 1
+          },
+          {
+            "text": "FIT FOR DUTY",
+            "count": 1
+          },
+          {
+            "text": "FIT FOR DUTY FOR EMPLOYMENT (TO BE PLACED IN HOUSE KEEPING AND NOT TO WORK ON HEIGHTS AND WORKS REQUIRING DEPTH PERCEPTION OF PRECISION OF VISION )",
+            "count": 1
+          },
+          {
+            "text": "FIT FOR DUTY FOR EMPLOYMENT DUE TO UNDERWEIGHT",
+            "count": 1
+          },
+          {
+            "text": "FIT FOR DUTY FOR EMPLOYMENT FOR LIGHT WORK ONLY IN VIEW OF SPINE DEFORMITY WITH DUE RISK",
+            "count": 1
+          },
+          {
+            "text": "FIT FOR DUTY FOR EMPLOYMENT IN HOUSE KEEPING AND LIGHT WORK",
+            "count": 1
+          },
+          {
+            "text": "FIT FOR DUTY FOR EMPLOYMENT IN VIEW OF DIMINSHED VISION NEEDS TO CORRECT REFRACTORY ERROR",
+            "count": 1
+          },
+          {
+            "text": "FIT FOR DUTY FOR EMPLOYMENT NEED TO CORRECT REFRACTORY ERROR",
+            "count": 1
+          }
+        ]
+      },
+      "preemployment.fit.physical_fitness": {
+        "label": "Physical fitness",
+        "cohort": "Fit",
+        "options": [
+          {
+            "text": "I HEREBY CERTIFY THAT I HAVE PERSONALLY EXAMINED {worker_name} SON OF {fathers_name} A RESIDENT OF {residence} WHO IS DESIROUS OF BEING EMPLOYED IN UNDERGROUND BUILDING & CONSTRUCTION PROJECT OF UNDERGROUND HIGH SPEED RAIL TERMINAL, OF NHSRCL, BKC, MUMBAI - 400071 (INCLUDING HEIGHTS) AND THAT HIS AGE AS NEARLY AS CAN BE ASCERTAINED BY MY EXAMINATION IS {age} AND THAT HE IS FIT FOR DUTY FOR EMPLOYMENT IN THIS PROJECT OF MUMBAI AHMEDABAD HIGHSPEED RAIL CORRIDOR (MAHSRC), AT BANDRA KURLA COMPLEX, MUMBAI, AS AN ADULT.",
+            "count": 3506
+          },
+          {
+            "text": "I HEREBY CERTIFY THAT I HAVE PERSONALLY EXAMINED {worker_name} SON OF {fathers_name} WHO IS DESIROUS OF BEING EMPLOYED IN UNDERGROUND BUILDING & CONSTRUCTION PROJECT OF UNDERGROUND HIGH SPEED RAIL TERMINAL, OF NHSRCL, BKC, MUMBAI - 400071 (INCLUDING HEIGHTS) AND THAT HIS AGE AS NEARLY AS CAN BE ASCERTAINED BY MY EXAMINATION IS {age} AND THAT HE IS FIT FOR DUTY FOR EMPLOYMENT IN THIS PROJECT OF MUMBAI AHMEDABAD HIGHSPEED RAIL CORRIDOR (MAHSRC), AT BANDRA KURLA COMPLEX, MUMBAI, AS AN ADULT.",
+            "count": 20
+          },
+          {
+            "text": "I HEREBY CERTIFY THAT I HAVE PERSONALLY EXAMINED {worker_name} A RESIDENT OF {residence} WHO IS DESIROUS OF BEING EMPLOYED IN UNDERGROUND BUILDING & CONSTRUCTION PROJECT OF UNDERGROUND HIGH SPEED RAIL TERMINAL, OF NHSRCL, BKC, MUMBAI - 400071 (INCLUDING HEIGHTS) AND THAT HIS AGE AS NEARLY AS CAN BE ASCERTAINED BY MY EXAMINATION IS {age} AND THAT HE IS FIT FOR DUTY FOR EMPLOYMENT IN THIS PROJECT OF MUMBAI AHMEDABAD HIGHSPEED RAIL CORRIDOR (MAHSRC), AT BANDRA KURLA COMPLEX, MUMBAI, AS AN ADULT.",
+            "count": 7
+          },
+          {
+            "text": "I HEREBY CERTIFY THAT I HAVE PERSONALLY EXAMINED {worker_name} SON OF {fathers_name} A RESIDENT OF {residence} WHO IS DESIROUS OF BEING EMPLOYED IN UNDERGROUND BUILDING & CONSTRUCTION PROJECT OF UNDERGROUND HIGH SPEED RAIL TERMINAL, OF NHSRCL, BKC, MUMBAI - 400071 (INCLUDING HEIGHTS) AND THAT HE IS FIT FOR DUTY FOR EMPLOYMENT IN THIS PROJECT OF MUMBAI AHMEDABAD HIGHSPEED RAIL CORRIDOR (MAHSRC), AT BANDRA KURLA COMPLEX, MUMBAI, AS AN ADULT.",
+            "count": 4
+          },
+          {
+            "text": "I HEREBY CERTIFY THAT I HAVE PERSONALLY EXAMINED {worker_name} A RESIDENT OF {residence} WHO IS DESIROUS OF BEING EMPLOYED IN UNDERGROUND BUILDING & CONSTRUCTION PROJECT OF UNDERGROUND HIGH SPEED RAIL TERMINAL, OF NHSRCL, BKC, MUMBAI - 400071 (INCLUDING HEIGHTS) AND THAT HE IS FIT FOR DUTY FOR EMPLOYMENT IN THIS PROJECT OF MUMBAI AHMEDABAD HIGHSPEED RAIL CORRIDOR (MAHSRC), AT BANDRA KURLA COMPLEX, MUMBAI, AS AN ADULT.",
+            "count": 2
+          },
+          {
+            "text": "I HEREBY CERTIFY THAT I HAVE PERSONALLY EXAMINED {worker_name} SON OF {fathers_name} A RESIDENT OF {residence} WHO IS DESIROUS OF BEING EMPLOYED IN UNDERGROUND BUILDING & CONSTRUCTION PROJECT OF UNDERGROUND HIGH SPEED RAIL TERMINAL, OF NHSRCL, BKC, MUMBAI - 400071 (INCLUDING HEIGHTS) AND THAT HIS AGE AS NEARLY AS CAN BE ASCERTAINED BY MY EXAMINATION IS {age} AND THAT HE IS FIT FOR DUTY FOR EMPLOYMENT IN THIS PROJECT OF MUMBAI AHMEDABAD HIGHSPEED RAIL CORRIDOR (MAHSRC), AT BANDRA KURLA COMPLEX, MUMBAI, AS AN ADULT AS SPECIFIED ABOVE.",
+            "count": 1
+          }
+        ]
+      },
+      "preemployment.fit.reason_for_certificate_refusal": {
+        "label": "Reason for certificate refusal",
+        "cohort": "Fit",
+        "options": []
+      },
+      "preemployment.fit.without_glasses_diagnosis": {
+        "label": "Without glasses diagnosis",
+        "cohort": "Fit",
+        "options": [
+          {
+            "text": "Without glasses, the right eye shows normal vision for distant vision and shows normal vision for near vision. The left eye shows normal vision for distant vision and shows normal vision for near vision. Overall, distant vision has normal visual acuity, and near vision has normal visual acuity.",
+            "count": 3333,
+            "reading_patterns": [
+              [
+                "6",
+                "6",
+                "6",
+                "6"
+              ]
+            ]
+          },
+          {
+            "text": "Without glasses, the right eye shows mild visual impairment for distant vision and shows normal vision for near vision. The left eye shows mild visual impairment for distant vision and shows normal vision for near vision. Overall, distant vision has mild refractive error in both eyes, and near vision has normal visual acuity.",
+            "count": 118,
+            "reading_patterns": [
+              [
+                "12",
+                "12",
+                "6",
+                "6"
+              ],
+              [
+                "12",
+                "9",
+                "6",
+                "6"
+              ],
+              [
+                "9",
+                "12",
+                "6",
+                "6"
+              ],
+              [
+                "9",
+                "9",
+                "6",
+                "6"
+              ]
+            ]
+          },
+          {
+            "text": "Without glasses, the right eye shows moderate visual impairment for distant vision and shows normal vision for near vision. The left eye shows moderate visual impairment for distant vision and shows normal vision for near vision. Overall, distant vision has moderate refractive error in both eyes, and near vision has normal visual acuity.",
+            "count": 20,
+            "reading_patterns": [
+              [
+                "18",
+                "18",
+                "6",
+                "6"
+              ],
+              [
+                "24",
+                "18",
+                "6",
+                "6"
+              ],
+              [
+                "24",
+                "24",
+                "6",
+                "6"
+              ]
+            ]
+          },
+          {
+            "text": "Without glasses, the right eye shows mild visual impairment for distant vision and shows normal vision for near vision. The left eye shows normal vision for distant vision and shows normal vision for near vision. Overall, distant vision has asymmetrical refractive error between eyes, and near vision has normal visual acuity.",
+            "count": 19,
+            "reading_patterns": [
+              [
+                "12",
+                "6",
+                "6",
+                "6"
+              ],
+              [
+                "9",
+                "6",
+                "6",
+                "6"
+              ]
+            ]
+          },
+          {
+            "text": "Without glasses, the right eye shows normal vision for distant vision and shows normal vision for near vision. The left eye shows mild visual impairment for distant vision and shows normal vision for near vision. Overall, distant vision has asymmetrical refractive error between eyes, and near vision has normal visual acuity.",
+            "count": 10,
+            "reading_patterns": [
+              [
+                "6",
+                "12",
+                "6",
+                "6"
+              ],
+              [
+                "6",
+                "9",
+                "6",
+                "6"
+              ]
+            ]
+          },
+          {
+            "text": "Without glasses, the right eye shows severe visual impairment for distant vision and shows normal vision for near vision. The left eye shows severe visual impairment for distant vision and shows normal vision for near vision. Overall, distant vision has significant refractive error in both eyes, and near vision has normal visual acuity.",
+            "count": 5,
+            "reading_patterns": [
+              [
+                "36",
+                "36",
+                "6",
+                "6"
+              ]
+            ]
+          },
+          {
+            "text": "Without glasses, the right eye shows moderate visual impairment for distant vision and shows normal vision for near vision. The left eye shows mild visual impairment for distant vision and shows normal vision for near vision. Overall, distant vision has asymmetrical refractive error between eyes, and near vision has normal visual acuity.",
+            "count": 4,
+            "reading_patterns": [
+              [
+                "18",
+                "12",
+                "6",
+                "6"
+              ],
+              [
+                "18",
+                "9",
+                "6",
+                "6"
+              ]
+            ]
+          },
+          {
+            "text": "Without glasses, the right eye shows mild visual impairment for distant vision and shows mild visual impairment for near vision. The left eye shows mild visual impairment for distant vision and shows mild visual impairment for near vision. Overall, distant vision has mild refractive error in both eyes, and near vision has mild refractive error in both eyes.",
+            "count": 3,
+            "reading_patterns": [
+              [
+                "12",
+                "12",
+                "10",
+                "10"
+              ],
+              [
+                "12",
+                "12",
+                "8",
+                "8"
+              ],
+              [
+                "9",
+                "9",
+                "8",
+                "8"
+              ]
+            ]
+          },
+          {
+            "text": "Without glasses, the right eye shows mild visual impairment for distant vision and shows normal vision for near vision. The left eye shows moderate visual impairment for distant vision and shows normal vision for near vision. Overall, distant vision has asymmetrical refractive error between eyes, and near vision has normal visual acuity.",
+            "count": 3,
+            "reading_patterns": [
+              [
+                "12",
+                "18",
+                "6",
+                "6"
+              ],
+              [
+                "12",
+                "24",
+                "6",
+                "6"
+              ],
+              [
+                "9",
+                "24",
+                "6",
+                "6"
+              ]
+            ]
+          },
+          {
+            "text": "Without glasses, the right eye shows moderate visual impairment for distant vision and shows mild visual impairment for near vision. The left eye shows moderate visual impairment for distant vision and shows mild visual impairment for near vision. Overall, distant vision has moderate refractive error in both eyes, and near vision has mild refractive error in both eyes.",
+            "count": 3,
+            "reading_patterns": [
+              [
+                "18",
+                "18",
+                "10",
+                "10"
+              ],
+              [
+                "18",
+                "18",
+                "8",
+                "8"
+              ]
+            ]
+          }
+        ]
+      },
+      "preemployment.fit.with_glasses_diagnosis": {
+        "label": "With glasses diagnosis",
+        "cohort": "Fit",
+        "options": [
+          {
+            "text": "Not Applicable- Not checked: for distant vision with glasses, and not checked: for near vision with glasses.",
+            "count": 3504,
+            "reading_patterns": [
+              [
+                "",
+                "",
+                "",
+                ""
+              ]
+            ]
+          },
+          {
+            "text": "With glasses, the right eye shows normal vision for distant vision and shows normal vision for near vision. The left eye shows normal vision for distant vision and shows normal vision for near vision. Overall, distant vision has normal visual acuity, and near vision has normal visual acuity.",
+            "count": 7,
+            "reading_patterns": [
+              [
+                "6",
+                "6",
+                "6",
+                "6"
+              ]
+            ]
+          },
+          {
+            "text": "With glasses, the right eye shows mild visual impairment for distant vision and shows mild visual impairment for near vision. The left eye shows mild visual impairment for distant vision and shows mild visual impairment for near vision. Overall, distant vision has mild refractive error in both eyes, and near vision has mild refractive error in both eyes.",
+            "count": 1,
+            "reading_patterns": [
+              [
+                "9",
+                "9",
+                "8",
+                "8"
+              ]
+            ]
+          },
+          {
+            "text": "With glasses, the right eye shows mild visual impairment for distant vision and shows normal vision for near vision. The left eye shows mild visual impairment for distant vision and shows normal vision for near vision. Overall, distant vision has mild refractive error in both eyes, and near vision has normal visual acuity.",
+            "count": 1,
+            "reading_patterns": [
+              [
+                "9",
+                "9",
+                "6",
+                "6"
+              ]
+            ]
+          },
+          {
+            "text": "With glasses, the right eye shows moderate visual impairment for distant vision and shows normal vision for near vision. The left eye shows moderate visual impairment for distant vision and shows normal vision for near vision. Overall, distant vision has moderate refractive error in both eyes, and near vision has normal visual acuity.",
+            "count": 1,
+            "reading_patterns": [
+              [
+                "24",
+                "24",
+                "6",
+                "6"
+              ]
+            ]
+          },
+          {
+            "text": "With glasses, the right eye shows normal vision for distant vision and shows normal vision for near vision. The left eye shows mild visual impairment for distant vision and shows normal vision for near vision. Overall, distant vision has asymmetrical refractive error between eyes, and near vision has normal visual acuity.",
+            "count": 1,
+            "reading_patterns": [
+              [
+                "6",
+                "9",
+                "6",
+                "6"
+              ]
+            ]
+          }
+        ]
+      },
+      "preemployment.unfit.presentation": {
+        "label": "Presentation",
+        "cohort": "Unfit",
+        "options": [
+          {
+            "text": "Individual presented for health-check at the workplace (First Aid Unit, BKC, Mumbai - 400051) with no significant complaint/s or past illnesses like, epilepsy, mental depression, height phobia, headache, vertigo, insomnia, anxiety or drug allergy.",
+            "count": 80
+          }
+        ]
+      },
+      "preemployment.unfit.general_examination": {
+        "label": "General examination",
+        "cohort": "Unfit",
+        "options": [
+          {
+            "text": "Individual with normal physical appearance, stature & gait. Noted to be adequately hydrated with no fever, pallor, oedema, cyanosis, clubbing, icterus, raised venous pulse or any visible skin lesion. No sign of any communicable/ contagious disease noted.",
+            "count": 79
+          },
+          {
+            "text": "Individual with normal physical appearance, stature & gait. Noted to be adequately hydrated with no fever, pallor, cyanosis, clubbing, icterus, raised venous pulse or any visible skin lesion. Bilateral pedal oedema present. No sign of any communicable/ contagious disease noted.",
+            "count": 1
+          }
+        ]
+      },
+      "preemployment.unfit.physical_examination": {
+        "label": "Physical examination",
+        "cohort": "Unfit",
+        "options": [
+          {
+            "text": "Examination of the head eyes, ears, nose and throat revealed no abnormality, as follows. The pupils were of equal size with no squint or nystagmus and reacting simultaneously to light and accommodation. The external ears were normal, with no otorrhoea. Nose had no inflamed turbinales, polyp or septal deviation. The gums (gingival lining) were normal with proper teeth contour devoid of dentures. No congestion or tonsillitis in throat with no significant lymphadenopathy on the neck.",
+            "count": 79
+          }
+        ]
+      },
+      "preemployment.unfit.central_nervous_system": {
+        "label": "Central nervous system",
+        "cohort": "Unfit",
+        "options": [
+          {
+            "text": "Conscious, well oriented, coherent with normal speech, emotion, intelligence, and memory. No cranial nerve defect or dysfunction noted.",
+            "count": 77
+          },
+          {
+            "text": "Conscious, well oriented, coherent with normal speech, emotion, intelligence, and memory. No cranial nerve defect or dysfunction noted. Romberg's sign negative.",
+            "count": 1
+          },
+          {
+            "text": "Conscious, well oriented, coherent with normal speech, emotion, intelligence, and memory. No cranial nerve defect or dysfunction noted. Tremor on extended fingers suggestive of substance abuse",
+            "count": 1
+          },
+          {
+            "text": "Conscious, well oriented, coherent with normal speech, emotion, intelligence, and memory. Unable to hear and repeat normal speech heard from a distance of 20 ft.",
+            "count": 1
+          }
+        ]
+      },
+      "preemployment.unfit.cardiovascular_system": {
+        "label": "Cardiovascular system",
+        "cohort": "Unfit",
+        "options": [
+          {
+            "text": "Left sided heart with normal, regular, rhythmic heart sounds.",
+            "count": 75
+          },
+          {
+            "text": "Left sided heart with diastolic murmur suggestive of valvular incompetence, regular, rhythmic heart sounds.",
+            "count": 1
+          },
+          {
+            "text": "Left sided heart with normal, regular, heart sounds. ECG shown tachycardia with no signs of LVH.",
+            "count": 1
+          },
+          {
+            "text": "Left sided heart with normal, regular, rhythmic heart sounds HOWEVER WITH MID SYSTOLIC MURMUR SUGGESTIVE OF MITRAL INCOMPETENCY.",
+            "count": 1
+          },
+          {
+            "text": "Left sided heart with normal, regular, rhythmic heart sounds however, with mid diastolic murmur suggestive of valvular heart disease",
+            "count": 1
+          },
+          {
+            "text": "Left sided heart with pan systolic murmur.",
+            "count": 1
+          }
+        ]
+      },
+      "preemployment.unfit.respiratory_system": {
+        "label": "Respiratory system",
+        "cohort": "Unfit",
+        "options": [
+          {
+            "text": "Normal chest contour with bilateral equal expansion. Auscultation revealed normal vesicular breath sounds bilaterally, suggestive of good air entry (clear lungs) with no respiratory illness.",
+            "count": 80
+          }
+        ]
+      },
+      "preemployment.unfit.gastrointestinal_system": {
+        "label": "Gastrointestinal system",
+        "cohort": "Unfit",
+        "options": [
+          {
+            "text": "No tenderness or palpable masses suggestive of nil organomegaly.",
+            "count": 76
+          },
+          {
+            "text": "Left inguinal hernia (direct) reducible.",
+            "count": 1
+          },
+          {
+            "text": "Mild hepatomegaly +",
+            "count": 1
+          },
+          {
+            "text": "No tenderness however, has a palpable hepatomegaly although with no icterus.",
+            "count": 1
+          },
+          {
+            "text": "No tenderness however, with palpable liver in the right hypochondrium suggestive of hepatomegaly.",
+            "count": 1
+          }
+        ]
+      },
+      "preemployment.unfit.genitourinary_system": {
+        "label": "Genitourinary system",
+        "cohort": "Unfit",
+        "options": [
+          {
+            "text": "Normal genitalia with no hernias or notable tumors.",
+            "count": 68
+          },
+          {
+            "text": "Normal genitalia with no hernias or notable tumors. RIGHT SIDED HYDROCOELE WITH SIZE 22 X 13 (LARGE)",
+            "count": 1
+          }
+        ]
+      },
+      "preemployment.unfit.musculoskeletal_system": {
+        "label": "Musculoskeletal system",
+        "cohort": "Unfit",
+        "options": [
+          {
+            "text": "Normal gait and stable stature with no deformity or disability.",
+            "count": 79
+          },
+          {
+            "text": "Normal gait and stable stature however, with amputated right index finger and injured thumb with restricted flexion.",
+            "count": 1
+          }
+        ]
+      },
+      "preemployment.unfit.observations": {
+        "label": "Observations",
+        "cohort": "Unfit",
+        "options": []
+      },
+      "preemployment.unfit.clinical_impression": {
+        "label": "Clinical impression",
+        "cohort": "Unfit",
+        "options": [
+          {
+            "text": "PHYSICALLY AND MENTALLY DECLARED UNFIT FOR JOB PLACEMENT/ CONTINUATION OF WORK",
+            "count": 20
+          },
+          {
+            "text": "DECLARED PHYSICALLY UNFIT FOR PLACEMENT IN VIEW OF BILATERAL HYDROCOELE WITH POSSIBLE DEVELOPMENT OF HAEMATOCOELE POST TRAUMA WHILE AT WORK WHICH MAY REQUIRE ORCHIDECTOMY A GRIEVOUS CONDITION. ADVISE HYDROCOELE EXCISION BY GENERAL SURGEON FOR FURTHER/ FUTURE CONSIDERATION FOR PLACEMENT AS RISK IS INVOLVED (MAY REQUIRE ADDITIONAL INSURANCE FOR HEALTH)- COVERAGE.",
+            "count": 1
+          },
+          {
+            "text": "DECLARED PHYSICALLY UNFIT FOR PLACEMENT IN VIEW OF LARGE LEFT SIDED HYDROCOELE CARRYING A POTENTIAL RISK OF HAEMATOCOELE, LEADING TO GRIEVOUS CONSEQUENCES OF ORCHIDECTOMY (POST TRAUMA). ADVISE SURGICAL CORRECTION AND REVIEW POST HYDROCOELE REPAIR/ EXCISION.",
+            "count": 1
+          },
+          {
+            "text": "DECLARED PHYSICALLY UNFIT IN VIEW OF IMPAIRED VISION IN BOTH EYES OWING TO BILATERAL CATARACT. ADVISE OPHTHALMOLOGIST CONSULTATION AND CATARACT SURGERY AS RECOMMENDED.",
+            "count": 1
+          },
+          {
+            "text": "DECLARED UNFIT FOR DUTY IN VIEW OF BEING OVERAGED AND SUFFERING FROM SEVERE HYPERTENSION. ADVISE IMMEDIATE CONTROL MEASURES WITH PHYSICIAN CONSULTATION AND FURTHER MANAGEMENT TO AVOID CATASTROPHE (SUITABLY ADVISED).",
+            "count": 1
+          },
+          {
+            "text": "DECLARED UNFIT FOR JOB PLACEMENT/ CONTINUATION OF WORK IN VIEW OF SIGNIFICANT VISION DEFICIT",
+            "count": 1
+          },
+          {
+            "text": "DECLARED UNFIT FOR JOB PLACEMENT/ CONTINUATION OF WORK IN VIEW OF SIGNIFICANT VISUAL DEFICIT",
+            "count": 1
+          },
+          {
+            "text": "DECLARED UNFIT FOR PLACEMENT IN VIEW OF AGE ABOVE 60 YEARS",
+            "count": 1
+          },
+          {
+            "text": "DECLARED UNFIT FOR PLACEMENT IN VIEW OF EXISTING LEFT SIDED LARGE HYDROCOELE WITH POTENTIAL RISK OF POST TRAUMATIC HEMATOCOELE WITH CONSEQUENCES LEADING TO ORCHIDECTOMY AND SERIOUS /A GRIEVOUS SITUATION. ADVISED SURGICAL CORRECTION OF HYDROCOELE AND REVIEW FOR ADMISSION LATER.",
+            "count": 1
+          },
+          {
+            "text": "DECLARED UNFIT FOR PLACEMENT IN VIEW OF EXTREME SEVERITY OF HYPERTENSION. ADVISED ADMISSION AND INPATIENT CARE FOR CONTROL OF HYPERTENSION UNDER PHYSICIAN IMMEDIATELY TO PREVENT A POSSIBLE CEREBROVASCULAR OR CARDIOVASCULAR CATASTROPHE AND FURTHER EVALUATION.",
+            "count": 1
+          }
+        ]
+      },
+      "preemployment.unfit.final_recommendation": {
+        "label": "Final recommendation",
+        "cohort": "Unfit",
+        "options": [
+          {
+            "text": "UNFIT FOR DUTY FOR EMPLOYMENT",
+            "count": 33
+          },
+          {
+            "text": "UNFIT FOR DUTY FOR EMPLOYMENT IN VIEW OF UNDERWEIGHT",
+            "count": 10
+          },
+          {
+            "text": "UNFIT FOR DEPLOYMENT",
+            "count": 8
+          },
+          {
+            "text": "UNFIT FOR PLACEMENT",
+            "count": 8
+          },
+          {
+            "text": "TEMPORARILY UNFIT FOR DEPLOYMENT",
+            "count": 1
+          },
+          {
+            "text": "TEMPORARILY UNFIT FOR PLACEMENT ON DUTY",
+            "count": 1
+          },
+          {
+            "text": "UNFIT FOR DEPLOYMENT AT PROJECT SITE",
+            "count": 1
+          },
+          {
+            "text": "UNFIT FOR DEPLOYMENT AT SITE",
+            "count": 1
+          },
+          {
+            "text": "UNFIT FOR DUTY FOR EMPLOYMENT IN VIEW ACC HTN WITH DIMINISHED VISION NEED TO CORRECT REFRACTORY ERROR AND CONTROL BP",
+            "count": 1
+          },
+          {
+            "text": "UNFIT FOR DUTY FOR EMPLOYMENT IN VIEW OF ACCELERATED HYPERTENSION , NEEDS TO CONTROL BP",
+            "count": 1
+          }
+        ]
+      },
+      "preemployment.unfit.physical_fitness": {
+        "label": "Physical fitness",
+        "cohort": "Unfit",
+        "options": [
+          {
+            "text": "I HEREBY CERTIFY THAT I HAVE PERSONALLY EXAMINED {worker_name} SON OF {fathers_name} A RESIDENT OF {residence} WHO IS DESIROUS OF BEING EMPLOYED IN UNDERGROUND BUILDING & CONSTRUCTION PROJECT OF UNDERGROUND HIGH SPEED RAIL TERMINAL, OF NHSRCL, BKC, MUMBAI - 400071 (INCLUDING HEIGHTS) AND THAT HIS AGE AS NEARLY AS CAN BE ASCERTAINED BY MY EXAMINATION IS {age} AND THAT HE IS UNFIT FOR DUTY FOR EMPLOYMENT IN THIS PROJECT OF MUMBAI AHMEDABAD HIGHSPEED RAIL CORRIDOR (MAHSRC), AT BANDRA KURLA COMPLEX, MUMBAI, AS AN ADULT.",
+            "count": 67
+          },
+          {
+            "text": "I HEREBY CERTIFY THAT I HAVE PERSONALLY EXAMINED {worker_name} SON OF {fathers_name} A RESIDENT OF {residence} WHO IS DESIROUS OF BEING EMPLOYED IN UNDERGROUND BUILDING & CONSTRUCTION PROJECT OF UNDERGROUND HIGH SPEED RAIL TERMINAL, OF NHSRCL, BKC, MUMBAI - 400071 (INCLUDING HEIGHTS) AND THAT HIS AGE AS NEARLY AS CAN BE ASCERTAINED BY MY EXAMINATION IS {age} AND THAT HE IS UNFIT FOR PLACEMENT FOR EMPLOYMENT IN THIS PROJECT OF MUMBAI AHMEDABAD HIGHSPEED RAIL CORRIDOR (MAHSRC), AT BANDRA KURLA COMPLEX, MUMBAI, AS AN ADULT.",
+            "count": 2
+          },
+          {
+            "text": "I HEREBY CERTIFY THAT I HAVE PERSONALLY EXAMINED {worker_name} SON OF {fathers_name} A RESIDENT OF {residence} WHO IS DESIROUS OF BEING EMPLOYED IN UNDERGROUND BUILDING & CONSTRUCTION PROJECT OF UNDERGROUND HIGH SPEED RAIL TERMINAL, OF NHSRCL, BKC, M UMBAI - 400071 (INCLUDING HEIGHTS) AND THAT HIS AGE AS NEARLY AS CAN BE ASCERTAINED BY MY EXAMINATION IS {age} AND THAT HE IS UNFIT FOR DUTY FOR EMPLOYMENT IN THIS PROJECT OF MUMBAI AHMEDABAD HIGHSPEED RAIL CORRIDOR (MAHSRC), AT BANDRA KURLA COMPLEX, MUMBAI, AS AN ADULT.",
+            "count": 1
+          },
+          {
+            "text": "I HEREBY CERTIFY THAT I HAVE PERSONALLY EXAMINED {worker_name} SON OF {fathers_name} A RESIDENT OF {residence} WHO IS DESIROUS OF BEING EMPLOYED IN UNDERGROUND BUILDING & CONSTRUCTION PROJECT OF UNDERGROUND HIGH SPEED RAIL TERMINAL, OF NHSRCL, BKC, MUMBAI - 400071 (INCLUDING HEIGHTS) AND THAT HIS AGE AS NEARLY AS CAN BE ASCERTAINED BY MY EXAMINATION IS {age} AND THAT HE IS DECLARED UNFIT FOR PLACEMENT FOR EMPLOYMENT IN THIS PROJECT OF MUMBAI AHMEDABAD HIGHSPEED RAIL CORRIDOR (MAHSRC), AT BANDRA KURLA COMPLEX, MUMBAI, AS AN ADULT.",
+            "count": 1
+          },
+          {
+            "text": "I HEREBY CERTIFY THAT I HAVE PERSONALLY EXAMINED {worker_name} SON OF {fathers_name} A RESIDENT OF {residence} WHO IS DESIROUS OF BEING EMPLOYED IN UNDERGROUND BUILDING & CONSTRUCTION PROJECT OF UNDERGROUND HIGH SPEED RAIL TERMINAL, OF NHSRCL, BKC, MUMBAI - 400071 (INCLUDING HEIGHTS) AND THAT HIS AGE AS NEARLY AS CAN BE ASCERTAINED BY MY EXAMINATION IS {age} AND THAT HE IS THEREFORE UNFIT FOR DUTY FOR EMPLOYMENT IN THIS PROJECT OF MUMBAI AHMEDABAD HIGHSPEED RAIL CORRIDOR (MAHSRC), AT BANDRA KURLA COMPLEX, MUMBAI, AS AN ADULT.",
+            "count": 1
+          },
+          {
+            "text": "I HEREBY CERTIFY THAT I HAVE PERSONALLY EXAMINED {worker_name} SON OF {fathers_name} A RESIDENT OF {residence} WHO IS DESIROUS OF BEING EMPLOYED IN UNDERGROUND BUILDING & CONSTRUCTION PROJECT OF UNDERGROUND HIGH SPEED RAIL TERMINAL, OF NHSRCL, BKC, MUMBAI - 400071 (INCLUDING HEIGHTS) AND THAT HIS AGE AS NEARLY AS CAN BE ASCERTAINED BY MY EXAMINATION IS {age} AND THAT HE IS UNFIT FOR FOR EMPLOYMENT IN THIS PROJECT OF MUMBAI AHMEDABAD HIGHSPEED RAIL CORRIDOR (MAHSRC), AT BANDRA KURLA COMPLEX, MUMBAI, AS AN ADULT.",
+            "count": 1
+          }
+        ]
+      },
+      "preemployment.unfit.reason_for_certificate_refusal": {
+        "label": "Reason for certificate refusal",
+        "cohort": "Unfit",
+        "options": []
+      },
+      "preemployment.unfit.without_glasses_diagnosis": {
+        "label": "Without glasses diagnosis",
+        "cohort": "Unfit",
+        "options": [
+          {
+            "text": "Without glasses, the right eye shows normal vision for distant vision and shows normal vision for near vision. The left eye shows normal vision for distant vision and shows normal vision for near vision. Overall, distant vision has normal visual acuity, and near vision has normal visual acuity.",
+            "count": 52,
+            "reading_patterns": [
+              [
+                "6",
+                "6",
+                "6",
+                "6"
+              ]
+            ]
+          },
+          {
+            "text": "Without glasses, the right eye shows severe visual impairment for distant vision and shows normal vision for near vision. The left eye shows severe visual impairment for distant vision and shows normal vision for near vision. Overall, distant vision has significant refractive error in both eyes, and near vision has normal visual acuity.",
+            "count": 6,
+            "reading_patterns": [
+              [
+                "36",
+                "36",
+                "6",
+                "6"
+              ]
+            ]
+          },
+          {
+            "text": "Without glasses, the right eye shows moderate visual impairment for distant vision and shows normal vision for near vision. The left eye shows moderate visual impairment for distant vision and shows normal vision for near vision. Overall, distant vision has moderate refractive error in both eyes, and near vision has normal visual acuity.",
+            "count": 4,
+            "reading_patterns": [
+              [
+                "18",
+                "18",
+                "6",
+                "6"
+              ],
+              [
+                "24",
+                "24",
+                "6",
+                "6"
+              ]
+            ]
+          },
+          {
+            "text": "Without glasses, the right eye shows mild visual impairment for distant vision and shows normal vision for near vision. The left eye shows mild visual impairment for distant vision and shows normal vision for near vision. Overall, distant vision has mild refractive error in both eyes, and near vision has normal visual acuity.",
+            "count": 3,
+            "reading_patterns": [
+              [
+                "12",
+                "12",
+                "6",
+                "6"
+              ],
+              [
+                "9",
+                "9",
+                "6",
+                "6"
+              ]
+            ]
+          },
+          {
+            "text": "Without glasses, the right eye shows mild visual impairment for distant vision and shows normal vision for near vision. The left eye shows normal vision for distant vision and shows normal vision for near vision. Overall, distant vision has asymmetrical refractive error between eyes, and near vision has normal visual acuity.",
+            "count": 3,
+            "reading_patterns": [
+              [
+                "12",
+                "6",
+                "6",
+                "6"
+              ],
+              [
+                "9",
+                "6",
+                "6",
+                "6"
+              ]
+            ]
+          },
+          {
+            "text": "Without glasses, the right eye shows normal vision for distant vision and shows normal vision for near vision. The left eye shows mild visual impairment for distant vision and shows normal vision for near vision. Overall, distant vision has asymmetrical refractive error between eyes, and near vision has normal visual acuity.",
+            "count": 2,
+            "reading_patterns": [
+              [
+                "6",
+                "12",
+                "6",
+                "6"
+              ],
+              [
+                "6",
+                "9",
+                "6",
+                "6"
+              ]
+            ]
+          },
+          {
+            "text": "Without glasses, the right eye shows mild visual impairment for distant vision and shows mild visual impairment for near vision. The left eye shows mild visual impairment for distant vision and shows mild visual impairment for near vision. Overall, distant vision has mild refractive error in both eyes, and near vision has mild refractive error in both eyes.",
+            "count": 1,
+            "reading_patterns": [
+              [
+                "12",
+                "12",
+                "12",
+                "12"
+              ]
+            ]
+          },
+          {
+            "text": "Without glasses, the right eye shows mild visual impairment for distant vision and shows mild visual impairment for near vision. The left eye shows severe visual impairment for distant vision and shows normal vision for near vision. Overall, distant vision has asymmetrical refractive error between eyes, and near vision has asymmetrical refractive error between eyes.",
+            "count": 1,
+            "reading_patterns": [
+              [
+                "12",
+                "60",
+                "12",
+                "6"
+              ]
+            ]
+          },
+          {
+            "text": "Without glasses, the right eye shows mild visual impairment for distant vision and shows normal vision for near vision. The left eye shows moderate visual impairment for distant vision and shows normal vision for near vision. Overall, distant vision has asymmetrical refractive error between eyes, and near vision has normal visual acuity.",
+            "count": 1,
+            "reading_patterns": [
+              [
+                "12",
+                "18",
+                "6",
+                "6"
+              ]
+            ]
+          },
+          {
+            "text": "Without glasses, the right eye shows mild visual impairment for distant vision and shows normal vision for near vision. The left eye shows severe visual impairment for distant vision and shows normal vision for near vision. Overall, distant vision has asymmetrical refractive error between eyes, and near vision has normal visual acuity.",
+            "count": 1,
+            "reading_patterns": [
+              [
+                "9",
+                "36",
+                "6",
+                "6"
+              ]
+            ]
+          }
+        ]
+      },
+      "preemployment.unfit.with_glasses_diagnosis": {
+        "label": "With glasses diagnosis",
+        "cohort": "Unfit",
+        "options": [
+          {
+            "text": "Not Applicable- Not checked: for distant vision with glasses, and not checked: for near vision with glasses.",
+            "count": 79,
+            "reading_patterns": [
+              [
+                "",
+                "",
+                "",
+                ""
+              ]
+            ]
+          }
+        ]
+      },
+      "renewal.general_condition": {
+        "label": "General condition",
+        "cohort": "Outcome unavailable",
+        "options": [
+          {
+            "text": "FAIR",
+            "count": 2238
+          },
+          {
+            "text": "FIT",
+            "count": 14
+          },
+          {
+            "text": "OK",
+            "count": 6
+          },
+          {
+            "text": "GOOD",
+            "count": 2
+          }
+        ]
+      },
+      "renewal.remarks": {
+        "label": "Remarks",
+        "cohort": "Outcome unavailable",
+        "options": [
+          {
+            "text": "OK",
+            "count": 389
+          },
+          {
+            "text": "FIT",
+            "count": 1
+          },
+          {
+            "text": "FIT FOR WORK",
+            "count": 1
+          }
+        ]
+      },
+      "renewal.without_glasses_diagnosis": {
+        "label": "Without glasses diagnosis",
+        "cohort": "Outcome unavailable",
+        "options": [
+          {
+            "text": "Without glasses, the right eye shows normal vision for distant vision and shows normal vision for near vision. The left eye shows normal vision for distant vision and shows normal vision for near vision. Overall, distant vision has normal visual acuity, and near vision has normal visual acuity.",
+            "count": 1585,
+            "reading_patterns": [
+              [
+                "6",
+                "6",
+                "6",
+                "6"
+              ]
+            ]
+          },
+          {
+            "text": "Without glasses, the right eye shows mild visual impairment for distant vision and shows normal vision for near vision. The left eye shows mild visual impairment for distant vision and shows normal vision for near vision. Overall, distant vision has mild refractive error in both eyes, and near vision has normal visual acuity.",
+            "count": 3,
+            "reading_patterns": [
+              [
+                "12",
+                "12",
+                "6",
+                "6"
+              ],
+              [
+                "9",
+                "9",
+                "6",
+                "6"
+              ]
+            ]
+          },
+          {
+            "text": "Without glasses, the right eye shows moderate visual impairment for distant vision and shows normal vision for near vision. The left eye shows moderate visual impairment for distant vision and shows normal vision for near vision. Overall, distant vision has moderate refractive error in both eyes, and near vision has normal visual acuity.",
+            "count": 1,
+            "reading_patterns": [
+              [
+                "18",
+                "18",
+                "6",
+                "6"
+              ]
+            ]
+          },
+          {
+            "text": "Without glasses, the right eye shows normal vision for distant vision and shows normal vision for near vision. The left eye shows mild visual impairment for distant vision and shows normal vision for near vision. Overall, distant vision has asymmetrical refractive error between eyes, and near vision has normal visual acuity.",
+            "count": 1,
+            "reading_patterns": [
+              [
+                "6",
+                "9",
+                "6",
+                "6"
+              ]
+            ]
+          }
+        ]
+      },
+      "renewal.with_glasses_diagnosis": {
+        "label": "With glasses diagnosis",
+        "cohort": "Outcome unavailable",
+        "options": [
+          {
+            "text": "Not Applicable- Not checked: for distant vision with glasses, and not checked: for near vision with glasses.",
+            "count": 1583,
+            "reading_patterns": [
+              [
+                "",
+                "",
+                "",
+                ""
+              ]
+            ]
+          },
+          {
+            "text": "With glasses, the right eye shows normal vision for distant vision and shows normal vision for near vision. The left eye shows normal vision for distant vision and shows normal vision for near vision. Overall, distant vision has normal visual acuity, and near vision has normal visual acuity.",
+            "count": 3,
+            "reading_patterns": [
+              [
+                "6",
+                "6",
+                "6",
+                "6"
+              ]
+            ]
+          }
+        ]
+      },
+      "opd.presenting_complaint": {
+        "label": "Complaint",
+        "cohort": "Finished; no Fit/Unfit field",
+        "options": [
+          {
+            "text": "FEVER",
+            "count": 11
+          },
+          {
+            "text": "FEVER WITH HEADACHE",
+            "count": 10
+          },
+          {
+            "text": "FEVER WITH COLD AND COUGH",
+            "count": 7
+          },
+          {
+            "text": "BODY PAIN",
+            "count": 6
+          },
+          {
+            "text": "FEVER WITH COLD",
+            "count": 6
+          },
+          {
+            "text": "APD",
+            "count": 5
+          },
+          {
+            "text": "FEVER WITH BODY PAIN",
+            "count": 5
+          },
+          {
+            "text": "FEVER WITH CHILLS",
+            "count": 5
+          },
+          {
+            "text": "PAIN ABDOMEN",
+            "count": 5
+          },
+          {
+            "text": "Stomach Ache",
+            "count": 5
+          }
+        ]
+      },
+      "opd.diagnosis": {
+        "label": "Diagnosis",
+        "cohort": "Finished; no Fit/Unfit field",
+        "options": [
+          {
+            "text": "PYREXIA FOR EVALUATION",
+            "count": 69
+          },
+          {
+            "text": "AFI UNDER EVALUATION",
+            "count": 57
+          },
+          {
+            "text": "URI",
+            "count": 30
+          },
+          {
+            "text": "PYREXIA OF UNKNOWN ORIGIN",
+            "count": 29
+          },
+          {
+            "text": "PHARYNGITIS",
+            "count": 28
+          },
+          {
+            "text": "VIRAL PYREXIA",
+            "count": 25
+          },
+          {
+            "text": "APD",
+            "count": 19
+          },
+          {
+            "text": "FEVER FOR EVALUATION",
+            "count": 19
+          },
+          {
+            "text": "UTI",
+            "count": 18
+          },
+          {
+            "text": "VIRAL PYREXIA FOR EVALUATION",
+            "count": 13
+          }
+        ]
+      },
+      "opd.exam_findings_and_clinical_notes": {
+        "label": "Examination findings / clinical notes",
+        "cohort": "Finished; no Fit/Unfit field",
+        "options": [
+          {
+            "text": "NO ORGANOMEGALY",
+            "count": 17
+          },
+          {
+            "text": "NAD",
+            "count": 15
+          },
+          {
+            "text": "MILD HEPATOMEGALY.",
+            "count": 9
+          },
+          {
+            "text": "NIL SIGNIFICANT",
+            "count": 6
+          },
+          {
+            "text": "CONGESTED THROAT",
+            "count": 5
+          },
+          {
+            "text": "VITALLY STABLE",
+            "count": 5
+          },
+          {
+            "text": "guarding +, rigidity+ , decreased bowel sounds.",
+            "count": 4
+          },
+          {
+            "text": "THROAT CONGESTION",
+            "count": 4
+          },
+          {
+            "text": "BILATERAL PARA SINUSAL TENDERNESS (MAXILLARY).",
+            "count": 3
+          },
+          {
+            "text": "EXTREME WEAKNESS WITH INABILITY TO THRIVE",
+            "count": 3
+          }
+        ]
+      },
+      "opd.investigations_recommended": {
+        "label": "Investigations recommended",
+        "cohort": "Finished; no Fit/Unfit field",
+        "options": [
+          {
+            "text": "MP ANTIGEN TEST",
+            "count": 59
+          },
+          {
+            "text": "MP",
+            "count": 38
+          },
+          {
+            "text": "MP CARD/ SMEAR TEST",
+            "count": 22
+          },
+          {
+            "text": "CBC, MP",
+            "count": 13
+          },
+          {
+            "text": "MP TEST",
+            "count": 11
+          },
+          {
+            "text": "FEVER PROFILE",
+            "count": 8
+          },
+          {
+            "text": "MP, CBC",
+            "count": 8
+          },
+          {
+            "text": "FEVER BASIC PANEL",
+            "count": 7
+          },
+          {
+            "text": "CBC",
+            "count": 6
+          },
+          {
+            "text": "MALARIA ANTIGEN TEST",
+            "count": 6
+          }
+        ]
+      },
+      "opd.further_advice": {
+        "label": "Further advice",
+        "cohort": "Finished; no Fit/Unfit field",
+        "options": [
+          {
+            "text": "PLENTY OF ORAL FLUIDS",
+            "count": 34
+          },
+          {
+            "text": "REVIEW WITH REPORTS",
+            "count": 19
+          },
+          {
+            "text": "C & D WOUND",
+            "count": 17
+          },
+          {
+            "text": "BLAND DIET",
+            "count": 15
+          },
+          {
+            "text": "SOS FOLLOW UP WITH REPORTS",
+            "count": 15
+          },
+          {
+            "text": "SOS FOLLOW UP WITH REPORT , PLENTY OF ORAL FLUIDS , REST",
+            "count": 9
+          },
+          {
+            "text": "SOS FOLLOW UP",
+            "count": 6
+          },
+          {
+            "text": "ADEQUATE HYDRATION.",
+            "count": 5
+          },
+          {
+            "text": "ELEVATE LIMB",
+            "count": 5
+          },
+          {
+            "text": "SOS FOLLOW UP WITH REPORT",
+            "count": 5
+          }
+        ]
+      },
+      "opd.referral_advice": {
+        "label": "Referral advice",
+        "cohort": "Finished; no Fit/Unfit field",
+        "options": [
+          {
+            "text": "REVIEW WITH REPORTS",
+            "count": 5
+          },
+          {
+            "text": "DERMATOLOGIST CONSULTATION",
+            "count": 4
+          },
+          {
+            "text": "PHYSICIAN CONSULTATION",
+            "count": 4
+          },
+          {
+            "text": "NEUROLOGIST CONSULTATION",
+            "count": 3
+          },
+          {
+            "text": "REFERRED TO BHABHA HOSPITAL IN VIEW OF ? HEMATURIA WITH P.VIVAX POSITIVE WITH TCP FOR FURTHER MANAGEMENT KINDLY DO NEEDFUL",
+            "count": 3
+          },
+          {
+            "text": "REVIEW AFTER 2 DAYS",
+            "count": 3
+          },
+          {
+            "text": "Refer",
+            "count": 2
+          },
+          {
+            "text": "REVIEW AFTER 2 DAYS OR SOS",
+            "count": 2
+          },
+          {
+            "text": "UROLOGIST CONSULTATION",
+            "count": 2
+          },
+          {
+            "text": "ADV. SURGICAL CONSULTATION",
+            "count": 1
+          }
+        ]
+      }
+    }
+  }
+}

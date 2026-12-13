@@ -95,5 +95,6 @@ it('offers configured notes explicitly without replacing saved text', async () =
   const api = { request: async () => state('a', { 'opd.further_advice': 'Organisation advice' }) };
   render(<Shell api={api}><TemplateNoteField template="opd.further_advice" label="Advice" defaultValue="Saved advice" /></Shell>);
   expect(await screen.findByLabelText('Advice')).toHaveValue('Saved advice');
+  await userEvent.click(screen.getByRole('button', { name: 'Advice wording shortcuts' }));
   expect(screen.getByRole('button', { name: 'Use organisation wording' })).toBeVisible();
 });

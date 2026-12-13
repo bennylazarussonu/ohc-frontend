@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { Button, Loading, Notice } from './components.jsx';
 import { renderWording, wordingDefaults } from './wording-library.js';
 
-const defaults = { values: wordingDefaults, overrides: [], version: 0 };
+const defaults = { values: wordingDefaults, overrides: [], version: 0, frequent_wordings: { groups: {} } };
 const WordingContext = createContext(defaults);
 
 export function WordingProvider({ api, session, children }) {
@@ -47,4 +47,10 @@ export function useDraftWording() {
   const current = useWording();
   const [values] = useState(() => current.values);
   return (key, variables) => renderWording(values[key] ?? wordingDefaults[key] ?? '', variables);
+}
+
+export function useDraftFrequentWordings() {
+  const current = useWording();
+  const [library] = useState(() => current.frequent_wordings || { groups: {} });
+  return library;
 }

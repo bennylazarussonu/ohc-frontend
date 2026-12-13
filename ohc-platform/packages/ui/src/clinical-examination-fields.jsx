@@ -25,7 +25,7 @@ export const renewalMeasurements = [
   ['spo2', 'SpO₂ (%)', 100], ['height', 'Height (cm)', 300], ['weight', 'Weight (kg)', 500],
 ];
 
-export function VisionFields({ vision = {} }) {
+export function VisionFields({ vision = {}, wordingContext, wordingOutcome = 'fit' }) {
   const text = useDraftWording();
   const [values, setValues] = useState(() => Object.fromEntries(visionFields.map(([key]) => [key, vision[key] || ''])));
   const [replacement, setReplacement] = useState(null);
@@ -41,7 +41,7 @@ export function VisionFields({ vision = {} }) {
   };
   const input = key => {
     const label = visionFields.find(([name]) => name === key)[1];
-    if (key.includes('diagnosis')) return <FieldWording key={key} name={key} label={label} multiline rows={3} maxLength={1000} value={values[key]} contextKey={visionNote(key === 'without_glasses_diagnosis' ? 'wo' : 'w')} shortcuts={[{ label: 'Use entered readings', value: visionNote(key === 'without_glasses_diagnosis' ? 'wo' : 'w') }]} wordingHint="Wording uses this result's entered distance and near readings only. Review before applying." onChange={value => { setReplacement(null); setValues(old => ({ ...old, [key]: value })); }} />;
+    if (key.includes('diagnosis')) return <FieldWording wordingKey={wordingContext ? `${wordingContext}${wordingContext === 'preemployment' ? '.' + wordingOutcome : ''}.${key}` : undefined} readings={['far_right_', 'far_left_', 'near_right_', 'near_left_'].map(prefix => values[prefix + (key === 'without_glasses_diagnosis' ? 'wo' : 'w')])} key={key} name={key} label={label} multiline rows={3} maxLength={1000} value={values[key]} contextKey={visionNote(key === 'without_glasses_diagnosis' ? 'wo' : 'w')} shortcuts={[{ label: 'Use entered readings', value: visionNote(key === 'without_glasses_diagnosis' ? 'wo' : 'w') }]} wordingHint="Wording uses this result's entered distance and near readings only. Review before applying." onChange={value => { setReplacement(null); setValues(old => ({ ...old, [key]: value })); }} />;
     return <Field key={key} name={key} label={label} value={values[key]} onChange={event => { setReplacement(null); setValues(old => ({ ...old, [key]: event.target.value })); }} required={key.endsWith('_wo') || key === 'color_perception'} maxLength={key === 'color_perception' ? 200 : 30} />;
   };
   const pair = (title, right, left, action) => <div className="capture-vision-row"><strong>{title}</strong>{input(right)}{input(left)}{action && <div className="capture-vision-row-actions">{action}</div>}</div>;

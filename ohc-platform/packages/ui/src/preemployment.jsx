@@ -61,7 +61,7 @@ function StationDialog({ api, session, target, onClose, onSaved }) {
         try { await api.post(`/preemployment/${record.id}/${target.station}`, { version: record.version, ...payload }); onSaved(`${vitals ? 'Vitals' : 'Vision'} saved.`); }
         catch (e) { setError(e.message); } finally { setBusy(false); }
       }}><fieldset className="worker-fieldset" disabled={busy || !canExamine || record.status !== 'On-Going'}><legend className="sr-only">{vitals ? 'Vital measurements' : 'Vision findings'}</legend>
-        {vitals ? <PreemploymentVitals api={api} record={record} disabled={busy || !canExamine} /> : <VisionFields key={record.id} vision={record.vision || record.classroom_prefill?.vision || {}} />}
+        {vitals ? <PreemploymentVitals api={api} record={record} disabled={busy || !canExamine} /> : <VisionFields wordingContext="preemployment" wordingOutcome={record.status === 'Declared Unfit' ? 'unfit' : 'fit'} key={record.id} vision={record.vision || record.classroom_prefill?.vision || {}} />}
       </fieldset>
       {generated && <label className="clinical-review-check"><input type="checkbox" checked={reviewed} onChange={event => setReviewed(event.target.checked)} /> I confirm that I have reviewed and, where necessary, amended the recorded findings.</label>}
       {vitals && record.vitals && <p className="section-note">Saved BMI: {record.vitals.bmi} · Body surface area: {record.vitals.body_surface_area} m² · Chest expansion: {record.vitals.chest_expansion ?? 'Not recorded'} cm. Calculated values update when you save.</p>}

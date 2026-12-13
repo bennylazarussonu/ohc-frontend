@@ -9,6 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import Field
 
 from .schemas import Input
+from .frequent_wordings import read_frequent_wordings
 
 CATALOG = {item['key']: item for item in json.loads(Path(__file__).with_name('wording_catalog.json').read_text(encoding='utf-8'))}
 TOKEN = re.compile(r'\{([^{}]*)\}')
@@ -53,7 +54,7 @@ def read_templates(svc, principal, session=None):
     overrides = {key: value for key, value in (record or {}).get('overrides', {}).items() if key in CATALOG}
     return {'organisation_id': str(org), 'version': (record or {}).get('version', 0),
             'values': {key: overrides.get(key, item['default']) for key, item in CATALOG.items()},
-            'overrides': list(overrides)}
+            'overrides': list(overrides), 'frequent_wordings': read_frequent_wordings(org)}
 
 
 def snapshot_wording(svc, principal, document, session=None):

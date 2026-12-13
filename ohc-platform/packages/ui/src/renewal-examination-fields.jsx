@@ -1,6 +1,7 @@
 import { useDraftWording } from './wording-context.jsx';
 import { Activity, ClipboardCheck } from 'lucide-react';
-import { useState } from 'react';
+import { contradictsOutcome } from './frequent-wording-library.js';
+import { useRef, useState } from 'react';
 import { Field } from './components.jsx';
 import { renewalMeasurements } from './clinical-examination-fields.jsx';
 import { FieldWording } from './field-wording.jsx';
@@ -11,8 +12,11 @@ export function RenewalExaminationFields({ findings = {}, visionActions, onAsses
   const [general, setGeneral] = useState(findings.general_condition || templates.general);
   const [remarks, setRemarks] = useState(findings.remarks || (onAssessmentChange ? templates.normal : ''));
   const [assessment, setAssessment] = useState('');
+  const applied = useRef({});
   const changeAssessment = value => {
     setAssessment(value); onAssessmentChange?.(value);
+    if (applied.current.general === general && contradictsOutcome(general, value)) setGeneral('');
+    if (applied.current.remarks === remarks && contradictsOutcome(remarks, value)) setRemarks('');
     if (value === 'Fit') setRemarks(old => old.split('\n').filter(line => line !== templates.deferred).join('\n'));
   };
   const deferredRemarks = !remarks.trim() || remarks === templates.normal ? templates.deferred : remarks.includes(templates.deferred) ? remarks : remarks + '\n' + templates.deferred;
@@ -24,8 +28,8 @@ export function RenewalExaminationFields({ findings = {}, visionActions, onAsses
       <Field label="Vertigo test" name="vertigo_test_passed" defaultValue={findings.vertigo_test_passed || ''} required><option value="">Select test status</option><option>Passed</option><option>Failed</option><option>Not Done</option></Field>
     </div>{visionActions}</section>
     <section className="fcacc-assessment-block renewal-notes"><div className="renewal-notes-heading"><h3><ClipboardCheck size={17} aria-hidden="true" />Examination &amp; remarks</h3></div>
-      <div className="renewal-notes-fields"><FieldWording label="General condition" name="general_condition" multiline rows={2} maxLength={3000} required value={general} onChange={setGeneral} onApplied={onDraftChange} shortcuts={[{ label: 'Use standard wording', value: templates.general }]} />
-        <FieldWording label="Remarks" name="remarks" multiline rows={2} maxLength={5000} value={remarks} onChange={setRemarks} onApplied={onDraftChange} contextKey={assessment} shortcuts={[
+      <div className="renewal-notes-fields"><FieldWording wordingKey="renewal.general_condition" wordingOutcome={assessment} label="General condition" name="general_condition" multiline rows={2} maxLength={3000} required value={general} onChange={setGeneral} onApplied={(value, frequent) => { applied.current.general = frequent ? value : undefined; onDraftChange?.(); }} shortcuts={[{ label: 'Use standard wording', value: templates.general }]} />
+        <FieldWording wordingKey="renewal.remarks" wordingOutcome={assessment} label="Remarks" name="remarks" multiline rows={2} maxLength={5000} value={remarks} onChange={setRemarks} onApplied={(value, frequent) => { applied.current.remarks = frequent ? value : undefined; onDraftChange?.(); }} contextKey={assessment} shortcuts={[
           { label: 'Normal wording', value: templates.normal, disabled: assessment === 'Unfit' },
           ...(onAssessmentChange ? [{ label: 'Unfit wording', value: deferredRemarks, disabled: assessment !== 'Unfit' }] : []),
         ]} wordingHint={onAssessmentChange ? 'Choose the renewal assessment on the examination form. Wording changes only these remarks.' : undefined} />

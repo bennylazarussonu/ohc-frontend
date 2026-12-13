@@ -1,0 +1,744 @@
+{
+  "source_export": "2026-11-20",
+  "fields": [
+    {
+      "key": "preemployment.fit.presentation",
+      "source_populated": 3544,
+      "valid_uses": 3543,
+      "excluded": {
+        "Incomplete phrase": 1
+      },
+      "corrected_uses": 1,
+      "valid_variants": 1,
+      "published_options": 1,
+      "top_counts": [
+        3543
+      ]
+    },
+    {
+      "key": "preemployment.fit.general_examination",
+      "source_populated": 3544,
+      "valid_uses": 3543,
+      "excluded": {
+        "Normal finding contradicted within the same phrase": 1
+      },
+      "corrected_uses": 0,
+      "valid_variants": 4,
+      "published_options": 4,
+      "top_counts": [
+        3540,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "key": "preemployment.fit.physical_examination",
+      "source_populated": 3544,
+      "valid_uses": 3535,
+      "excluded": {
+        "Incomplete examination phrase": 1,
+        "Normal finding contradicted within the same phrase": 8
+      },
+      "corrected_uses": 3535,
+      "valid_variants": 1,
+      "published_options": 1,
+      "top_counts": [
+        3535
+      ]
+    },
+    {
+      "key": "preemployment.fit.central_nervous_system",
+      "source_populated": 3544,
+      "valid_uses": 3544,
+      "excluded": {},
+      "corrected_uses": 0,
+      "valid_variants": 4,
+      "published_options": 4,
+      "top_counts": [
+        3536,
+        6,
+        1,
+        1
+      ]
+    },
+    {
+      "key": "preemployment.fit.cardiovascular_system",
+      "source_populated": 3544,
+      "valid_uses": 3544,
+      "excluded": {},
+      "corrected_uses": 0,
+      "valid_variants": 3,
+      "published_options": 3,
+      "top_counts": [
+        3537,
+        6,
+        1
+      ]
+    },
+    {
+      "key": "preemployment.fit.respiratory_system",
+      "source_populated": 3544,
+      "valid_uses": 3544,
+      "excluded": {},
+      "corrected_uses": 0,
+      "valid_variants": 1,
+      "published_options": 1,
+      "top_counts": [
+        3544
+      ]
+    },
+    {
+      "key": "preemployment.fit.gastrointestinal_system",
+      "source_populated": 3544,
+      "valid_uses": 3544,
+      "excluded": {},
+      "corrected_uses": 0,
+      "valid_variants": 5,
+      "published_options": 5,
+      "top_counts": [
+        3540,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "key": "preemployment.fit.genitourinary_system",
+      "source_populated": 3544,
+      "valid_uses": 3540,
+      "excluded": {
+        "Patient-specific measured value or dose": 4
+      },
+      "corrected_uses": 2,
+      "valid_variants": 4,
+      "published_options": 4,
+      "top_counts": [
+        3532,
+        6,
+        1,
+        1
+      ]
+    },
+    {
+      "key": "preemployment.fit.musculoskeletal_system",
+      "source_populated": 3544,
+      "valid_uses": 3544,
+      "excluded": {},
+      "corrected_uses": 0,
+      "valid_variants": 4,
+      "published_options": 4,
+      "top_counts": [
+        3536,
+        6,
+        1,
+        1
+      ]
+    },
+    {
+      "key": "preemployment.fit.observations",
+      "source_populated": 0,
+      "valid_uses": 0,
+      "excluded": {},
+      "corrected_uses": 0,
+      "valid_variants": 0,
+      "published_options": 0,
+      "top_counts": []
+    },
+    {
+      "key": "preemployment.fit.clinical_impression",
+      "source_populated": 3544,
+      "valid_uses": 3538,
+      "excluded": {
+        "Contradicts declared Fit status": 5,
+        "Patient-specific measured value or dose": 1
+      },
+      "corrected_uses": 1,
+      "valid_variants": 41,
+      "published_options": 10,
+      "top_counts": [
+        3498,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "key": "preemployment.fit.final_recommendation",
+      "source_populated": 3544,
+      "valid_uses": 3539,
+      "excluded": {
+        "Contradicts declared Fit status": 5
+      },
+      "corrected_uses": 0,
+      "valid_variants": 14,
+      "published_options": 10,
+      "top_counts": [
+        3525,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "key": "preemployment.fit.physical_fitness",
+      "source_populated": 3544,
+      "valid_uses": 3540,
+      "excluded": {
+        "Contradicts declared Fit status": 4
+      },
+      "corrected_uses": 0,
+      "valid_variants": 6,
+      "published_options": 6,
+      "top_counts": [
+        3506,
+        20,
+        7,
+        4,
+        2,
+        1
+      ]
+    },
+    {
+      "key": "preemployment.fit.reason_for_certificate_refusal",
+      "source_populated": 3544,
+      "valid_uses": 0,
+      "excluded": {
+        "Blank or non-wording marker": 3544
+      },
+      "corrected_uses": 0,
+      "valid_variants": 0,
+      "published_options": 0,
+      "top_counts": []
+    },
+    {
+      "key": "preemployment.fit.without_glasses_diagnosis",
+      "source_populated": 3544,
+      "valid_uses": 3535,
+      "excluded": {
+        "Incomplete reading interpretation": 9
+      },
+      "corrected_uses": 0,
+      "valid_variants": 22,
+      "published_options": 10,
+      "top_counts": [
+        3333,
+        118,
+        20,
+        19,
+        10,
+        5,
+        4,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "key": "preemployment.fit.with_glasses_diagnosis",
+      "source_populated": 3544,
+      "valid_uses": 3515,
+      "excluded": {
+        "Incomplete reading interpretation": 29
+      },
+      "corrected_uses": 0,
+      "valid_variants": 6,
+      "published_options": 6,
+      "top_counts": [
+        3504,
+        7,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "key": "preemployment.unfit.presentation",
+      "source_populated": 80,
+      "valid_uses": 80,
+      "excluded": {},
+      "corrected_uses": 0,
+      "valid_variants": 1,
+      "published_options": 1,
+      "top_counts": [
+        80
+      ]
+    },
+    {
+      "key": "preemployment.unfit.general_examination",
+      "source_populated": 80,
+      "valid_uses": 80,
+      "excluded": {},
+      "corrected_uses": 0,
+      "valid_variants": 2,
+      "published_options": 2,
+      "top_counts": [
+        79,
+        1
+      ]
+    },
+    {
+      "key": "preemployment.unfit.physical_examination",
+      "source_populated": 80,
+      "valid_uses": 79,
+      "excluded": {
+        "Normal finding contradicted within the same phrase": 1
+      },
+      "corrected_uses": 79,
+      "valid_variants": 1,
+      "published_options": 1,
+      "top_counts": [
+        79
+      ]
+    },
+    {
+      "key": "preemployment.unfit.central_nervous_system",
+      "source_populated": 80,
+      "valid_uses": 80,
+      "excluded": {},
+      "corrected_uses": 2,
+      "valid_variants": 4,
+      "published_options": 4,
+      "top_counts": [
+        77,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "key": "preemployment.unfit.cardiovascular_system",
+      "source_populated": 80,
+      "valid_uses": 80,
+      "excluded": {},
+      "corrected_uses": 0,
+      "valid_variants": 6,
+      "published_options": 6,
+      "top_counts": [
+        75,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "key": "preemployment.unfit.respiratory_system",
+      "source_populated": 80,
+      "valid_uses": 80,
+      "excluded": {},
+      "corrected_uses": 0,
+      "valid_variants": 1,
+      "published_options": 1,
+      "top_counts": [
+        80
+      ]
+    },
+    {
+      "key": "preemployment.unfit.gastrointestinal_system",
+      "source_populated": 80,
+      "valid_uses": 80,
+      "excluded": {},
+      "corrected_uses": 0,
+      "valid_variants": 5,
+      "published_options": 5,
+      "top_counts": [
+        76,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "key": "preemployment.unfit.genitourinary_system",
+      "source_populated": 80,
+      "valid_uses": 69,
+      "excluded": {
+        "Patient-specific measured value or dose": 11
+      },
+      "corrected_uses": 0,
+      "valid_variants": 2,
+      "published_options": 2,
+      "top_counts": [
+        68,
+        1
+      ]
+    },
+    {
+      "key": "preemployment.unfit.musculoskeletal_system",
+      "source_populated": 80,
+      "valid_uses": 80,
+      "excluded": {},
+      "corrected_uses": 0,
+      "valid_variants": 2,
+      "published_options": 2,
+      "top_counts": [
+        79,
+        1
+      ]
+    },
+    {
+      "key": "preemployment.unfit.observations",
+      "source_populated": 0,
+      "valid_uses": 0,
+      "excluded": {},
+      "corrected_uses": 0,
+      "valid_variants": 0,
+      "published_options": 0,
+      "top_counts": []
+    },
+    {
+      "key": "preemployment.unfit.clinical_impression",
+      "source_populated": 80,
+      "valid_uses": 71,
+      "excluded": {
+        "Contradicts declared Unfit status": 5,
+        "Patient-specific measured value or dose": 4
+      },
+      "corrected_uses": 7,
+      "valid_variants": 52,
+      "published_options": 10,
+      "top_counts": [
+        20,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "key": "preemployment.unfit.final_recommendation",
+      "source_populated": 80,
+      "valid_uses": 75,
+      "excluded": {
+        "Contradicts declared Unfit status": 5
+      },
+      "corrected_uses": 1,
+      "valid_variants": 20,
+      "published_options": 10,
+      "top_counts": [
+        33,
+        10,
+        8,
+        8,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "key": "preemployment.unfit.physical_fitness",
+      "source_populated": 80,
+      "valid_uses": 73,
+      "excluded": {
+        "Contradicts declared Unfit status": 7
+      },
+      "corrected_uses": 1,
+      "valid_variants": 6,
+      "published_options": 6,
+      "top_counts": [
+        67,
+        2,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "key": "preemployment.unfit.reason_for_certificate_refusal",
+      "source_populated": 80,
+      "valid_uses": 0,
+      "excluded": {
+        "Blank or non-wording marker": 80
+      },
+      "corrected_uses": 0,
+      "valid_variants": 0,
+      "published_options": 0,
+      "top_counts": []
+    },
+    {
+      "key": "preemployment.unfit.without_glasses_diagnosis",
+      "source_populated": 80,
+      "valid_uses": 76,
+      "excluded": {
+        "Incomplete reading interpretation": 4
+      },
+      "corrected_uses": 0,
+      "valid_variants": 12,
+      "published_options": 10,
+      "top_counts": [
+        52,
+        6,
+        4,
+        3,
+        3,
+        2,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "key": "preemployment.unfit.with_glasses_diagnosis",
+      "source_populated": 80,
+      "valid_uses": 79,
+      "excluded": {
+        "Incomplete reading interpretation": 1
+      },
+      "corrected_uses": 0,
+      "valid_variants": 1,
+      "published_options": 1,
+      "top_counts": [
+        79
+      ]
+    },
+    {
+      "key": "renewal.general_condition",
+      "source_populated": 2264,
+      "valid_uses": 2260,
+      "excluded": {
+        "Ambiguous entry; intended correction unknown": 4
+      },
+      "corrected_uses": 10,
+      "valid_variants": 4,
+      "published_options": 4,
+      "top_counts": [
+        2238,
+        14,
+        6,
+        2
+      ]
+    },
+    {
+      "key": "renewal.remarks",
+      "source_populated": 392,
+      "valid_uses": 391,
+      "excluded": {
+        "Ambiguous entry; intended correction unknown": 1
+      },
+      "corrected_uses": 4,
+      "valid_variants": 3,
+      "published_options": 3,
+      "top_counts": [
+        389,
+        1,
+        1
+      ]
+    },
+    {
+      "key": "renewal.without_glasses_diagnosis",
+      "source_populated": 1590,
+      "valid_uses": 1590,
+      "excluded": {},
+      "corrected_uses": 0,
+      "valid_variants": 4,
+      "published_options": 4,
+      "top_counts": [
+        1585,
+        3,
+        1,
+        1
+      ]
+    },
+    {
+      "key": "renewal.with_glasses_diagnosis",
+      "source_populated": 1590,
+      "valid_uses": 1586,
+      "excluded": {
+        "Incomplete reading interpretation": 4
+      },
+      "corrected_uses": 0,
+      "valid_variants": 2,
+      "published_options": 2,
+      "top_counts": [
+        1583,
+        3
+      ]
+    },
+    {
+      "key": "opd.presenting_complaint",
+      "source_populated": 1179,
+      "valid_uses": 1162,
+      "excluded": {
+        "Patient-specific measured value or dose": 16,
+        "Patient-specific wording": 1
+      },
+      "corrected_uses": 8,
+      "valid_variants": 935,
+      "published_options": 10,
+      "top_counts": [
+        11,
+        10,
+        7,
+        6,
+        6,
+        5,
+        5,
+        5,
+        5,
+        5
+      ]
+    },
+    {
+      "key": "opd.diagnosis",
+      "source_populated": 1087,
+      "valid_uses": 1081,
+      "excluded": {
+        "Patient-specific measured value or dose": 6
+      },
+      "corrected_uses": 6,
+      "valid_variants": 612,
+      "published_options": 10,
+      "top_counts": [
+        69,
+        57,
+        30,
+        29,
+        28,
+        25,
+        19,
+        19,
+        18,
+        13
+      ]
+    },
+    {
+      "key": "opd.exam_findings_and_clinical_notes",
+      "source_populated": 728,
+      "valid_uses": 716,
+      "excluded": {
+        "Patient-specific measured value or dose": 12
+      },
+      "corrected_uses": 35,
+      "valid_variants": 633,
+      "published_options": 10,
+      "top_counts": [
+        17,
+        15,
+        9,
+        6,
+        5,
+        5,
+        4,
+        4,
+        3,
+        3
+      ]
+    },
+    {
+      "key": "opd.investigations_recommended",
+      "source_populated": 529,
+      "valid_uses": 517,
+      "excluded": {
+        "Patient-specific measured value or dose": 8,
+        "Patient-specific wording": 2,
+        "Blank or non-wording marker": 2
+      },
+      "corrected_uses": 11,
+      "valid_variants": 293,
+      "published_options": 10,
+      "top_counts": [
+        59,
+        38,
+        22,
+        13,
+        11,
+        8,
+        8,
+        7,
+        6,
+        6
+      ]
+    },
+    {
+      "key": "opd.further_advice",
+      "source_populated": 672,
+      "valid_uses": 670,
+      "excluded": {
+        "Patient-specific wording": 1,
+        "Patient-specific measured value or dose": 1
+      },
+      "corrected_uses": 41,
+      "valid_variants": 496,
+      "published_options": 10,
+      "top_counts": [
+        34,
+        19,
+        17,
+        15,
+        15,
+        9,
+        6,
+        5,
+        5,
+        5
+      ]
+    },
+    {
+      "key": "opd.referral_advice",
+      "source_populated": 87,
+      "valid_uses": 86,
+      "excluded": {
+        "Blank or non-wording marker": 1
+      },
+      "corrected_uses": 4,
+      "valid_variants": 67,
+      "published_options": 10,
+      "top_counts": [
+        5,
+        4,
+        4,
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        1
+      ]
+    }
+  ],
+  "corrections": {
+    "\\baccomodation\\b": "accommodation",
+    "\\binflammed\\b": "inflamed",
+    "\\bdecalred\\b|\\bdeclered\\b|\\bdecalared\\b": "declared",
+    "\\bdeplyment\\b|\\bdeplyoment\\b": "deployment",
+    "\\btruama\\b": "trauma",
+    "\\bgrevious\\b": "grievous",
+    "\\brefferd\\b|\\breffered\\b|\\brefered\\b": "referred",
+    "\\bhyrocoele\\b": "hydrocoele",
+    "\\bpresentedd\\b": "presented",
+    "\\bhistry\\b": "history",
+    "\\bhernioplasy\\b": "hernioplasty",
+    "\\bavailabel\\b": "available",
+    "\\bfoream\\b": "forearm",
+    "\\bambylopia\\b": "amblyopia",
+    "\\brhomberg\\b": "Romberg"
+  }
+}
