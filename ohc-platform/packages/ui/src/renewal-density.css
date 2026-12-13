@@ -1,0 +1,59 @@
+@media screen {
+ .renewal-workspace .compact-renewal-entry:has(.clinical-worker-context) { border:0;padding:0;background:transparent;box-shadow:none; }
+ .renewal-workspace .compact-renewal-entry:has(.clinical-worker-context) > .panel-heading { position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0;padding:0; }
+ .renewal-workspace .clinical-worker-context-sticky > .clinical-worker-summary { position:sticky;top:0;z-index:40;background:var(--color-cotton);box-shadow:0 2px 6px rgb(20 30 50 / 8%); }
+ .renewal-workspace .clinical-worker-context-sticky:focus { outline:none; }
+ .renewal-workspace .clinical-worker-context-sticky:focus > .clinical-worker-summary { outline:2px solid var(--color-focus);outline-offset:2px; }
+ .renewal-workspace .clinical-worker-context .clinical-worker-summary { display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 16px;padding:8px 12px; }
+ .renewal-workspace .clinical-worker-title h3 { font-size:16px;line-height:24px;margin:0;overflow-wrap:anywhere; }
+ .renewal-workspace .clinical-worker-meta { margin-top:4px;gap:0 12px;font-size:12px;line-height:20px;overflow-wrap:anywhere; }
+ .renewal-workspace .clinical-worker-context .clinical-worker-summary-actions { display:flex;width:auto;align-items:center;justify-content:flex-end;gap:8px; }
+ .renewal-workspace .clinical-context-actions { gap:4px; }
+ .renewal-workspace .clinical-context-actions .button { min-height:36px;padding:6px 8px;font-size:13px;gap:4px; }
+ .renewal-workspace .clinical-identity-details { margin:0;padding:0;border:0;border-bottom:1px solid var(--color-rule);background:transparent; }
+ .renewal-workspace .clinical-identity-details > summary { display:list-item;list-style-position:inside;padding:6px 12px;min-height:32px;font-size:12px;line-height:20px; }
+ .renewal-workspace .clinical-identity-details > dl { margin:0;padding:8px 12px 12px; }
+ .renewal-workspace .renewal-flow-meta { display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 14px;margin:8px 0; }
+ .renewal-workspace .renewal-flow-meta .clinical-progress { margin:0;padding:4px 0;gap:8px 14px;font-size:12px; }
+ .renewal-workspace .renewal-flow-meta .clinical-progress li > span { width:22px;height:22px; }
+ .renewal-workspace .renewal-flow-meta .clinical-eligibility { display:flex;align-items:center;gap:8px;margin:0;padding:0;border:0;background:transparent;font-size:12px; }
+ .renewal-workspace .compact-renewal-history { margin:0 0 8px;font-size:12px; }
+ .renewal-workspace .compact-renewal-history > summary { padding:4px 0;min-height:28px; }
+ .renewal-workspace .clinical-renewal-form > .worker-fieldset { margin:0; }
+ .renewal-save-controls { display:flex;align-items:center;gap:8px; }
+ .renewal-save-controls > span { font-size:12px;line-height:20px;color:var(--color-muted); }
+ .renewal-action-slot { display:block;min-width:0; }
+ .renewal-workspace .renewal-review-note { font-size:12px;line-height:20px;color:var(--color-muted);margin:8px 0; }
+ .renewal-local-actions { display:flex;justify-content:flex-end;margin-bottom:8px; }
+ :is(.renewal-workspace,.compact-renewal-dialog) .renewal-assessment-layout > .renewal-observations { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px;padding:12px; }
+ :is(.renewal-workspace,.compact-renewal-dialog) .renewal-observations > :is(h3,.worker-actions) { grid-column:1/-1;margin:0; }
+ :is(.renewal-workspace,.compact-renewal-dialog) .renewal-assessment-layout > .fcacc-assessment-block.renewal-notes:last-child { display:block;padding:12px; }
+ .renewal-notes-heading { display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px; }
+ .renewal-notes-heading > h3 { margin:0; }
+ .renewal-notes-heading > .button { width:36px;height:36px;min-height:36px;padding:8px;flex:none; }
+ :is(.renewal-workspace,.compact-renewal-dialog) .renewal-assessment-layout .renewal-notes-fields { grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px; }
+ :is(.renewal-workspace,.compact-renewal-dialog) .renewal-assessment-layout .renewal-notes-fields > * { grid-column:auto;min-width:0; }
+ :is(.renewal-workspace,.compact-renewal-dialog) .renewal-assessment-layout .renewal-notes-fields textarea { height:auto;min-height:72px;max-height:240px;field-sizing:content;resize:vertical; }
+ .renewal-workspace .clinical-renewal-form :is(input,select,textarea,button) { scroll-margin-block-start:var(--clinical-context-height,120px); }
+ .renewal-wording-section { margin:0 0 18px; }
+ .renewal-wording-section > h3 { margin:0 0 10px;font-size:16px; }
+ .renewal-wording-section > .button,.renewal-wording-section > .worker-actions { margin:0 0 10px; }
+ .renewal-wording-drawer .field { margin:0; }
+}
+@media screen and (max-width:1100px) {
+ .renewal-workspace .clinical-worker-context .clinical-worker-summary-actions { grid-column:1/-1;justify-content:flex-start; }
+}
+@media screen and (max-width:700px) {
+ .renewal-workspace .clinical-worker-context .clinical-worker-summary { grid-template-columns:minmax(0,1fr);padding:8px; }
+ .renewal-workspace .clinical-worker-context .clinical-worker-summary-actions { width:100%; }
+ .renewal-workspace .renewal-action-slot { order:1;margin-left:auto; }
+ .renewal-workspace .clinical-context-actions { order:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%; }
+ .renewal-workspace .clinical-context-actions .button { min-width:0;min-height:44px;padding:6px;font-size:12px;white-space:normal; }
+ .renewal-workspace .clinical-identity-details > summary { min-height:44px;padding:12px 8px; }
+ .renewal-save-controls > span { display:none; }
+ .renewal-save-controls > .button { font-size:13px;padding:8px 10px;gap:6px; }
+ .renewal-save-controls > .button,.renewal-notes-heading > .button { min-height:44px; }
+ :is(.renewal-workspace,.compact-renewal-dialog) .renewal-assessment-layout > .renewal-observations { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ :is(.renewal-workspace,.compact-renewal-dialog) .renewal-assessment-layout .renewal-notes-fields { grid-template-columns:minmax(0,1fr); }
+ .renewal-wording-drawer .worker-actions { flex-wrap:wrap; }
+}

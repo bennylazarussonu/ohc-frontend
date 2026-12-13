@@ -1,9 +1,11 @@
 import { useDraftWording } from './wording-context.jsx';
 import { ClinicalMeasurements } from './clinical-measurements.jsx';
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
+import { createPortal } from 'react-dom';
+import './renewal-density.css';
 import { canAccess } from './access.js';
 import { Button, Field, Loading, Notice, SurfacePanel } from './components.jsx';
-import { ClipboardList, FileText, ShieldCheck, UserRound } from 'lucide-react';
+import { ClipboardCheck, ClipboardList, FileText, ShieldCheck, UserRound } from 'lucide-react';
 import { DataTable, FilterBar } from './components/ui/ohc';
 import { ClinicalSteps, ClinicalStatus, useClinicalActivation } from './clinical-workflow.jsx';
 import { ClinicalModuleHeader } from './clinical-module-header.jsx';
@@ -32,8 +34,9 @@ export function VisionDialog({ vision, onClose, onSaved }) {
   }}><VisionFields vision={vision || {}} /><Notice>{error}</Notice><div className="worker-actions"><Button variant="secondary" onClick={onClose}>Cancel</Button><Button type="submit">Save Vision</Button></div></form></RecordDialog>;
 }
 
-function RenewalExaminationForm({ api, session, history, disabled = false, onSaved, onBusyChange, onReloadDoctor }) {
+function RenewalExaminationForm({ api, session, history, disabled = false, onSaved, onBusyChange, onReloadDoctor, actionTarget }) {
   const text = useDraftWording();
+  const formId = useId();
   const [requestKey] = useState(() => crypto.randomUUID());
   const [classroom] = useState(() => history?.classroom_prefill || null);
   const [prefill] = useState(() => history?.classroom_prefill || { findings: randomNormalRenewalFindings(history?.worker, text('examination.general')), vision: randomVision() });
@@ -47,8 +50,11 @@ function RenewalExaminationForm({ api, session, history, disabled = false, onSav
   const [certificationRevision,setCertificationRevision]=useState(0);
   const isDoctor=session.user.role==='DOCTOR';
   const certification=history?.certification_prefill;
+  const reviewDisabled = disabled || busy || assessment === 'Unfit' || (isDoctor && !certification?.doctor);
+  const action = <div className="renewal-save-controls"><span role="status">{busy ? 'Preparing preview...' : assessment === 'Unfit' ? 'Renewal deferred' : 'Not saved'}</span><Button permission="renewals:create" type="submit" form={formId} disabled={reviewDisabled} busy={busy} title="Review the report before confirming this renewal"><ClipboardCheck size={16} aria-hidden="true" />Review renewal</Button></div>;
+
   return <>
-    <form className="clinical-renewal-form" onChangeCapture={event=>{if(event.target.name!=='certification_reviewed')setCertificationRevision(value=>value+1);}} onClickCapture={event=>{if(event.target.closest('button[type="button"]'))setCertificationRevision(value=>value+1);}} onSubmit={async event => {
+    <form id={formId} className="clinical-renewal-form" onChangeCapture={event=>{if(!event.target.closest('[data-renewal-wording-draft]')&&event.target.name!=='certification_reviewed')setCertificationRevision(value=>value+1);}} onClickCapture={event=>{if(!event.target.closest('[data-renewal-wording-draft], [data-renewal-wording-toggle]')&&event.target.closest('button[type="button"]'))setCertificationRevision(value=>value+1);}} onSubmit={async event => {
       event.preventDefault(); if (busy || disabled) return;
       if(assessment==='Unfit'){setError('Renewal is deferred for this Unfit assessment. Existing validity has not been changed.');return;}
       const form = event.currentTarget; const fields = new FormData(form);
@@ -64,12 +70,12 @@ function RenewalExaminationForm({ api, session, history, disabled = false, onSav
       setBusy(true); onBusyChange?.(true); setError('');
       try { const result = await api.post('/id-renewals/preview', request); if (result.already_saved) onSaved(result.report); else setPreview(result); }
       catch (e) { setError(e.message); } finally { setBusy(false); onBusyChange?.(false); }
-    }}><fieldset className="worker-fieldset" disabled={disabled || busy}><legend className="sr-only">ID renewal examination</legend>
+    }}>{actionTarget ? createPortal(action, actionTarget) : <div className="renewal-local-actions">{action}</div>}<fieldset className="worker-fieldset" disabled={disabled || busy}><legend className="sr-only">ID renewal examination</legend>
       <details className="compact-renewal-history"><summary>Last renewal · {worker?.last_id_renewal_date ? dateOnly(worker.last_id_renewal_date) : 'Not recorded'}</summary><div className="form-grid"><Field label="Last Date of Renewal" name="previous_renewal_date" type="date" defaultValue={worker?.last_id_renewal_date || ''} disabled={!!worker?.last_id_renewal_date} hint={worker?.last_id_renewal_date ? 'Taken from recorded history.' : 'Only needed if no previous renewal is recorded. Leave blank if unknown.'} /></div></details>
       {!prefill && <ClinicalMeasurements key={worker?.id} api={api} workerId={worker?.id} target="renewal" disabled={disabled || busy} />}
-      <RenewalFields findings={prefill.findings || { blood: worker?.blood || null }} onAssessmentChange={setAssessment} visionActions={<div className="worker-actions fcacc-actions"><Button variant="secondary" onClick={() => setVisionOpen(true)}>Vision: {vision ? 'Done' : 'Not Done'}</Button>{vision && <Button variant="secondary" onClick={() => setVision(null)}>Clear vision findings</Button>}</div>} />
+      <RenewalFields findings={prefill.findings || { blood: worker?.blood || null }} onAssessmentChange={setAssessment} onDraftChange={() => setCertificationRevision(value => value + 1)} visionActions={<div className="worker-actions fcacc-actions"><Button variant="secondary" onClick={() => setVisionOpen(true)}>Vision: {vision ? 'Done' : 'Not Done'}</Button>{vision && <Button variant="secondary" onClick={() => setVision(null)}>Clear vision findings</Button>}</div>} />
       {isDoctor && <RenewalDoctorCertification key={`${worker.id}:${worker.version}:${history.today || ''}`} prefill={certification} revision={certificationRevision} disabled={disabled || busy || assessment==='Unfit'} onReload={onReloadDoctor} />}
-    </fieldset><Notice>{error}</Notice><div className="clinical-form-footer"><span>Review the report before confirming. No renewal is saved until you confirm.</span><Button permission="renewals:create" type="submit" disabled={disabled || busy || assessment==='Unfit' || (isDoctor && !certification?.doctor)} busy={busy}>Renew ID</Button></div></form>
+    </fieldset><Notice>{error}</Notice><p className="renewal-review-note">Review the report before confirming. Nothing is saved until you confirm.</p></form>
     {visionOpen && <VisionDialog vision={vision} onClose={() => setVisionOpen(false)} onSaved={value => { setVision(value); setVisionOpen(false); setCertificationRevision(previous=>previous+1); }} />}
     {preview && <RenewalReportDialog api={api} record={preview.report} organisation={session.organisation} preview busy={busy} error={error} onClose={() => { if (!busy) { setPreview(null); setError(''); } }} onConfirm={async () => {
       if (busy) return;
@@ -120,13 +126,15 @@ function ExistingWorkerRenewal({ api, session, workerId, onSaved, onChange, busy
   const [editing, setEditing] = useState(false);
   const [message, setMessage] = useState('');
   const [previousOpen, setPreviousOpen] = useState(false);
+  const [actionTarget, setActionTarget] = useState(null);
   return <>
     {history.loading && !history.data ? <Loading /> : history.error && !history.data ? <><Notice>{history.error}</Notice><Button variant="secondary" onClick={history.reload}>Retry worker history</Button><Button variant="secondary" onClick={onChange}>Change worker</Button></> : history.data && <>
-      <ClinicalWorkerContext active={active} worker={history.data.worker} actions={<ClinicalWorkerActions disabled={busy} reloading={history.loading} onChange={onChange} onEdit={(session.permissions.includes('workers:manage') || session.permissions.includes('workers:update')) ? () => setEditing(true) : undefined} onReload={history.reload} />} />
-      <Notice success>{message}</Notice><ClinicalSteps steps={['Eligibility', 'Examination', 'Review', 'Confirmation']} current={history.data.eligibility.allowed ? 1 : 0} /><div className="clinical-eligibility"><ClinicalStatus tone={history.data.eligibility.allowed ? 'success' : 'attention'}>{history.data.eligibility.allowed ? 'Eligible for renewal' : 'Renewal unavailable'}</ClinicalStatus><span>{history.data.eligibility.reason}</span></div>
+      <ClinicalWorkerContext active={active} sticky worker={history.data.worker} actions={<><ClinicalWorkerActions disabled={busy} reloading={history.loading} onChange={onChange} onEdit={(session.permissions.includes('workers:manage') || session.permissions.includes('workers:update')) ? () => setEditing(true) : undefined} onReload={history.reload} /><span className="renewal-action-slot" ref={setActionTarget} /></>}>
+      <Notice success>{message}</Notice><div className="renewal-flow-meta"><ClinicalSteps steps={['Eligibility', 'Examination', 'Review', 'Confirmation']} current={history.data.eligibility.allowed ? 1 : 0} /><div className="clinical-eligibility"><ClinicalStatus tone={history.data.eligibility.allowed ? 'success' : 'attention'}>{history.data.eligibility.allowed ? 'Eligible for renewal' : 'Renewal unavailable'}</ClinicalStatus><span>{history.data.eligibility.reason}</span></div></div>
       <Notice>{history.error ? `Unable to refresh worker history: ${history.error}. Your findings are kept. Refresh worker details before saving.` : ''}</Notice>
-      <RenewalExaminationForm api={api} session={session} history={history.data} disabled={history.loading || !!history.error || !history.data.eligibility.allowed} onSaved={onSaved} onBusyChange={onBusyChange} onReloadDoctor={history.reload} />
+      <RenewalExaminationForm actionTarget={actionTarget} api={api} session={session} history={history.data} disabled={history.loading || !!history.error || !history.data.eligibility.allowed} onSaved={onSaved} onBusyChange={onBusyChange} onReloadDoctor={history.reload} />
       {history.data.latest ? <details className="clinical-reference"><summary>Previous renewal · {dateOnly(history.data.latest.date_of_renewal)}</summary><dl className="worker-details">{[['General condition', history.data.latest.findings.general_condition], ['Blood group', bloodLabel(history.data.latest.findings.blood)], ['Height (cm)', history.data.latest.findings.height], ['Weight (kg)', history.data.latest.findings.weight], ['Vertigo test', history.data.latest.findings.vertigo_test_passed], ['Remarks', history.data.latest.findings.remarks || 'Not recorded']].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl><Button variant="secondary" onClick={() => setPreviousOpen(true)}>View previous renewal</Button></details> : <p className="section-note">No previous renewal report recorded. Known worker ID validity is shown above.</p>}
+      </ClinicalWorkerContext>
       {editing && <WorkerPanel api={api} target={{ id: workerId, mode: 'edit' }} onClose={() => setEditing(false)} onSaved={text => { setEditing(false); setMessage(text); history.reload(); }} />}
       {previousOpen && history.data.latest && <RenewalReportDialog api={api} record={history.data.latest} organisation={session.organisation} onClose={() => setPreviousOpen(false)} />}
     </>}
@@ -220,7 +228,7 @@ export function RenewalsPage({ api, session, initialWorkerId, active = true }) {
   const [entryOpened, setEntryOpened] = useState(!!initialWorkerId);
   const [revision, setRevision] = useState(0);
   const [message, setMessage] = useState('');
-  return <div className="clinical-module-workspace clinical-medical-workspace compact-clinical-workspace"><ClinicalModuleHeader title="ID Renewal" icon={ShieldCheck} items={[["worker", "Worker & validity", UserRound], ["list", "Renewal records", ClipboardList], ["renewal", "Start renewal", ShieldCheck]].filter(([key]) => key === 'worker' ? selectedReadOnlyWorker : key !== "renewal" || canRenew)} current={tab} onChange={value => { setTab(value); if (value === 'list') setListOpened(true); else if (value === 'renewal') setEntryOpened(true); }} /><Notice success>{message}</Notice>
+  return <div className="clinical-module-workspace clinical-medical-workspace compact-clinical-workspace renewal-workspace"><ClinicalModuleHeader title="ID Renewal" icon={ShieldCheck} items={[["worker", "Worker & validity", UserRound], ["list", "Renewal records", ClipboardList], ["renewal", "Start renewal", ShieldCheck]].filter(([key]) => key === 'worker' ? selectedReadOnlyWorker : key !== "renewal" || canRenew)} current={tab} onChange={value => { setTab(value); if (value === 'list') setListOpened(true); else if (value === 'renewal') setEntryOpened(true); }} /><Notice success>{message}</Notice>
     {selectedReadOnlyWorker && <div hidden={tab !== 'worker'}><WorkerValidityView key={initialWorkerId} api={api} session={session} workerId={initialWorkerId} active={active && tab === 'worker'} /></div>}
     <div hidden={tab !== 'renewal'}>{entryOpened && canAccess(session, 'renewals:create') && <RenewalEntry api={api} session={session} initialWorkerId={initialWorkerId} onSaved={() => { setRevision(v => v + 1); setMessage('ID renewed successfully.'); }} />}</div>
     <div hidden={tab !== 'list'}>{listOpened && <RenewedList api={api} session={session} revision={`${revision}:${activation}`} onSaved={() => { setRevision(v => v + 1); setMessage('Renewal updated successfully.'); }} />}</div>
