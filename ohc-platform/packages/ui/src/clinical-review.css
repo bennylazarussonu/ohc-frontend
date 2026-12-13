@@ -1,0 +1,30 @@
+.clinical-review-section-heading { display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px; }
+.clinical-review-section-heading h3 { margin-bottom:0; }
+.clinical-review-section-heading .button { min-height:32px;font-size:12px;padding:5px 10px; }
+.clinical-review-footer .capture-confirm { display:flex;gap:8px;align-items:flex-start;margin:0;font-size:13px;line-height:1.5; }
+.fcacc-review-dialog > .form-dialog-footer:has(.clinical-review-footer) { display:block; }
+.clinical-review-footer .worker-actions { justify-content:flex-end;gap:8px;margin:10px 0 0; }
+.clinical-review-footer .capture-confirm input { flex:none;width:16px;height:16px;min-height:0;margin-top:2px; }
+.clinical-review-footer .notice { margin:0 0 8px;padding:8px 12px;font-size:13px; }
+.clinical-review-print .opd-report-scroll { flex:1;min-height:0;overflow:auto;padding:12px 20px; }
+.clinical-review-print > .form-dialog-footer .worker-actions { display:flex;gap:8px;margin:0; }
+.clinical-review-print .certificate-preview { height:65dvh;min-height:320px; }
+.record-dialog.compact-medical-report.clinical-review-medical { width:min(1120px,calc(100vw - 32px));height:min(1000px,calc(100dvh - 32px)); }
+.clinical-review-medical .medical-report-form { flex:1;min-height:0; }
+.clinical-review-medical .medical-report-body { flex:1; }
+.clinical-review-medical .medical-report-footer { flex-shrink:0; }
+.clinical-review-medical .medical-report-meta { margin-bottom:14px; }
+.clinical-review-medical .fcacc-review-details { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.clinical-review-medical .fcacc-review-vitals { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.clinical-review-medical .fcacc-review-section .preemployment-findings > .form-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.clinical-review-medical .medical-report-body .organisation-report-letterhead { max-width:680px;margin:0 auto 12px; }
+.clinical-review-medical .medical-report-body .organisation-report-letterhead img { max-height:100px;object-fit:contain; }
+.clinical-review-medical .medical-report-footer .section-note { font-size:12px; }
+@media(max-width:650px) {
+ .record-dialog.compact-medical-report.clinical-review-medical { width:calc(100vw - 12px);height:calc(100dvh - 12px);max-height:calc(100dvh - 12px); }
+ .fcacc-review-nav:has(.button:nth-child(5)) { flex-wrap:wrap; }
+ .fcacc-review-nav:has(.button:nth-child(5)) .button { flex:1 0 30%; }
+ .clinical-review-medical .fcacc-review-details,.clinical-review-medical .fcacc-review-vitals { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .clinical-review-medical .fcacc-review-section .preemployment-findings > .form-grid { grid-template-columns:minmax(0,1fr); }
+ .clinical-review-footer .capture-confirm { font-size:12px; }
+}
