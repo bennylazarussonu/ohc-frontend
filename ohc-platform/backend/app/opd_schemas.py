@@ -94,6 +94,7 @@ class ClinicalFields(Input):
     vitals_entry_mode: Literal['manual', 'reviewed_preset'] = 'manual'
     classroom: bool = Field(default=False, exclude_if=lambda value: not value)
     classroom_reviewed: bool = Field(default=False, exclude_if=lambda value: not value)
+    clinical_reviewed: bool = Field(default=False, exclude_if=lambda value: not value)
 
     @model_validator(mode='after')
     def height_details(self):
