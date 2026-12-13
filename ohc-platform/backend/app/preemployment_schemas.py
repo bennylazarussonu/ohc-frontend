@@ -100,6 +100,13 @@ class VisionSave(Vision):
     reviewed: bool = False
 
 
+class ExaminationSave(Input):
+    version: int = Field(ge=1)
+    vitals: Vitals
+    vision: Vision
+    reviewed: bool = False
+
+
 class ExaminationSearch(Input):
     tab: Literal["exam", "ready", "fit", "unfit", "cancelled", "all", "blood_pending", "blood_completed"] = (
         "exam"

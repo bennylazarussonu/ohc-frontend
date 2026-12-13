@@ -25,9 +25,11 @@ export const renewalMeasurements = [
   ['spo2', 'SpO₂ (%)', 100], ['height', 'Height (cm)', 300], ['weight', 'Weight (kg)', 500],
 ];
 
-export function VisionFields({ vision = {}, wordingContext, wordingOutcome = 'fit' }) {
+export function VisionFields({ vision = {}, wordingContext, wordingOutcome = 'fit', compact = false, onValuesChange }) {
   const text = useDraftWording();
   const [values, setValues] = useState(() => Object.fromEntries(visionFields.map(([key]) => [key, vision[key] || ''])));
+  const previousValues = useRef(values);
+  useEffect(() => { if (previousValues.current !== values) { previousValues.current = values; onValuesChange?.(); } }, [values, onValuesChange]);
   const [replacement, setReplacement] = useState(null);
   const replacementRef = useRef(null);
   useEffect(() => { if (replacement) replacementRef.current?.scrollIntoView?.({ block: 'nearest' }); }, [replacement]);
@@ -51,8 +53,20 @@ export function VisionFields({ vision = {}, wordingContext, wordingOutcome = 'fi
   };
   const pair = (title, right, left, action) => <div className="capture-vision-row"><strong>{title}</strong>{input(right)}{input(left)}{action && <div className="capture-vision-row-actions">{action}</div>}</div>;
   const heading = <div className="capture-vision-columns" aria-hidden="true"><span>Test</span><span>Right eye</span><span>Left eye</span><span>Tested result</span></div>;
+  const replacementNotice = replacement && <div ref={replacementRef} className="capture-replace" role="status"><p>A different result is already entered. Review these replacements before applying:</p><ul>{Object.entries(replacement).map(([key, value]) => <li key={key}>{visionFields.find(([name]) => name === key)[1]}: {values[key] || '—'} → {value}</li>)}</ul><div className="worker-actions"><Button variant="secondary" onClick={() => setReplacement(null)}>Keep current results</Button><Button onClick={() => { setValues(old => ({ ...old, ...replacement })); setReplacement(null); }}>Replace results</Button></div></div>;
+  if (compact) return <div className="preemp-combined-vision">
+    <div className="preemp-section-heading"><h3>Vision</h3>{input('color_perception')}</div>
+    {replacementNotice}
+    <div className="preemp-vision-panels">{[['wo','Without glasses'],['w','With glasses · if tested']].map(([suffix,title]) => <section key={suffix} className="preemp-vision-panel" aria-label={`Vision ${suffix === 'wo' ? 'without' : 'with'} glasses`}>
+      <div className="preemp-section-heading"><h4>{title}</h4><Button variant="secondary" aria-label={`Tested ${suffix === 'wo' ? 'without' : 'with'} glasses: normal vision`} onClick={() => normalShortcut(suffix)}><Check size={14} aria-hidden="true" />Tested: normal</Button></div>
+      <div className="preemp-vision-labels" aria-hidden="true"><span>Test</span><span>Right eye</span><span>Left eye</span></div>
+      {pair('Distance',`far_right_${suffix}`,`far_left_${suffix}`)}{pair('Near',`near_right_${suffix}`,`near_left_${suffix}`)}
+      {input(suffix === 'wo' ? 'without_glasses_diagnosis' : 'with_glasses_diagnosis')}
+      {suffix === 'w' && <p className="section-note">Enter all four corrected results or leave all four blank.</p>}
+    </section>)}</div>
+  </div>;
   return <div className="capture-vision-fields">
-    {replacement && <div ref={replacementRef} className="capture-replace" role="status"><p>A different result is already entered. Review these replacements before applying:</p><ul>{Object.entries(replacement).map(([key, value]) => <li key={key}>{visionFields.find(([name]) => name === key)[1]}: {values[key] || '—'} → {value}</li>)}</ul><div className="worker-actions"><Button variant="secondary" onClick={() => setReplacement(null)}>Keep current results</Button><Button onClick={() => { setValues(old => ({ ...old, ...replacement })); setReplacement(null); }}>Replace results</Button></div></div>}
+    {replacementNotice}
     <section className="capture-vision-matrix" aria-label="Vision without glasses"><div className="capture-vision-heading"><h3>Without glasses</h3><Button variant="secondary" aria-label="Tested without glasses: normal vision" onClick={() => normalShortcut('wo')}><Check size={14} aria-hidden="true" />Tested: normal</Button><span className="section-note">6/6 · N6 · Normal colour</span></div>{heading}
       {pair('Distance','far_right_wo','far_left_wo',<Button variant="secondary" aria-label="Tested: both eyes 6/6" onClick={() => apply(['far_right_wo','far_left_wo'],'6/6')}><Check size={14} aria-hidden="true" />Tested: 6/6</Button>)}
       {pair('Near','near_right_wo','near_left_wo',<Button variant="secondary" aria-label="Tested: both eyes N6" onClick={() => apply(['near_right_wo','near_left_wo'],'N6')}><Check size={14} aria-hidden="true" />Tested: N6</Button>)}

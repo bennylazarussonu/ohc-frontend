@@ -441,7 +441,7 @@ class PreEmployment:
             record = self.get(principal, target, session)
             if record["version"] != data.version:
                 raise HTTPException(409, "This examination changed. Reopen it and compare your changes.")
-            if kind in {"vitals", "vision"}:
+            if kind in {"vitals", "vision", "examination"}:
                 if record["status"] != "On-Going":
                     raise HTTPException(409, "Only ongoing examinations can be changed at stations")
                 worker_id = record.get("source_worker_id")
@@ -450,21 +450,23 @@ class PreEmployment:
                     and ObjectId.is_valid(str(worker_id))
                     and setup_for(self.db, record["organisation_id"], ObjectId(str(worker_id)))
                 )
-                if sample_context and not data.reviewed:
+                if (sample_context or kind == "examination") and not data.reviewed:
                     raise HTTPException(422, "Review the prefilled findings before saving this station")
-                values = data.model_dump(exclude={"version", "reviewed"})
-                if kind == "vitals":
-                    values = Vitals(**values).model_dump()
-                    values.update(
-                        bmi=round(values["weight"] / (values["height"] / 100) ** 2, 2),
-                        body_surface_area=round(sqrt(values["height"] * values["weight"] / 3600), 2),
-                        chest_expansion=round(values["chest_inspiration"] - values["chest_expiration"], 2)
-                        if values["chest_inspiration"] is not None
-                        else None,
-                    )
-                else:
-                    values = Vision(**values).model_dump()
-                record.update({kind: values, kind + "_status": "Done"})
+                # Both sections are validated before entering the transaction. One versioned
+                # replacement commits both, so a failed save cannot leave half an examination.
+                sections = {"vitals": data.vitals.model_dump(), "vision": data.vision.model_dump()} if kind == "examination" else {kind: data.model_dump(exclude={"version", "reviewed"})}
+                for station, values in sections.items():
+                    if station == "vitals":
+                        values = Vitals(**values).model_dump()
+                        values.update(
+                            bmi=round(values["weight"] / (values["height"] / 100) ** 2, 2),
+                            body_surface_area=round(sqrt(values["height"] * values["weight"] / 3600), 2),
+                            chest_expansion=round(values["chest_inspiration"] - values["chest_expiration"], 2)
+                            if values["chest_inspiration"] is not None else None,
+                        )
+                    else:
+                        values = Vision(**values).model_dump()
+                    record.update({station: values, station + "_status": "Done"})
                 if sample_context:
                     record["data_context"] = "classroom"
             else:

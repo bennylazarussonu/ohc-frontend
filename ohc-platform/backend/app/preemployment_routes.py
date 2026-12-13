@@ -12,6 +12,7 @@ from .preemployment_schemas import (
     CandidateCreate,
     ExaminationAction,
     ExaminationSearch,
+    ExaminationSave,
     MedicalReview,
     VisionSave,
     VitalsSave,
@@ -76,6 +77,10 @@ def mount_preemployment(app, settings):
     @router.post("/{target}/vision", dependencies=[Depends(csrf)])
     def vision(target: str, data: VisionSave, request: Request, p=Depends(principal), svc=Depends(service)):
         return svc.preemployment.change(p, target, data, "vision", request.state.request_id)
+
+    @router.post("/{target}/examination", dependencies=[Depends(csrf)])
+    def examination(target: str, data: ExaminationSave, request: Request, p=Depends(principal), svc=Depends(service)):
+        return svc.preemployment.change(p, target, data, "examination", request.state.request_id)
 
     @router.post("/{target}/action", dependencies=[Depends(csrf)])
     def action(

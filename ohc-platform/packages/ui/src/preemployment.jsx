@@ -92,36 +92,53 @@ export function nextExaminationStep(record) {
   return 'report';
 }
 
+function CombinedExamination({ api, session, record, resource, onSaved, onBack }) {
+  const [busy, setBusy] = useState(false), [error, setError] = useState('');
+  const [reviewed, setReviewed] = useState(false), [reloadReview, setReloadReview] = useState(false), [compared, setCompared] = useState(false);
+  const canExamine = canAccess(session, 'preemployment:examine');
+  const blocked = busy || resource.loading || !!resource.error || !canExamine || record.status !== 'On-Going';
+  return <form className="preemp-combined-form" aria-label="Vitals and Vision" onChangeCapture={event => { if (event.target.name !== 'results_reviewed' && event.target.name !== 'updated_results_reviewed') { setReviewed(false); setCompared(false); } }} onSubmit={async event => {
+    event.preventDefault(); if (blocked) return;
+    if (!reviewed || reloadReview && !compared) { setError('Review both sections before saving.'); return; }
+    const data = new FormData(event.currentTarget);
+    const vitals = Object.fromEntries(vitalsFields.map(([key]) => [key, data.get(key) ? Number(data.get(key)) : null]));
+    const vision = Object.fromEntries(visionFields.map(([key]) => [key, String(data.get(key) || '')]));
+    const corrected = ['far_right_w','far_left_w','near_right_w','near_left_w'].map(key => vision[key].trim());
+    if (corrected.some(Boolean) && !corrected.every(Boolean)) { setError('Enter all four corrected results or leave all four blank.'); return; }
+    setBusy(true); setError('');
+    try { const updated = await api.post(`/preemployment/${record.id}/examination`, { version: record.version, vitals, vision, reviewed }); onSaved(updated); }
+    catch (e) { setError(e.message); } finally { setBusy(false); }
+  }}>
+    {reloadReview && <div className="preemp-reloaded-results"><strong>Latest saved results</strong><p className="section-note">Your entries are kept below. Compare them with these saved results before continuing.</p><dl>{[...vitalsFields.map(([key,label]) => [label,record.vitals?.[key]]),...visionFields.map(([key,label]) => [label,record.vision?.[key]])].map(([label,value]) => <div key={label}><dt>{label}</dt><dd>{value ?? '—'}</dd></div>)}</dl></div>}
+    <fieldset className="worker-fieldset" disabled={blocked}><legend className="sr-only">Examination findings</legend>
+      <section className="preemp-combined-vitals" aria-label="Vitals"><h3>Vitals</h3><PreemploymentVitals api={api} record={record} disabled={busy || !canExamine} /></section>
+      <VisionFields compact onValuesChange={() => { setReviewed(false); setCompared(false); }} wordingContext="preemployment" vision={record.vision || record.classroom_prefill?.vision || {}} />
+    </fieldset>
+    <Notice>{error || resource.error}</Notice>
+    {(error || resource.error) && <Button variant="secondary" disabled={busy || resource.loading} onClick={() => { setReloadReview(true); setCompared(false); setReviewed(false); setError(''); resource.reload(); }}>Reload saved results</Button>}
+    {reloadReview && <label className="clinical-review-check"><input name="updated_results_reviewed" type="checkbox" required checked={compared} disabled={blocked} onChange={event => setCompared(event.target.checked)} />I have compared my entries with the latest saved results.</label>}
+    <label className="clinical-review-check"><input name="results_reviewed" type="checkbox" required checked={reviewed} disabled={blocked} onChange={event => setReviewed(event.target.checked)} />I have reviewed the Vitals and Vision findings.</label>
+    <div className="preemp-combined-footer"><Button variant="secondary" disabled={busy} onClick={onBack}>Back to examinations</Button><Button permission="preemployment:examine" type="submit" busy={busy} disabled={blocked}>Save &amp; continue to Doctor review</Button></div>
+  </form>;
+}
+
 function FocusedExamination({ api, session, id, initial, onSaved, onList, onAnother }) {
-  const resource = useResource(api, `/preemployment/${id}`);
-  const [cached, setCached] = useState(initial);
-  const allowed = step => step === 'report' ? canAccess(session, 'preemployment:finalize', ['ADMIN', 'DOCTOR'].includes(session.user.role)) : canAccess(session, 'preemployment:examine');
-  const [target, setTarget] = useState(() => { const step = nextExaminationStep(initial); return step && allowed(step) ? step : null; });
-  const [panels, setPanels] = useState(() => target ? { [target]: true } : {});
-  const openTarget = station => { setPanels(old => ({ ...old, [station]: true })); setTarget(station); };
-  const record = resource.loading ? cached || initial : resource.data || cached || initial;
-  const step = nextExaminationStep(record);
+  const resource = useRetainedResource(api, `/preemployment/${id}`);
+  const [cached, setCached] = useState(initial), [report, setReport] = useState(false);
+  const record = resource.data || cached || initial;
+  const canReview = canAccess(session, 'preemployment:finalize', ['ADMIN', 'DOCTOR'].includes(session.user.role));
+  const canExamine = canAccess(session, 'preemployment:examine');
   const ongoing = record?.status === 'On-Going';
-  const usable = !!resource.data && !resource.loading && !resource.error;
-  const labels = { vitals: 'Continue to Vitals', vision: 'Continue to Vision', report: 'Review & declare fitness' };
-  const saved = (message, updated, station) => {
-    setPanels(old => { const next = { ...old }; delete next[station]; return next; });
-    if (updated?.id === id) setCached(updated);
-    resource.reload(); onSaved(message);
-    const next = nextExaminationStep(updated);
-    if (next && allowed(next)) openTarget(next); else setTarget(null);
-  };
-  return <section className="preemp-journey" aria-label="Current worker examination">
-    <div className="preemp-journey-toolbar"><Button variant="secondary" onClick={onList}>All examinations</Button>{canAccess(session, 'preemployment:create') && <Button variant="ghost" onClick={onAnother}>Choose another worker</Button>}</div>
+  const saved = updated => { setCached(updated); resource.reload(); onSaved('Vitals and Vision saved. Ready for Doctor review.'); if (canReview) setReport(true); };
+  return <section className="preemp-journey preemp-combined-workspace" aria-label="Current worker examination">
+
     {!record ? resource.error ? <><Notice>{resource.error}</Notice><Button onClick={resource.reload}>Reload examination</Button></> : <Loading /> : <>
-      <div className="preemp-journey-heading"><div><h2>{record.candidate.name}</h2><p>Examination {record.number} · {[record.candidate.employee_id, record.candidate.contractor_name].filter(Boolean).join(' · ') || dateOnly(record.date_of_examination)}</p></div><ClinicalStatus tone={ongoing ? 'attention' : record.status === 'Declared Fit' ? 'success' : 'neutral'}>{record.status}</ClinicalStatus></div>
-      <ClinicalSteps steps={['Registration', 'Vitals', 'Vision', 'Doctor review', 'Outcome']} current={['Declared Fit','Declared Unfit'].includes(record.status) ? 4 : record.vitals_status !== 'Done' ? 1 : record.vision_status !== 'Done' ? 2 : 3} />
-      {resource.error && <><Notice>{resource.error}</Notice><Button onClick={resource.reload}>Reload examination</Button></>}
-      <div className="preemp-journey-stages">{[['vitals','Vitals',record.vitals_status],['vision','Vision',record.vision_status],['report','Doctor review',ongoing ? 'Pending' : record.status === 'Cancelled' ? 'Cancelled' : 'Completed']].map(([station,label,status]) => <div key={station} className={step === station ? 'is-current' : ''}><strong>{label}</strong><span>{status}</span><Button variant="secondary" disabled={!usable || (station !== 'report' && (!ongoing || !allowed(station)))} onClick={() => openTarget(station)}>{station === 'report' ? ongoing ? 'Open review' : 'View report' : `${status === 'Done' ? 'Review' : 'Enter'} ${label.toLowerCase()}`}</Button></div>)}</div>
-      {ongoing && <div className="preemp-journey-next"><div><strong>Next: {step === 'report' ? 'Doctor review' : step === 'vision' ? 'Vision examination' : 'Vital measurements'}</strong><p>{allowed(step) ? 'Continue this worker’s examination. Each step is saved separately.' : 'Awaiting authorised staff for this step. Saved progress remains available here.'}</p></div>{allowed(step) && <Button disabled={!usable} onClick={() => openTarget(step)}>{labels[step]}</Button>}</div>}
-      {!ongoing && record.status !== 'Cancelled' && <p role="status">Examination completed. The outcome and report are available above.</p>}
+      <div className="preemp-journey-heading"><div><h2>{record.candidate.name}</h2><p>Examination {record.number} · {[record.candidate.employee_id, record.candidate.contractor_name].filter(Boolean).join(' · ') || dateOnly(record.date_of_examination)}</p></div><ClinicalStatus tone={ongoing ? 'attention' : record.status === 'Declared Fit' ? 'success' : 'neutral'}>{record.status}</ClinicalStatus><div className="preemp-journey-toolbar"><Button variant="secondary" onClick={onList}>All examinations</Button>{canAccess(session, 'preemployment:create') && <Button variant="ghost" onClick={onAnother}>Choose another worker</Button>}</div></div>
+      <ClinicalSteps steps={['Registration', 'Examination', 'Doctor review', 'Outcome']} current={['Declared Fit','Declared Unfit'].includes(record.status) ? 3 : record.vitals_status === 'Done' && record.vision_status === 'Done' ? 2 : 1} />
+      {ongoing && canExamine ? <CombinedExamination key={id} api={api} session={session} record={record} resource={resource} onSaved={saved} onBack={onList} /> : <p role="status">{ongoing ? 'Awaiting authorised staff to record Vitals and Vision.' : 'Examination completed. Open the report to review the outcome.'}</p>}
+      {record.vitals_status === 'Done' && record.vision_status === 'Done' && <Button variant="secondary" disabled={resource.loading || !!resource.error} onClick={() => setReport(true)}>{ongoing && canReview ? 'Review & declare fitness' : 'View medical report'}</Button>}
     </>}
-    {Object.keys(panels).map(station => <div key={station} hidden={target !== station}>{station === 'report' ? <MedicalReportDialog fullscreen api={api} session={session} target={{ id }} onClose={() => setTarget(null)} onEditStation={next => { setPanels(old => { const panels = { ...old }; delete panels.report; return panels; }); openTarget(next); }} onSaved={message => saved(message, undefined, station)} /> : <StationDialog api={api} session={session} target={{ id, station }} continuing onClose={() => setTarget(null)} onSaved={(message, updated) => saved(message, updated, station)} />}</div>)}
+    {report && <MedicalReportDialog api={api} session={session} target={{ id }} onClose={() => setReport(false)} onEditStation={() => setReport(false)} onSaved={message => { setReport(false); resource.reload(); onSaved(message); }} />}
   </section>;
 }
 
