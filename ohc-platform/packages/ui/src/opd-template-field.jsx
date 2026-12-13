@@ -4,7 +4,7 @@ import { Field, Notice } from './components.jsx';
 import { Button } from './components/ui/ohc';
 import { RecordDialog } from './record-dialog.jsx';
 
-export function OPDTemplateField({ api, field, label, value, onChange, onTemplate, disabled, compact = false, suggestions = true }) {
+export function OPDTemplateField({ api, field, label, value, onChange, onTemplate, disabled, compact = false, suggestions = true, shortcut }) {
   const [state, setState] = useState({}), [review, setReview] = useState(null), [error, setError] = useState(''), [loading, setLoading] = useState(false);
   const version = useRef(0), mounted = useRef(true);
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
@@ -14,7 +14,7 @@ export function OPDTemplateField({ api, field, label, value, onChange, onTemplat
     const timer = setTimeout(() => api.post('/opd/suggestions', { field, query: value }).then(items => { if (current) setState({ value, items: Array.isArray(items) ? items : [] }); }).catch(() => { if (current) setState({ value, items: [] }); }), 250);
     return () => { current = false; clearTimeout(timer); };
   }, [api, field, value, suggestions, disabled]);
-  return <div className={`template-field opd-template-field${compact ? ' is-compact' : ''}`}><Field label={label} name={field === 'complaint' ? 'presenting_complaint' : 'diagnosis'} value={value} onChange={event => { version.current += 1; setLoading(false); setReview(null); setError(''); onChange(event.target.value); }} multiline rows={compact ? 1 : 2} required={field === 'complaint'} maxLength={3000} />
+  return <div className={`template-field opd-template-field${compact ? ' is-compact' : ''}`}>{shortcut}<Field label={label} name={field === 'complaint' ? 'presenting_complaint' : 'diagnosis'} value={value} disabled={disabled} onChange={event => { version.current += 1; setLoading(false); setReview(null); setError(''); onChange(event.target.value); }} multiline rows={compact ? 1 : 2} required={field === 'complaint'} maxLength={3000} />
     {suggestions && state.value === value && value.trim().length >= 2 && state.items?.length > 0 && <div className="opd-text-suggestions" role="list" aria-label={`${label} suggestions`}>{state.items.map(suggestion => <Button variant="ghost" key={suggestion} disabled={disabled || loading} onClick={async () => {
       const request = ++version.current; onChange(suggestion); setError(''); setLoading(true);
       try { const rows = await api.post('/opd/prescription-template', { field, query: suggestion }); if (mounted.current && request === version.current) { if (Array.isArray(rows) && rows.length) setReview({ rows, source: suggestion }); else setError('No medicines were recorded with this previous entry. Your current prescription is unchanged.'); } }

@@ -1,11 +1,21 @@
-"""Read-only, paginated agency suggestions within the current organisation."""
+"""Read-only, paginated worker field suggestions within the current organisation."""
 import re
 
 
 def contractor_suggestions(service, principal, search, page=1, page_size=20):
+    return worker_field_suggestions(service, principal, 'contractor_name', search, page, page_size)
+
+
+def designation_suggestions(service, principal, search, page=1, page_size=20):
+    return worker_field_suggestions(service, principal, 'designation', search, page, page_size)
+
+
+def worker_field_suggestions(service, principal, field, search, page=1, page_size=20):
+    if field not in {'contractor_name', 'designation'}:
+        raise ValueError('Unsupported worker suggestion field')
     rows = list(service.db.workers.aggregate([
         {'$match': service.workers.query(principal)},
-        {'$project': {'name': {'$trim': {'input': {'$convert': {'input': '$contractor_name', 'to': 'string', 'onError': '', 'onNull': ''}}}}}},
+        {'$project': {'name': {'$trim': {'input': {'$convert': {'input': '$' + field, 'to': 'string', 'onError': '', 'onNull': ''}}}}}},
         {'$match': {'name': {'$ne': '', '$regex': re.escape(search.strip()), '$options': 'i'}}},
         {'$group': {'_id': {'$toLower': '$name'}, 'name': {'$first': '$name'}}},
         {'$sort': {'name': 1, '_id': 1}},

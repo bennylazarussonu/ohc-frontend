@@ -28,7 +28,7 @@ function useShortcutPreferences(session) {
   return [preferences, change];
 }
 
-export function OHCConsultationFields({ api, session, complaint, diagnosis, onComplaintChange, onDiagnosisChange, onTemplate, disabled = false, compact = false, shortcutsOpen: controlledOpen, showShortcutToggle = true, shortcutPanelId, suggestions = true, complaintLabel = 'Presenting Complaint', diagnosisLabel = 'Diagnosis' }) {
+export function OHCConsultationFields({ api, session, complaint, diagnosis, onComplaintChange, onDiagnosisChange, onTemplate, disabled = false, compact = false, shortcutsOpen: controlledOpen, showShortcutToggle = true, shortcutPanelId, suggestions = true, complaintLabel = 'Presenting Complaint', diagnosisLabel = 'Diagnosis', scope = 'both', complaintAction, diagnosisAction }) {
   const text = useDraftWording();
   const id = useId();
   const [localShortcutsOpen, setShortcutsOpen] = useState(!compact);
@@ -88,14 +88,14 @@ export function OHCConsultationFields({ api, session, complaint, diagnosis, onCo
         {expanded && <Field label="Shortcut library" value={preferences.site} disabled={disabled} onChange={event => { ignoreFormChange(event); setPreferences({ ...preferences, site: event.target.value }); setMore(false); setHeld(null); }}><option value="both">Both site types</option><option value="construction">Construction</option><option value="chemical">Chemical / manufacturing</option></Field>}
         <Button variant="ghost" aria-pressed={preferences.enabled} disabled={disabled} onClick={() => setPreferences({ ...preferences, enabled: !preferences.enabled })}>{preferences.enabled ? 'Hide shortcuts' : 'Show shortcuts'}</Button>
       </div>
-      {expanded && <div className="ohc-consultation-group-row" role="group" aria-label="OHC complaint groups">
+      {expanded && <div className="ohc-consultation-group-row" role="group" aria-label={scope === 'diagnosis' ? 'OHC diagnosis groups' : 'OHC complaint groups'}>
         {visible.map(item => { const Icon = icons[item.icon]; return <Button key={item.id} variant="secondary" aria-pressed={item.id === group.id} disabled={disabled} onClick={() => { setSelected(item.id); setHeld(null); setError(''); }}><Icon size={15} aria-hidden="true" />{item.label}</Button>; })}
         {!favouritesOnly && <Button variant="ghost" disabled={disabled} aria-expanded={more} onClick={() => setMore(!more)}><Plus size={14} aria-hidden="true" />{more ? 'Less' : 'More'}</Button>}
         <Button variant="ghost" disabled={disabled} aria-pressed={favouritesOnly} onClick={() => setFavouritesOnly(!favouritesOnly)}><Star size={14} aria-hidden="true" />My shortcuts</Button>
         {favouritesOnly && !visible.length && <small>No favourites in this library. Turn off My shortcuts to choose a group.</small>}
       </div>}
     </div>}
-    <div className="ohc-consultation-complaint">
+    {scope !== 'diagnosis' && <div className="ohc-consultation-complaint">
       {expanded && <section className="ohc-consultation-quick-section" aria-label="Complaint shortcuts" onChange={ignoreFormChange}>
         <div className="ohc-consultation-heading"><h3>{group.label}</h3><Button variant="ghost" aria-label={`${starred ? 'Remove' : 'Add'} ${group.label} ${starred ? 'from' : 'to'} my shortcuts`} aria-pressed={starred} disabled={disabled} onClick={() => setPreferences({ ...preferences, favourites: starred ? preferences.favourites.filter(value => value !== group.id) : [...preferences.favourites, group.id] })}><Star size={16} fill={starred ? 'currentColor' : 'none'} aria-hidden="true" /></Button></div>
         <div className="ohc-consultation-chip-row" role="group" aria-label="Reported complaints">{group.complaints.map(name => <Button key={name} variant="secondary" disabled={disabled} aria-pressed={draft.symptoms.includes(name)} onClick={() => changeComplaint({ symptoms: draft.symptoms.includes(name) ? draft.symptoms.filter(value => value !== name) : [...draft.symptoms, name] })}>{draft.symptoms.includes(name) && <Check size={13} aria-hidden="true" />}{name}</Button>)}</div>
@@ -105,9 +105,9 @@ export function OHCConsultationFields({ api, session, complaint, diagnosis, onCo
           if (!result.error) { if (result.changed) applyValue('complaint', result.value, drafts); setDrafts(previous => ({ ...previous, [group.id]: { ...draft, lastWording: held.wording } })); setHeld(null); }
         }}>Add selected wording</Button><small>{held.wording}</small></div>}
       </section>}
-      <OPDTemplateField suggestions={suggestions} compact={compact} api={api} field="complaint" label={complaintLabel} value={complaint} onChange={onComplaintChange} onTemplate={onTemplate} disabled={disabled} />
-    </div>
-    <div className="ohc-consultation-assessment">
+      <OPDTemplateField suggestions={suggestions} compact={compact} api={api} field="complaint" shortcut={complaintAction} label={complaintLabel} value={complaint} onChange={onComplaintChange} onTemplate={onTemplate} disabled={disabled} />
+    </div>}
+    {scope !== 'complaint' && <div className="ohc-consultation-assessment">
       {expanded && <section className="ohc-consultation-quick-section" aria-label="Assessment shortcuts" onChange={ignoreFormChange}>
         <div className="ohc-consultation-heading"><h3><Stethoscope size={16} aria-hidden="true" />Doctor’s assessment</h3></div>
         {canAssess ? <><div className="ohc-consultation-chip-row" role="group" aria-label="Choose an assessment">{group.assessments.map(name => <Button key={name} variant="secondary" disabled={disabled} aria-pressed={assessmentNames.includes(name)} onClick={() => setAssessmentNames(previous => previous.includes(name) ? previous.filter(value => value !== name) : [...previous, name])}>{assessmentNames.includes(name) && <Check size={13} aria-hidden="true" />}{name}</Button>)}</div>
@@ -118,8 +118,8 @@ export function OHCConsultationFields({ api, session, complaint, diagnosis, onCo
           <small className="ohc-consultation-help">Add after assessment. Complaint choices never assign a diagnosis.</small>
         </> : <p className="ohc-consultation-help">An authorised clinician completes the assessment. Record the worker’s complaint and send the visit for consultation.</p>}
       </section>}
-      <OPDTemplateField suggestions={suggestions} compact={compact} api={api} field="diagnosis" label={diagnosisLabel} value={diagnosis} onChange={onDiagnosisChange} onTemplate={onTemplate} disabled={disabled} />
-    </div>
+      <OPDTemplateField suggestions={suggestions} compact={compact} api={api} field="diagnosis" shortcut={diagnosisAction} label={diagnosisLabel} value={diagnosis} onChange={onDiagnosisChange} onTemplate={onTemplate} disabled={disabled} />
+    </div>}
     {enabled && (error || undo) && <div className="ohc-consultation-feedback" id={`${id}-feedback`}><Notice>{error}</Notice>{undo && <Button variant="ghost" disabled={disabled} onClick={undoWording}><Undo2 size={14} aria-hidden="true" />Undo last wording</Button>}</div>}
   </>;
 }

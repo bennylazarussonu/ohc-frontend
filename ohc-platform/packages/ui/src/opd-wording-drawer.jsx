@@ -3,22 +3,20 @@ import { Button } from './components/ui/ohc';
 import { RecordDialog } from './record-dialog.jsx';
 import { OHCConsultationFields } from './ohc-consultation-shortcuts.jsx';
 
-export function OPDWordingDrawer({ id, api, session, open, complaint, diagnosis, onClose, onApply }) {
-  const [draft, setDraft] = useState({ complaint, diagnosis });
-  const basis = useRef({ complaint, diagnosis }), opener = useRef(null);
+export function OPDWordingDrawer({ id, api, session, open, field, value, onClose, onApply }) {
+  const [draft, setDraft] = useState(value);
+  const basis = useRef(value), opener = useRef(null);
   useEffect(() => {
     if (!open) return;
     opener.current = document.activeElement;
-    if (basis.current.complaint !== complaint || basis.current.diagnosis !== diagnosis) {
-      setDraft({ complaint, diagnosis }); basis.current = { complaint, diagnosis };
-    }
-  }, [open, complaint, diagnosis]);
+    if (basis.current !== value) { setDraft(value); basis.current = value; }
+  }, [open, value]);
   const close = () => { onClose(); requestAnimationFrame(() => opener.current?.isConnected && opener.current.focus()); };
-  return <div id={id} hidden={!open}><RecordDialog title="Wording shortcuts" description="Build and review your wording, then apply it to this consultation." className="opd-wording-drawer" trapFocus onClose={close}
-    footer={<><Button variant="secondary" onClick={close}>Close</Button><Button disabled={draft.complaint === complaint && draft.diagnosis === diagnosis} onClick={() => { onApply(draft); basis.current = draft; close(); }}>Apply wording</Button></>}>
-    <div className="opd-wording-body"><OHCConsultationFields api={api} session={session} complaint={draft.complaint} diagnosis={draft.diagnosis}
-      onComplaintChange={value => setDraft(previous => ({ ...previous, complaint: value }))}
-      onDiagnosisChange={value => setDraft(previous => ({ ...previous, diagnosis: value }))}
+  const title = field === 'complaint' ? 'Complaint wording' : 'Diagnosis wording';
+  return <div id={id} hidden={!open} onKeyDown={event => event.stopPropagation()}><RecordDialog title={title} description={`Build and review ${field} wording, then apply it to this field.`} className="opd-wording-drawer" trapFocus onClose={close}
+    footer={<><Button variant="secondary" onClick={close}>Close</Button><Button disabled={draft === value} onClick={() => { onApply(draft); basis.current = draft; close(); }}>Apply wording</Button></>}>
+    <div className="opd-wording-body"><OHCConsultationFields api={api} session={session} scope={field} complaint={field === 'complaint' ? draft : ''} diagnosis={field === 'diagnosis' ? draft : ''}
+      onComplaintChange={setDraft} onDiagnosisChange={setDraft}
       disabled={!open} suggestions={false} complaintLabel="Complaint wording preview" diagnosisLabel="Diagnosis wording preview" /></div>
   </RecordDialog></div>;
 }

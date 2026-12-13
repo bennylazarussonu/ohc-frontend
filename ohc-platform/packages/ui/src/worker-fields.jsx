@@ -6,11 +6,12 @@ import { AadhaarCapture } from './aadhaar-capture.jsx';
 import { ageFromDateOfBirth, clinicalDate } from './worker-age.js';
 import './clinical-compact-layout.css';
 import { WorkerIdentityCheck } from './worker-identity-check.jsx';
+import { aadhaarInputProps } from './aadhaar-input.js';
 import { ContractorTypeahead } from './worker-contractor-picker.jsx';
 
 export const workerTextFields = [
   ['name', 'Name', 120], ['employee_id', 'Employee ID', 64], ['fathers_name', "Father’s Name", 120],
-  ['aadhar_no', 'Aadhaar No', 20], ['phone_no', 'Phone No', 32], ['designation', 'Designation / occupation', 120],
+  ['aadhar_no', 'Aadhaar No', 12], ['phone_no', 'Phone No', 32], ['designation', 'Designation / occupation', 120],
   ['contractor_name', 'Agency name', 160],
 ];
 export const dateOnly = value => value ? value.split('-').reverse().join('/') : '—';
@@ -18,7 +19,8 @@ export const bloodLabel = blood => blood ? `${blood.group}${blood.rh_factor === 
 
 function WorkerTextField({ entry: [key, label, maxLength], worker, candidate, api, disabled, focusName = false }) {
   if (key === 'contractor_name') return <ContractorTypeahead api={api} name={key} label={label} defaultValue={worker[key] || ''} allowCustom disabled={disabled} />;
-  return <Field label={label} name={key} defaultValue={worker[key] || ''} maxLength={maxLength} required={key === 'name' || (candidate && key === 'designation')} autoFocus={focusName && key === 'name'} autoComplete="off" inputMode={key === 'aadhar_no' ? 'numeric' : key === 'phone_no' ? 'tel' : undefined} />;
+  if (key === 'designation') return <ContractorTypeahead api={api} name={key} label={label} defaultValue={worker[key] || ''} resource="designations" itemLabel="designation" pluralLabel="designations" maxLength={120} required={candidate} allowCustom disabled={disabled} />;
+  return <Field label={label} name={key} defaultValue={worker[key] || ''} maxLength={maxLength} required={key === 'name' || (candidate && key === 'designation')} autoFocus={focusName && key === 'name'} autoComplete="off" {...(key === 'aadhar_no' ? aadhaarInputProps : {})} inputMode={key === 'aadhar_no' ? 'numeric' : key === 'phone_no' ? 'tel' : undefined} />;
 }
 
 function WorkerOtherFields({ worker, candidate, includeClinical, skipIdentity = false }) {

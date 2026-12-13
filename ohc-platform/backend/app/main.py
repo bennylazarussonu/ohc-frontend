@@ -567,6 +567,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 from .worker_contractors import contractor_suggestions
                 return contractor_suggestions(svc, p, search, page, page_size)
 
+            @router.get("/workers/designations")
+            def worker_designations(
+                search: str = Query("", max_length=120),
+                page: int = Query(1, ge=1, le=100000),
+                page_size: int = Query(20, ge=1, le=100),
+                p=Depends(ready_principal), svc=Depends(service),
+            ):
+                from .worker_contractors import designation_suggestions
+                return designation_suggestions(svc, p, search, page, page_size)
+
             @router.get("/workers/{target}", response_model=PublicWorker)
             def worker(target: str, p=Depends(ready_principal), svc=Depends(service)):
                 from .workers import public

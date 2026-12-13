@@ -45,7 +45,7 @@ function buildClinical(form) {
 function EncounterForm({ api, session, worker, newWorker = false, record, consultation = false, onSaved, onBusyChange, saveTarget }) {
   const formId = useId();
   const clinical = record?.clinical || {};
-  const [wordingOpen, setWordingOpen] = useState(false);
+  const [wordingOpen, setWordingOpen] = useState(null);
   const wordingPanelId = useId();
   const [requestKey] = useState(() => crypto.randomUUID());
   const usesSignedInDoctor = session.user.role === 'DOCTOR' && (!record || record.status === 'For Consultation');
@@ -63,6 +63,7 @@ function EncounterForm({ api, session, worker, newWorker = false, record, consul
   const errorRegion = useRef(null);
   useEffect(() => { if (error) errorRegion.current?.focus(); }, [error]);
   const changeRows = value => { setDirty(true); setRows(value); };
+  const wordingAction = field => import.meta.env.VITE_OHC_CONSULTATION_SHORTCUTS !== 'false' && <Button variant="icon" className="opd-wording-toggle opd-field-wording-toggle" aria-label={`${field === 'complaint' ? 'Complaint' : 'Diagnosis'} wording shortcuts`} title={`${field === 'complaint' ? 'Complaint' : 'Diagnosis'} wording shortcuts`} aria-expanded={wordingOpen === field} aria-controls={`${wordingPanelId}-${field}`} disabled={busy} onClick={() => setWordingOpen(field)}><ClipboardPlus size={17} aria-hidden="true" /></Button>;
   const action = <div className="opd-save-controls"><span className="opd-save-status" role="status">{busy ? 'Saving…' : record ? dirty ? 'Unsaved changes' : 'Editing saved OPD' : 'Not saved'}</span><Button permission={record || canFinish ? 'opd:complete' : 'opd:create'} type="submit" form={formId} value={canFinish ? 'Finished' : 'For Consultation'} title={consultation ? 'Save this consultation and prescription' : 'Save this OPD and prescription'} busy={busy} disabled={actionsDisabled}><Save size={16} aria-hidden="true" />Save</Button></div>;
   return <><form id={formId} className="opd-consultation-form opd-compact-flow" onChange={() => setDirty(true)} onSubmit={async event => {
     event.preventDefault(); if (busy || prescriptionBusy || !event.currentTarget.reportValidity()) return;
@@ -82,15 +83,15 @@ function EncounterForm({ api, session, worker, newWorker = false, record, consul
     {!usesAdministratorDoctor && (usesSignedInDoctor || record?.treating_doctor?.name) && <div className="opd-encounter-toolbar">{usesSignedInDoctor ? <SignedInDoctor api={api} onReady={setDoctorReady} /> : <div className="opd-doctor-identity"><Stethoscope size={18} aria-hidden="true" /><div><small>Treating Doctor · saved with this visit</small><strong>{record.treating_doctor.name}</strong></div></div>}</div>}
     <div className="opd-current-recorder">{record ? 'Editing as' : 'Logged in'}: <strong>{session.user.name}</strong></div>
     <div className="opd-observations-strip"><OPDObservations key={record?.worker_id || worker?.id || 'new'} api={api} workerId={!newWorker ? record?.worker_id || worker?.id : undefined} record={record} clinical={clinical} disabled={busy} onChanged={() => setDirty(true)} /></div>
-    <div className="opd-consultation-overview"><FormLayout title={<span className="opd-consultation-title"><span>Consultation</span>{import.meta.env.VITE_OHC_CONSULTATION_SHORTCUTS !== 'false' && <Button variant="icon" className="opd-wording-toggle" aria-label="Wording shortcuts" title="Wording shortcuts" aria-expanded={wordingOpen} aria-controls={wordingOpen ? wordingPanelId : undefined} disabled={busy} onClick={() => setWordingOpen(value => !value)}><ClipboardPlus size={17} aria-hidden="true" /></Button>}</span>}><div className="opd-notes-grid">
-      <OHCConsultationFields compact shortcutsOpen={false} showShortcutToggle={false} shortcutPanelId={wordingPanelId} api={api} session={session} complaint={complaint} diagnosis={diagnosis} onComplaintChange={value => { setDirty(true); setComplaint(value); }} onDiagnosisChange={value => { setDirty(true); setDiagnosis(value); }} disabled={busy} onTemplate={value => changeRows(editorRows(value))} />
+    <div className="opd-consultation-overview"><FormLayout title="Consultation"><div className="opd-notes-grid">
+      <OHCConsultationFields compact shortcutsOpen={false} showShortcutToggle={false} shortcutPanelId={wordingPanelId} api={api} session={session} complaint={complaint} diagnosis={diagnosis} complaintAction={wordingAction('complaint')} diagnosisAction={wordingAction('diagnosis')} onComplaintChange={value => { setDirty(true); setComplaint(value); }} onDiagnosisChange={value => { setDirty(true); setDiagnosis(value); }} disabled={busy} onTemplate={value => changeRows(editorRows(value))} />
       <div className="opd-examination-notes"><TemplateNoteField template="opd.exam_findings_and_clinical_notes" onDraftChange={() => setDirty(true)} label="Examination findings / clinical notes" name="exam_findings_and_clinical_notes" multiline rows={3} maxLength={10000} defaultValue={clinical.exam_findings_and_clinical_notes || ''} /></div>
     </div></FormLayout>
     </div>
     <div className="opd-treatment-overview"><section className="compact-opd-prescription" aria-label="Prescription editor">{canAccess(session, 'opd:prescribe') ? <PrescriptionEditor api={api} rows={rows} onChange={changeRows} disabled={busy} onBusyChange={setPrescriptionBusy} canDispense={canAccess(session, 'dispense:fill') && canAccess(session, 'stock:read')} suppliedById={Object.fromEntries((record?.dispensing?.rows || []).map(row => [row.id, row.supplied_units]))} /> : <p className="section-note">Prescribing is completed by an authorised clinician. You can save the visit for consultation.</p>}</section>
     <section className="opd-advice" aria-label="Advice, investigations and referral"><h3 className="opd-advice-heading"><FileText size={18} aria-hidden="true" />Advice, investigations &amp; referral</h3><div className="opd-advice-grid">{[['investigations_recommended', 'Investigations recommended'], ['further_advice', 'Further advice'], ['referral_advice', 'Referral advice']].map(([name,label]) => <TemplateNoteField key={name} template={`opd.${name}`} onDraftChange={() => setDirty(true)} label={label} name={name} multiline rows={2} maxLength={5000} defaultValue={clinical[name] || ''} />)}</div></section></div>
   </fieldset><div ref={errorRegion} tabIndex={-1}><Notice>{error}</Notice></div></form>
-    <OPDWordingDrawer id={wordingPanelId} api={api} session={session} open={wordingOpen} complaint={complaint} diagnosis={diagnosis} onClose={() => setWordingOpen(false)} onApply={draft => { setComplaint(draft.complaint); setDiagnosis(draft.diagnosis); setDirty(true); }} /></>;
+    {['complaint', 'diagnosis'].map(field => <OPDWordingDrawer key={field} id={`${wordingPanelId}-${field}`} api={api} session={session} field={field} open={wordingOpen === field} value={field === 'complaint' ? complaint : diagnosis} onClose={() => setWordingOpen(null)} onApply={value => { if (field === 'complaint') setComplaint(value); else setDiagnosis(value); setDirty(true); }} />)}</>;
 
 }
 

@@ -33,3 +33,14 @@ body .record-dialog.opd-wording-drawer { width:min(520px,calc(100vw - 16px));max
 body .record-dialog.opd-wording-drawer[open] { display:flex;flex-direction:column;overflow:hidden; }
 .opd-wording-drawer > .record-dialog-heading,.opd-wording-drawer > .form-dialog-footer { flex:none; }
 .opd-wording-drawer > .opd-wording-body { overflow-y:auto;min-height:0;padding-right:4px; }
+
+/* Each clinical note owns its wording action; keep all three labels aligned. */
+.opd-notes-grid .opd-template-field { position:relative; }
+.opd-consultation-form .opd-notes-grid .opd-template-field .opd-field-wording-toggle { position:absolute;top:0;right:0;width:32px;min-width:32px;height:32px;min-height:32px;padding:6px; }
+.opd-notes-grid .field > label { display:flex;align-items:center;min-height:32px; }
+.opd-notes-grid .opd-template-field > .field > label { padding-right:36px; }
+@media(max-width:600px) {
+ .opd-consultation-form .opd-notes-grid .opd-template-field .opd-field-wording-toggle { width:44px;min-width:44px;height:44px;min-height:44px; }
+ .opd-notes-grid .field > label { min-height:44px; }
+ .opd-notes-grid .opd-template-field > .field > label { padding-right:48px; }
+}

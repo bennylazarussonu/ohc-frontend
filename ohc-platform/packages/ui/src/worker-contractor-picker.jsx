@@ -5,13 +5,13 @@ import './worker-contractor-picker.css';
 
 const PAGE_SIZE = 50;
 
-export function ContractorTypeahead({ api: suppliedApi, value, defaultValue = '', onChange, name, label = 'Agency', allowCustom = false, disabled = false }) {
+export function ContractorTypeahead({ api: suppliedApi, value, defaultValue = '', onChange, name, label = 'Agency', allowCustom = false, disabled = false, required = false, resource = 'contractors', itemLabel = 'agency', pluralLabel = 'agencies', maxLength = 160 }) {
   const context = useOrganisationContext(), api = suppliedApi || context.api;
   const id = useId(), input = useRef(null), popup = useRef(null), root = useRef(null), request = useRef(null);
   const [localValue, setLocalValue] = useState(defaultValue), [search, setSearch] = useState('');
   const [open, setOpen] = useState(false), [cycle, setCycle] = useState(0), [active, setActive] = useState(-1), [state, setState] = useState({});
   const currentValue = value === undefined ? localValue : value;
-  const identity = JSON.stringify([context.session?.organisation?.id, context.session?.user?.id, api?.sessionVersion, search, cycle]);
+  const identity = JSON.stringify([context.session?.organisation?.id, context.session?.user?.id, api?.sessionVersion, resource, search, cycle]);
   const visible = open && !disabled;
   const ready = state.identity === identity, items = ready ? state.items || [] : [];
   const choices = [...(allowCustom ? [] : ['']), ...items];
@@ -34,14 +34,14 @@ export function ContractorTypeahead({ api: suppliedApi, value, defaultValue = ''
     request.current = attempt;
     const timer = setTimeout(async () => {
       try {
-        const data = await api.request(`/workers/contractors?search=${encodeURIComponent(search)}&page=1&page_size=${PAGE_SIZE}`, { signal: controller.signal });
+        const data = await api.request(`/workers/${resource}?search=${encodeURIComponent(search)}&page=1&page_size=${PAGE_SIZE}`, { signal: controller.signal });
         if (controller.signal.aborted || request.current !== attempt) return;
-        if (!Array.isArray(data.items) || !Number.isInteger(data.total)) throw Error('Agency list could not be loaded. Please retry.');
+        if (!Array.isArray(data.items) || !Number.isInteger(data.total)) throw Error(`${label} list could not be loaded. Please retry.`);
         setState({ identity, items: data.items, total: data.total, page: 1 });
       } catch (error) { if (!controller.signal.aborted && request.current === attempt) setState({ identity, items: [], error: error.message }); }
     }, search ? 200 : 0);
     return () => { clearTimeout(timer); controller.abort(); };
-  }, [api, identity, search, visible]);
+  }, [api, identity, search, visible, label, resource]);
 
   const more = async () => {
     const attempt = request.current;
@@ -49,9 +49,9 @@ export function ContractorTypeahead({ api: suppliedApi, value, defaultValue = ''
     attempt.more = true; setState(old => ({ ...old, more: true, error: '' }));
     try {
       const page = state.page + 1;
-      const data = await api.request(`/workers/contractors?search=${encodeURIComponent(search)}&page=${page}&page_size=${PAGE_SIZE}`, { signal: attempt.controller.signal });
+      const data = await api.request(`/workers/${resource}?search=${encodeURIComponent(search)}&page=${page}&page_size=${PAGE_SIZE}`, { signal: attempt.controller.signal });
       if (attempt.controller.signal.aborted || request.current !== attempt) return;
-      if (!Array.isArray(data.items) || !Number.isInteger(data.total) || data.page !== page) throw Error('More agencies could not be loaded. Please retry.');
+      if (!Array.isArray(data.items) || !Number.isInteger(data.total) || data.page !== page) throw Error(`More ${pluralLabel} could not be loaded. Please retry.`);
       setState(old => ({ identity, items: [...new Set([...old.items, ...data.items])], total: data.total, page }));
     } catch (error) { if (!attempt.controller.signal.aborted && request.current === attempt) setState(old => ({ ...old, more: false, error: error.message })); }
     finally { attempt.more = false; }
@@ -88,7 +88,7 @@ export function ContractorTypeahead({ api: suppliedApi, value, defaultValue = ''
 
   return <div ref={root} className="field agency-picker"><label htmlFor={id}>{label}</label>
     <div className="agency-picker-control">
-      <input ref={input} id={id} name={name} type="text" role="combobox" aria-expanded={visible} aria-autocomplete="list" aria-controls={`${id}-list`} aria-activedescendant={visible && active >= 0 && active < choices.length ? `${id}-option-${active}` : undefined} value={currentValue} maxLength={160} placeholder={allowCustom ? 'Choose or enter an agency' : 'All agencies'} autoComplete="off" disabled={disabled} onFocus={show} onClick={show} onChange={event => { change(event.target.value); setSearch(event.target.value); setActive(-1); setOpen(true); }} onKeyDown={event => {
+      <input ref={input} id={id} name={name} type="text" role="combobox" aria-expanded={visible} aria-autocomplete="list" aria-controls={`${id}-list`} aria-activedescendant={visible && active >= 0 && active < choices.length ? `${id}-option-${active}` : undefined} value={currentValue} maxLength={maxLength} required={required} placeholder={allowCustom ? `Choose or enter a ${itemLabel}` : `All ${pluralLabel}`} autoComplete="off" disabled={disabled} onFocus={show} onClick={show} onChange={event => { change(event.target.value); setSearch(event.target.value); setActive(-1); setOpen(true); }} onKeyDown={event => {
         if (event.key === 'Escape' && visible) { event.preventDefault(); event.stopPropagation(); setOpen(false); }
         else if (event.key === 'Tab') setOpen(false);
         else if (['ArrowDown', 'ArrowUp'].includes(event.key)) {
@@ -102,12 +102,12 @@ export function ContractorTypeahead({ api: suppliedApi, value, defaultValue = ''
     </div>
     {visible && <div ref={popup} popover="manual" className="agency-picker-popup" onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); setOpen(false); input.current.focus(); } }}>
       <div id={`${id}-list`} role="listbox" aria-label={`${label} suggestions`} className="agency-picker-options" onScroll={event => { const node = event.currentTarget; if (node.scrollHeight - node.scrollTop - node.clientHeight < 48) more(); }}>
-        {choices.map((option, index) => <button key={option || '__all__'} type="button" role="option" tabIndex={-1} id={`${id}-option-${index}`} aria-selected={currentValue === option} data-active={active === index} onMouseDown={event => event.preventDefault()} onClick={() => select(option)}>{option || 'All agencies'}</button>)}
+        {choices.map((option, index) => <button key={option || '__all__'} type="button" role="option" tabIndex={-1} id={`${id}-option-${index}`} aria-selected={currentValue === option} data-active={active === index} onMouseDown={event => event.preventDefault()} onClick={() => select(option)}>{option || `All ${pluralLabel}`}</button>)}
       </div>
-      <div className="agency-picker-status" role="status">{!api ? 'Agency suggestions are unavailable.' : !ready ? 'Loading agencies…' : state.error ? <span role="alert">{state.error}</span> : !items.length ? 'No matching agencies' : `${items.length} of ${state.total} agencies`}</div>
+      <div className="agency-picker-status" role="status">{!api ? `${label} suggestions are unavailable.` : !ready ? `Loading ${pluralLabel}...` : state.error ? <span role="alert">{state.error}</span> : !items.length ? `No matching ${pluralLabel}` : `${items.length} of ${state.total} ${pluralLabel}`}</div>
       {ready && state.error && <button type="button" className="agency-picker-more" onClick={() => state.page ? more() : setCycle(n => n + 1)}>Retry</button>}
-      {ready && !state.error && state.page * PAGE_SIZE < state.total && <button type="button" className="agency-picker-more" disabled={state.more} onClick={more}>{state.more ? 'Loading more…' : 'Show more agencies'}</button>}
-      {allowCustom && <small className="agency-picker-hint">You can also enter a new agency name.</small>}
+      {ready && !state.error && state.page * PAGE_SIZE < state.total && <button type="button" className="agency-picker-more" disabled={state.more} onClick={more}>{state.more ? 'Loading more...' : `Show more ${pluralLabel}`}</button>}
+      {allowCustom && <small className="agency-picker-hint">You can also enter a new {itemLabel}.</small>}
     </div>}
   </div>;
 }
