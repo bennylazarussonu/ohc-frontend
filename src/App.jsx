@@ -29,6 +29,7 @@ import FCACC from './components/FCACC.jsx';
 import Malaria from './components/Malaria.jsx';
 import FAB from './components/FAB.jsx';
 import OPDHistoryModal from './components/OPDHistoryModal.jsx';
+import Attendance from "./components/Attendance";
 import Alerts from './components/Alerts.jsx';
 // import { set } from 'mongoose';
 
@@ -1141,6 +1142,12 @@ function App() {
           )}
           {activeMenu === "alerts" && (
             <Alerts />
+          )}
+
+          {activeMenu === "attendance" && (
+            <div className="w-full">
+              <Attendance />
+            </div>
           )}
 
           {/* {activeMenu === "dispensary" && (
