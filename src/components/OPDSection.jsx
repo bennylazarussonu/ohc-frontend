@@ -177,6 +177,20 @@ function OPDSection({ opd, setOpd, onTemplateSelect }) {
                         />
                     ))}
             </div>
+            <div className="flex items-center gap-1 text-[13px]">
+                Declaration:
+            </div>
+            <div className="grid grid-cols-1 gap-2">
+                <textarea
+                    placeholder="Declaration"
+                    className="w-full p-1 text-[12.5px] bg-gray-800 rounded mb-2"
+                    rows={3}
+                    value={opd.declaration || ""}
+                    onChange={e =>
+                        setOpd({ ...opd, declaration: e.target.value })
+                    }
+                />
+            </div>
 
         </div>
     );

@@ -289,6 +289,7 @@ function App() {
       setworkerSearchLoading(true);
       const worker = selectedWorker || await saveWorkerIfNew();
       const doctorId = effectiveDoctorId;
+      const declaration = opd.declaration || "";
       const case_dealt_by = {
         role: user.role,
         userId: user.userId
@@ -315,6 +316,7 @@ function App() {
         further_advice: opd["further_advice"],
         referral_advice: opd["referral_advice"],
         case_dealt_by,
+        declaration,
         status
       };
 

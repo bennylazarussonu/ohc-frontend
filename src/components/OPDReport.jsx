@@ -129,6 +129,15 @@ function OPDReport({ data }) {
                         </div>
                     )}
                 </div>
+
+                <div className="">
+                    {opd.declaration && (
+                        <div className="flex">
+                            <p className="w-48"><b>Declaration:</b> </p>
+                            <p className="text-wrap">{opd.declaration}</p>
+                        </div>
+                    )}
+                </div>
             </div>
 
             <img src={prescription_logo} alt="" style={{width: "2.5rem"}}/>
