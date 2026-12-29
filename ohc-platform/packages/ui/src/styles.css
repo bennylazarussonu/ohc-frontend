@@ -1767,3 +1767,43 @@ table.ohc-table { width: 100%; border-collapse: separate; border-spacing: 0; fon
 @media(max-width:900px) { .pharmacy-indent-context { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:700px) { .indent-record-heading .ohc-page-actions .button { min-height:44px; } }
 @media(max-width:600px) { .form-dialog .record-dialog-heading,.form-dialog-body { padding:16px; } }
+
+@media (max-width: 700px) {
+  .data-table-scroll:has(.organisation-directory-table) {
+    container-type: inline-size;
+  }
+
+  .organisation-directory-table {
+    --directory-mobile-action: 136px;
+    table-layout: fixed;
+  }
+
+  .organisation-directory-table .organisation-identity-column {
+    inline-size: calc(100cqi - var(--directory-mobile-action));
+  }
+
+  .organisation-directory-table .organisation-action-column {
+    inline-size: var(--directory-mobile-action);
+  }
+
+  .organisation-directory-table .organisation-action-column .button {
+    max-inline-size: 100%;
+    padding-inline: var(--space-xs);
+  }
+
+  .organisation-directory-table .organisation-identity {
+    max-inline-size: calc(100cqi - var(--directory-mobile-action) - 2 * var(--space-sm));
+    gap: var(--space-xs);
+  }
+
+  .organisation-directory-table .organisation-identity > .avatar {
+    inline-size: 32px;
+    block-size: 32px;
+    flex: none;
+  }
+
+  .organisation-directory-table .organisation-identity strong {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}

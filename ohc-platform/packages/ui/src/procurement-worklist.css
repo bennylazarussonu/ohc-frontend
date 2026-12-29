@@ -38,3 +38,18 @@
 .worklist-date-filters summary { cursor:pointer;padding:10px;color:var(--color-primary);font-size:13px; }
 .worklist-date-filters[open] { flex:1 1 400px; }
 .worklist-date-filters form { padding-top:8px; }
+
+@media (max-width: 700px) {
+  .procurement-worklist .ohc-table td.data-table-state {
+    display: block;
+  }
+
+  .procurement-worklist .ohc-table td.data-table-state::before {
+    content: none;
+  }
+
+  .procurement-worklist .data-table-state > :is(.empty-state, .ohc-resource-state, .app-empty-state) {
+    position: static;
+    max-inline-size: none;
+  }
+}
